@@ -16,6 +16,7 @@ _This is the first release from the collector's own repository, after versions u
 
 ### Fixed
 
+- Open the window on systems that lack only `libxkbcommon-x11` ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 - Recognise the D5 NEXT's flow correction instead of calling it unknown ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
 [0.7.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.7.0
