@@ -36,7 +36,10 @@ has these files:
 
 `unfinished` is true while a test's way back to someone's settings is still
 on disk, or its login start is installed. The login start runs the very file
-that ran the tests. So replace or delete a collector only while it is false.
+that ran the tests. So replace or delete a collector only while it is false
+and no collector started from that file is running. An open collector can
+start tests later. Without its file, their login start would point into the
+AppImage's temporary mount, which is gone after a restart.
 
 ## Restoring settings
 
@@ -45,5 +48,14 @@ that ran the tests. So replace or delete a collector only while it is false.
 | `COLDPLATE_COLLECT_RESTORE=1` | The login start sets it. The collector restores settings and exits, whatever its other options. With `--status` it only answers |
 | `COLDPLATE_COLLECT_GUARD` | Set by the collector for its own second process |
 
-The login start of Coldplate 0.8 runs `coldplate --collect` with the first
-variable. A later Coldplate may pass both on to this program.
+Coldplate 0.8.0 writes its login start with the first variable, in one of
+three forms:
+
+| Tests started from | The login start runs |
+|---|---|
+| The window | `coldplate --collect …`, with the AppImage's own path in place of `coldplate` there |
+| The command line | `coldplatectl collect …` |
+| The command line in the AppImage | `<AppImage> coldplatectl collect …` |
+
+A later Coldplate may pass both variables on to this program, from each of
+the three.

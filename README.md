@@ -224,8 +224,9 @@ account. It touches no device and sends nothing. Keep reports marked
 ## Check a download
 
 Each release has a list of checksums, signed with
-[Coldplate's release key](packaging/release-key.pub). Coldplate checks both
-by itself. By hand, with [minisign](https://jedisct1.github.io/minisign/):
+[Coldplate's release key](packaging/release-key.pub). If Coldplate downloads
+the collector for you, it checks both itself. If you download it yourself,
+check with [minisign](https://jedisct1.github.io/minisign/):
 
 ```sh
 minisign -V -p release-key.pub -m Coldplate-Collect-VERSION-SHA256SUMS
