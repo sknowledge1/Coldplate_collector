@@ -30,7 +30,6 @@ mod copy;
 mod demo;
 mod families;
 mod folder;
-#[cfg(feature = "desktop")]
 mod gui;
 mod layout;
 mod mask;
@@ -63,10 +62,11 @@ mod terminal;
 #[cfg(target_os = "linux")]
 #[path = "Linux/testing.rs"]
 mod testing;
+mod texts;
 #[cfg(target_os = "linux")]
 mod trial;
-#[cfg(feature = "desktop")]
 pub use gui::window;
+pub use texts::set_language;
 
 const ISSUE: &str = "https://github.com/sknowledge1/Coldplate/issues/68";
 const LIMIT: usize = 60_000;
@@ -87,7 +87,11 @@ pub struct Options {
         conflicts_with = "demo"
     )]
     backup: Option<PathBuf>,
-    #[arg(skip)]
+    #[arg(
+        long,
+        value_name = "PAGE",
+        help = "Name the page of the Windows software you ask for"
+    )]
     wanted: Option<String>,
 }
 
@@ -252,7 +256,25 @@ impl Report {
     }
 }
 
-fn restore_instead() {
+#[derive(Serialize)]
+struct Status {
+    version: &'static str,
+    unfinished: bool,
+}
+
+pub fn status() -> String {
+    #[cfg(target_os = "linux")]
+    let unfinished = claim::left_unfinished();
+    #[cfg(not(target_os = "linux"))]
+    let unfinished = false;
+    let status = Status {
+        version: env!("CARGO_PKG_VERSION"),
+        unfinished,
+    };
+    serde_json::to_string(&status).unwrap_or_default()
+}
+
+pub fn restore_instead() {
     #[cfg(target_os = "linux")]
     if let Some(done) = claim::started_for_restore() {
         std::process::exit(i32::from(!done));
@@ -260,7 +282,6 @@ fn restore_instead() {
 }
 
 pub fn print_report(options: Options) -> Result<(), Box<dyn std::error::Error>> {
-    restore_instead();
     let mut report = Report::new(options.demo);
     report.backup = options.backup.as_deref().map(backup::read).transpose()?;
     report.wanted.clone_from(&options.wanted);
@@ -300,15 +321,12 @@ fn print(report: &mut Report, out: &mut impl Write) -> Result<(), Box<dyn std::e
     Ok(())
 }
 
+#[cfg(test)]
 impl Options {
-    pub fn new(demo: bool) -> Self {
+    fn new(demo: bool) -> Self {
         Self {
             demo,
             ..Default::default()
         }
-    }
-
-    pub fn wanting(self, wanted: Option<String>) -> Self {
-        Self { wanted, ..self }
     }
 }

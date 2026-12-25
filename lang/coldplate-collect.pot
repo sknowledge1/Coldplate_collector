@@ -1,0 +1,2072 @@
+# The texts the device collector shows, to be translated.
+#
+# Written by tools/extract-texts.py; changes made here are lost. A language
+# has its own file, lang/<code>/LC_MESSAGES/coldplate-collect.po. See CONTRIBUTING.md.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: coldplate-collect\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/collector.slint
+msgid "A Few Questions"
+msgstr ""
+
+#: src/Linux/access.rs
+msgid "A Flatpak cannot set up USB access. Use the standalone Coldplate Device Collector instead, or install Coldplate’s udev rule yourself."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "A device raised an alarm."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "A device restarted."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "A device stopped sending readings."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "A few unusual values and light effects are stored for three seconds each."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "A preset that no output uses gets three values."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "A pump got less power than planned."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "A pump lost its speed signal."
+msgstr ""
+
+#: src/trial/exec.rs
+msgid "A reading is missing."
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "A setting of {0} changed while its pages were read, so this reading is not used. Check the settings in the Windows software."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "A software sensor"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "A software sensor goes silent"
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "A temperature came close to the limit of an alarm."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "A temperature offset changes by 1 °C for a few seconds."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "About {n} minute"
+msgid_plural "About {n} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Linux/testing.rs
+msgid "About {n} minute in all"
+msgid_plural "About {n} minutes in all"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Linux/testing.rs
+msgid "About {n} minute left"
+msgid_plural "About {n} minutes left"
+msgstr[0] ""
+msgstr[1] ""
+
+#. {0} is what the system said went wrong
+#: src/Linux/access.rs
+msgid "Access could not be allowed: {0}"
+msgstr ""
+
+#. {0} is a GitHub account, {1} a web address
+#: src/send.rs
+msgid "Account: {0}. The files go to {1} in a public pull request."
+msgstr ""
+
+#: src/collector.slint
+msgid "Add More Details"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Alarm limits"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "All presets are in use, so no preset and no fan is tested."
+msgstr ""
+
+#: src/collector.slint
+msgid "Also include bytes nobody can explain yet"
+msgstr ""
+
+#: src/terminal.rs
+msgid "Also include bytes nobody can explain yet? They could hold something private that we cannot recognise."
+msgstr ""
+
+#: src/tests.slint
+msgid "Also stop this pump once"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "An aquaero controls the outputs of this device, so they are not tested."
+msgstr ""
+
+#. Not sure is one of the answers
+#: src/ask.rs
+msgid "An output left at Not sure is treated like a pump."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "An unused preset"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Another program changed settings after the tests. These are not as they were before the tests:"
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "Another program changed these settings after the tests: {0}. Start the collector to decide."
+msgstr ""
+
+#: src/trial/ends.rs
+msgid "Another program is changing the settings."
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "Another program or a virtual machine uses this device. Close it and start again."
+msgstr ""
+
+#: src/terminal.rs
+msgid "Answer some more questions about displays, lights, sensors and cables? Leave a line empty to skip it."
+msgstr ""
+
+#: src/ask.rs
+msgid "Are alarms switched on for the QUADRO?"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Are you at the computer? Start the pump test now?"
+msgstr ""
+
+#: src/gui/send.rs
+msgid "Asking GitHub…"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Automatic control"
+msgstr ""
+
+#: src/collector.slint
+#: src/send.slint
+#: src/tests.slint
+msgid "Back"
+msgstr ""
+
+#: src/collector.slint
+#: src/gui.rs
+msgid "Backup structure included."
+msgstr ""
+
+#: src/collector.slint
+#: src/send.slint
+msgid "Cancel"
+msgstr ""
+
+#: src/collector.slint
+msgid "Check"
+msgstr ""
+
+#: src/collector.slint
+msgid "Check Your Copy"
+msgstr ""
+
+#: src/collector.slint
+msgid "Check Your Devices"
+msgstr ""
+
+#: src/send.rs
+msgid "Check the files, then choose “Create pull request”."
+msgstr ""
+
+#: src/collector.slint
+msgid "Choose Backup…"
+msgstr ""
+
+#: src/send.slint
+msgid "Choose Folder…"
+msgstr ""
+
+#: src/send.slint
+#: src/send/talk.rs
+msgid "Choose where to put the files, such as your desktop."
+msgstr ""
+
+#: src/send.rs
+msgid "Choose “Create fork”. This makes your own copy of the project."
+msgstr ""
+
+#: src/collector.slint
+#: src/send.slint
+#: src/tests.slint
+msgid "Close"
+msgstr ""
+
+#: src/collector.slint
+msgid "Coldplate Device Collector"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Coldplate cannot read the alarms of a QUADRO. One may be switched on, so its outputs keep at least 60 % and do not run slower than before."
+msgstr ""
+
+#: src/ask.rs
+msgid "Coldplate cannot read them. Not sure counts as yes."
+msgstr ""
+
+#: src/collector.slint
+#: src/send.slint
+#: src/tests.slint
+msgid "Continue"
+msgstr ""
+
+#: src/collector.slint
+msgid "Continue Without Access"
+msgstr ""
+
+#: src/tests.slint
+msgid "Continue Without Tests"
+msgstr ""
+
+#: src/collector.slint
+msgid "Coolant"
+msgstr ""
+
+#: src/ask.rs
+#: src/collector.slint
+msgid "Coolant and fitting diameter"
+msgstr ""
+
+#: src/send.slint
+msgid "Copy Code"
+msgstr ""
+
+#: src/collector.slint
+msgid "Copy Report and Open GitHub"
+msgstr ""
+
+#: src/gui.rs
+msgid "Could not read this backup. You can continue without it."
+msgstr ""
+
+#: src/send.rs
+msgid "Could not save the copy: {0}"
+msgstr ""
+
+#: src/send.rs
+msgid "Could not save the full recording: {0}"
+msgstr ""
+
+#: src/gui.rs
+msgid "Could not save the report. Choose another folder."
+msgstr ""
+
+#: src/collector.slint
+msgid "Create Copy"
+msgstr ""
+
+#: src/collector.slint
+msgid "Create Report"
+msgstr ""
+
+#: src/send.rs
+msgid "Creating the pull request."
+msgstr ""
+
+#: src/ask.rs
+#: src/collector.slint
+msgid "DP Ultra, over 7 mm"
+msgstr ""
+
+#: src/ask.rs
+#: src/collector.slint
+msgid "DP Ultra, up to 7 mm"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Decide later"
+msgstr ""
+
+#: src/collector.slint
+msgid "Demo with made-up devices and a made-up account. Nothing is sent."
+msgstr ""
+
+#: src/collector.slint
+msgid "Describe My Device"
+msgstr ""
+
+#: src/collector.slint
+#: src/tests.slint
+msgid "Discard"
+msgstr ""
+
+#. {0} is an aquaero; aquabus is a product name
+#: src/ask.rs
+msgid "Does an aquabus cable connect it to the {0}?"
+msgstr ""
+
+#: src/collector.slint
+msgid "Done"
+msgstr ""
+
+#: src/send.rs
+msgid "Drag the folder {0} from the file manager onto GitHub’s page. Wait until every file is listed, then choose “Commit changes”."
+msgid_plural "Drag the folders {0} from the file manager onto GitHub’s page together. Wait until every file is listed, then choose “Commit changes”."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/trial/words.rs
+msgid "Each output runs at 100 % for ten seconds, one after the other."
+msgstr ""
+
+#. the Enter key
+#: src/terminal.rs
+msgid "Enter"
+msgstr ""
+
+#: src/collector.slint
+msgid "Event Marked"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Every output is treated like a pump, so nothing goes below 60 % and the tests that need a fan are left out."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Every setting is back as it was before."
+msgstr ""
+
+#. {0} is a device model
+#: src/Linux/testing.rs
+msgid "Every setting of the {0} is as it was before the tests."
+msgstr ""
+
+#: src/ask.rs
+msgid "Fan"
+msgstr ""
+
+#: src/ask.rs
+msgctxt "connector"
+msgid "Fan output"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Fans and pumps run in steps, holds and jumps between {0} and 100 %."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Fans get loud now and then. Coldplate and other programs cannot use a device while it is tested."
+msgstr ""
+
+#. {0} is the lowest power of the fans in percent, {1} that of the pumps
+#: src/trial/words.rs
+msgid "Fans run in steps, holds and jumps between {0} and 100 %. Pumps run between {1} and 100 %."
+msgstr ""
+
+#: src/collector.slint
+msgid "Fewer Details"
+msgstr ""
+
+#: src/send.slint
+msgid "Files"
+msgstr ""
+
+#: src/send.slint
+msgid "Find My Pull Request"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Flow correction"
+msgstr ""
+
+#. {0} is a folder; Enter is the key
+#: src/send/talk.rs
+msgid "Folder (Enter for {0}):"
+msgstr ""
+
+#: src/collector.slint
+#: src/terminal.rs
+msgid "For a copy, the collector asks GitHub which recordings exist already and sends nothing about your devices."
+msgstr ""
+
+#: src/ask.rs
+msgid "For example: all blue, slowly pulsing"
+msgstr ""
+
+#: src/ask.rs
+msgid "For example: coolant 31 °C and flow 120 l/h"
+msgstr ""
+
+#: src/ask.rs
+msgid "For example: sensor 1 in the coolant, sensor 2 in the case"
+msgstr ""
+
+#: src/ask.rs
+msgid "For example: to the power switch pins of the mainboard"
+msgstr ""
+
+#: src/ask.rs
+msgid "For example: two strips with 30 LEDs each"
+msgstr ""
+
+#: src/tests.slint
+msgid "Getting Ready…"
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub accepts no more requests for now. Try again in {n} minute."
+msgid_plural "GitHub accepts no more requests for now. Try again in {n} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#. {0} is an HTTP status number, {1} what GitHub answered, in English
+#: src/send.rs
+msgid "GitHub answered with status {0}: {1}. Try again, or upload the files in your browser."
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub asked us to wait {n} second."
+msgid_plural "GitHub asked us to wait {n} seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/send.rs
+msgid "GitHub didn’t give access to your public repositories. Try again and allow it, or upload the files in your browser."
+msgstr ""
+
+#. {0} is what GitHub answered, in English
+#: src/send.rs
+msgid "GitHub didn’t let this account copy the project. Accounts managed by a company often can’t. Use a personal account, or save the files and pass them on. GitHub’s answer: {0}"
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub ended the sign-in. Try again to sign in once more."
+msgstr ""
+
+#. {0} is an HTTP status number, such as 502
+#: src/send.rs
+msgid "GitHub has a problem right now. Try again later."
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub hasn’t confirmed your email address yet. Confirm it in your GitHub settings, then try again."
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub is copying the project to your account. This can take a few minutes."
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub is still copying the project to your account. Try again in a few minutes."
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub no longer accepts this version of the collector. Download the latest one, or upload the files in your browser."
+msgstr ""
+
+#: src/send.rs
+msgid "GitHub will ask you to give the collector write access to all your public repositories. There is no smaller choice for this kind of sign-in. The collector uses the access once and keeps no password or key. The files go through a public copy of the project that GitHub makes in your account."
+msgstr ""
+
+#. {0} and {1} are numbers of files
+#: src/send.rs
+msgid "GitHub’s page takes {0} files at a time, and there are {1}. Sign in with GitHub instead."
+msgstr ""
+
+#: src/terminal.rs
+msgid "Go on without sending"
+msgstr ""
+
+#: src/collector.slint
+msgid "Help Coldplate Support Your Device"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "How settings are stored"
+msgstr ""
+
+#. Pump and fans is one of the answers
+#: src/ask.rs
+msgid "If a pump shares an output with fans, choose Pump and fans."
+msgstr ""
+
+#: src/terminal.rs
+msgid "If you send the copy, your answers become public as you type them."
+msgstr ""
+
+#: src/folder/same.rs
+msgid "If you sent one before, choose its folder. The collector then reads that folder from GitHub and adds only what is missing there."
+msgstr ""
+
+#: src/collector.slint
+msgid "In your copy: {}"
+msgstr ""
+
+#: src/ask.rs
+msgid "Is a cable plugged into its signal output? Where does it go?"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "It gets its own settings again, unchanged."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "It gets the true pump speed and flow. Its settings are not touched."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "It was not tested."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "It was tested."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Its own settings"
+msgstr ""
+
+#: src/collector.slint
+#: src/gui.rs
+msgid "I’m Not Sure"
+msgstr ""
+
+#: src/tests.slint
+msgid "Keep the Present Settings"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Keep the present settings"
+msgstr ""
+
+#: src/tests.slint
+msgid "Later"
+msgstr ""
+
+#: src/collector.slint
+msgid "Leave a question as it is if you are not sure. If you send the copy, your answers become public as you type them."
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Leave the computer on and idle. Ctrl+C stops the tests and puts your settings back."
+msgstr ""
+
+#: src/tests.slint
+msgid "Leave the computer on and idle. Your settings are put back at the end or when you stop."
+msgstr ""
+
+#: src/collector.slint
+msgid "Leave the mouse and keyboard alone until this window comes back."
+msgstr ""
+
+#: src/collector.slint
+msgid "Leave this unticked if you’re unsure."
+msgstr ""
+
+#: src/terminal.rs
+msgid "Leave your settings as they are. Nothing is sent without your yes."
+msgstr ""
+
+#: src/terminal/testing.rs
+#: src/tests.slint
+msgid "Left out:"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Less than a minute left"
+msgstr ""
+
+#: src/collector.slint
+msgid "Linux does not let this program read your devices yet."
+msgstr ""
+
+#: src/terminal.rs
+msgid "Linux does not let this program read your devices yet. Install Coldplate’s udev rule now? The system asks for the administrator password once."
+msgstr ""
+
+#: src/Linux/usb.rs
+msgid "Linux does not show it"
+msgstr ""
+
+#: src/Linux/usb.rs
+msgid "Linux offers no way to read them"
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "Linux refused access to the device: {0}"
+msgstr ""
+
+#: src/collector.slint
+msgid "Listen for two minutes to catch changes during normal use"
+msgstr ""
+
+#: src/send/talk.rs
+msgid "Look again?"
+msgstr ""
+
+#: src/collector.slint
+msgid "Make a copy of my devices"
+msgstr ""
+
+#: src/terminal.rs
+msgid "Make a copy of your devices? Reading them takes {0} minutes and changes nothing."
+msgstr ""
+
+#: src/collector.slint
+msgid "Mark an Event Now"
+msgstr ""
+
+#: src/collector.slint
+msgid "My QUADRO connects to the aquaero by aquabus"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Names"
+msgstr ""
+
+#: src/ask.rs
+#: src/folder/same.rs
+#: src/terminal.rs
+msgid "No"
+msgstr ""
+
+#: src/gui.rs
+msgid "No access to readings. Open the collector again. Its first page helps you allow access."
+msgstr ""
+
+#: src/folder.rs
+msgid "No device is left to copy."
+msgstr ""
+
+#: src/ask.rs
+msgid "No fan turns right now, so the speeds do not show it."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "No output of the aquaero is a turning fan with a maximum of 60 % or more, so none is tested."
+msgstr ""
+
+#: src/collector.slint
+msgid "No serial numbers or custom names. Nothing is changed or sent without your yes."
+msgstr ""
+
+#: src/collector.slint
+msgid "No serial numbers. Names you typed can remain. Nothing is changed or sent without your yes."
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "No tests. Nothing was changed."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Not every setting is back. The next login puts them back. You can also start the collector again and put them back there."
+msgstr ""
+
+#: src/ask.rs
+#: src/folder/same.rs
+msgid "Not sure"
+msgstr ""
+
+#: src/ask.rs
+msgid "Nothing"
+msgstr ""
+
+#: src/collector.slint
+msgid "Nothing has been sent. Review your report before posting it in a public GitHub comment."
+msgstr ""
+
+#: src/collector.slint
+msgid "Nothing has been sent. The next page shows the files and how to send them."
+msgstr ""
+
+#: src/send.slint
+msgid "Nothing has been sent. Your copy becomes a public pull request in the project that holds our virtual devices."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Nothing runs slower, because a temperature is close to the limit of an alarm."
+msgstr ""
+
+#: src/send/talk.rs
+#: src/terminal.rs
+msgid "Nothing was sent."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "One fan follows a curve, a target temperature and another fan."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "One fan follows a software sensor. Then the sensor goes silent, and the device has to bring the fan to 100 % by itself."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "One fan gets three fixed powers."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "One fan gets three fixed powers. Then your own settings are saved again."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "One fan runs in steps between 60 and 100 %."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "One fan runs with overrides."
+msgstr ""
+
+#. {0} is a name or mail address the person typed
+#: src/folder.rs
+msgid "One of your answers holds “{0}”. Take it out, then try again."
+msgstr ""
+
+#: src/collector.slint
+msgid "Only the model, versions, item types and sizes are included."
+msgstr ""
+
+#: src/send.slint
+msgid "Open GitHub"
+msgstr ""
+
+#: src/send.slint
+msgid "Open Page"
+msgstr ""
+
+#. {0} is a web address
+#: src/gui/send.rs
+msgid "Open this page in your browser: {0}"
+msgstr ""
+
+#. {0} is a web address, {1} a number of minutes. The code follows below
+#: src/send.rs
+msgid "Open {0} and enter this code within {1} minutes:"
+msgstr ""
+
+#: src/collector.slint
+msgid "Optional questions about displays, lights, sensors and cables"
+msgstr ""
+
+#: src/collector.slint
+msgid "Optional: {}"
+msgstr ""
+
+#. the numbered connector a fan or pump is plugged into
+#: src/ask.rs
+msgctxt "connector"
+msgid "Output {0}"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Overrides"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Overrides are active. Saving, names and other overrides are not tested."
+msgstr ""
+
+#: src/collector.slint
+msgid "Page for reports:"
+msgstr ""
+
+#: src/gui.rs
+msgid "Page you ask for: {0}"
+msgstr ""
+
+#: src/collector.slint
+msgid "Page you ask for: {}"
+msgstr ""
+
+#: src/collector.slint
+msgid "Pages of the Windows software"
+msgstr ""
+
+#. {0} lists devices
+#: src/gui/pages.rs
+msgid "Pages still missing: {0}."
+msgstr ""
+
+#: src/send.slint
+msgid "Please Wait…"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Please wait a few seconds…"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Power held for a while"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Power in jumps"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Power in steps"
+msgstr ""
+
+#: src/send/talk.rs
+msgid "Press Enter when you are done."
+msgstr ""
+
+#: src/ask.rs
+msgid "Pump"
+msgstr ""
+
+#: src/tests.slint
+msgid "Pump Test"
+msgstr ""
+
+#. a pump and fans on one output
+#: src/ask.rs
+msgid "Pump and fans"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Pump speed and flow"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Pumps do not run slower, because a flow alarm is on."
+msgstr ""
+
+#: src/tests.slint
+msgid "Put the Old Settings Back"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Put the old settings back"
+msgstr ""
+
+#: src/gui.rs
+msgid "QUADRO connected to aquaero by aquabus."
+msgstr ""
+
+#: src/collector.slint
+msgid "Questions"
+msgstr ""
+
+#: src/collector.slint
+msgid "Read Them Again"
+msgstr ""
+
+#: src/collector.slint
+msgid "Read the Missing Pages"
+msgstr ""
+
+#: src/collector.slint
+msgid "Read the Pages"
+msgstr ""
+
+#: src/collector.slint
+msgid "Reading Your Devices…"
+msgstr ""
+
+#: src/gui.rs
+msgid "Reading cancelled."
+msgstr ""
+
+#: src/collector.slint
+msgid "Reading the Pages…"
+msgstr ""
+
+#: src/Windows/pages.rs
+#: src/demo.rs
+msgid "Reading the page {0} of {1}…"
+msgstr ""
+
+#: src/Windows/pages.rs
+#: src/demo.rs
+msgid "Reading the pages was stopped."
+msgstr ""
+
+#. {0} is a number from 0 to 100
+#: src/terminal.rs
+msgid "Reading: {0} %"
+msgstr ""
+
+#: src/gui.rs
+msgid "Readings and selected settings included."
+msgstr ""
+
+#: src/gui.rs
+msgid "Readings included."
+msgstr ""
+
+#: src/gui.rs
+msgid "Readings included. We couldn’t check the settings."
+msgstr ""
+
+#: src/collector.slint
+msgid "Remove Backup"
+msgstr ""
+
+#: src/collector.slint
+#: src/terminal.rs
+msgid "Replaced or left out:"
+msgstr ""
+
+#: src/gui.rs
+msgid "Report copied. Open the link above in your browser."
+msgstr ""
+
+#: src/gui.rs
+msgid "Report copied. Paste it into the comment box, then choose Comment."
+msgstr ""
+
+#: src/gui.rs
+msgid "Report saved on this computer."
+msgstr ""
+
+#. {0} is a device
+#: src/terminal/testing.rs
+msgid "Run these tests on the {0}?"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Run this pump test at the end?"
+msgstr ""
+
+#: src/send.slint
+msgid "Save Only…"
+msgstr ""
+
+#: src/collector.slint
+msgid "Save Report…"
+msgstr ""
+
+#: src/terminal.rs
+msgid "Save only"
+msgstr ""
+
+#: src/gui/send.rs
+#: src/terminal.rs
+msgid "Saved in {0}. Nothing was sent."
+msgstr ""
+
+#: src/collector.slint
+msgid "Send"
+msgstr ""
+
+#: src/send.slint
+msgid "Send Now"
+msgstr ""
+
+#: src/send.slint
+msgid "Send These Files?"
+msgstr ""
+
+#: src/send.slint
+msgid "Send Your Copy"
+msgstr ""
+
+#: src/send/talk.rs
+msgid "Send them now?"
+msgstr ""
+
+#: src/send.slint
+msgid "Send…"
+msgstr ""
+
+#: src/send.rs
+msgid "Sent. Thank you. Your pull request:"
+msgstr ""
+
+#: src/collector.slint
+msgid "Share or Save"
+msgstr ""
+
+#: src/send.slint
+msgid "Show Files"
+msgstr ""
+
+#: src/collector.slint
+msgid "Show Summary"
+msgstr ""
+
+#: src/send.slint
+msgid "Sign In with GitHub"
+msgstr ""
+
+#: src/send.rs
+msgid "Sign in to GitHub and turn on “Keep my email addresses private”. Otherwise your email address can become public."
+msgstr ""
+
+#: src/terminal.rs
+msgid "Sign in with GitHub and send the files"
+msgstr ""
+
+#: src/tests.slint
+msgid "Skip"
+msgstr ""
+
+#: src/collector.slint
+msgid "Skip All"
+msgstr ""
+
+#: src/gui.rs
+msgid "Snapshots require demo mode."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Software sensor 8 gets a temperature for half a minute."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Software sensors are in use, so none is tested."
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "Something lies over the device list of the Windows software. Close its open dialogs, leave its window in front, then try again."
+msgstr ""
+
+#: src/collector.slint
+msgid "Start"
+msgstr ""
+
+#: src/tests.slint
+msgid "Start Anyway"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Start from a standstill"
+msgstr ""
+
+#: src/tests.slint
+msgid "Start the Pump Test"
+msgstr ""
+
+#: src/tests.slint
+msgid "Start the Tests"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "Start the tests now?"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Stay at the computer and watch the pump. If this program says so, switch the computer off at once."
+msgstr ""
+
+#: src/tests.slint
+msgid "Stop"
+msgstr ""
+
+#: src/send.rs
+msgid "Stopped. No pull request was created."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Stopping. Please wait until your settings are back."
+msgstr ""
+
+#: src/gui/send.rs
+msgid "Stopping…"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Temperature offset"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Temperature offsets, one brightness and one light effect change for a few seconds each."
+msgstr ""
+
+#: src/tests.slint
+msgid "Test How Your Devices React"
+msgstr ""
+
+#: src/tests.slint
+msgid "Test the {}"
+msgstr ""
+
+#: src/tests.slint
+msgid "Testing Your Devices…"
+msgstr ""
+
+#: src/collector.slint
+msgid "Tests"
+msgstr ""
+
+#: src/collector.slint
+msgid "Tests can follow to show how your devices react. They change settings and put them back, so each device needs its own yes."
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "Tests need the standalone download. A Flatpak cannot restore a device after a crash."
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "Tests need your own login, which puts your settings back after a crash. Start the collector as a normal user, without sudo."
+msgstr ""
+
+#: src/collector.slint
+#: src/terminal.rs
+msgid "Tests of how your devices react need Linux."
+msgstr ""
+
+#. {0} is a device model, {1} its serial number
+#: src/Linux/testing.rs
+msgid "Tests on the {0} {1} ended early. This computer still holds its settings from before the tests."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "Tests on this device ended early. Restore its settings first."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Tests show how your devices react. They change settings and put every setting back at the end."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "The LEAKSHIELD’s pressure moved halfway to a limit."
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "The Windows software is not open, or it runs as administrator. Open it as usual, then try again."
+msgstr ""
+
+#: src/gui/pages.rs
+msgid "The Windows software shows no pages of {0}."
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "The Windows software was closed or no longer shows its pages. Open it, then try again."
+msgstr ""
+
+#: src/send.rs
+msgid "The code has expired. Try again to get a new one."
+msgstr ""
+
+#: src/send.rs
+msgid "The collector can’t trust the connection to GitHub. A virus scanner or a company network may be reading it. Pause the scanner’s check of secure connections, or upload the files in your browser."
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "The collector does not find its own file."
+msgstr ""
+
+#: src/trial/exec.rs
+msgid "The collector’s own safety check held a write back: {0}"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The connected devices do not show both a flow and the speed of a pump on its own output, so nothing is sent."
+msgstr ""
+
+#. {0} is the path of a folder
+#: src/send.rs
+msgid "The copy with your test results stays in {0}."
+msgstr ""
+
+#: src/gui/send.rs
+msgid "The demo opens no other program."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The device did not bring the fan to 100 % by itself, so nothing went below 60 %."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "The device did not take its old settings back."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "The device does not answer."
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "The device has no interface for readings."
+msgstr ""
+
+#: src/trial/exec.rs
+#: src/trial/keep.rs
+msgid "The device is gone."
+msgstr ""
+
+#: src/Linux/claim.rs
+#: src/Linux/testing.rs
+msgid "The device is not connected."
+msgstr ""
+
+#: src/trial/exec.rs
+msgid "The device refused a setting."
+msgstr ""
+
+#: src/trial/ends.rs
+#: src/trial/keep.rs
+msgid "The device sends no readings."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "The device sent a damaged report."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The device shows no water temperature, so nothing goes below 60 %."
+msgstr ""
+
+#: src/trial/exec.rs
+msgid "The device stored something else."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The fan and the pump follow the water temperature."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The fan is not set to manual power, so it is not tested."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The fan output is treated like a pump, so the tests that need a fan are left out."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The fan runs in steps between 60 and 100 %. The pump keeps its speed."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The fans start from a standstill with the start boost."
+msgstr ""
+
+#. {0} is the path of a folder
+#: src/gui/send.rs
+#: src/send/talk.rs
+msgid "The files are in {0}."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The flow correction changes for a few seconds."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "The flow stopped or fell below half of its earlier value."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The flow was too low when the pumps ran slower, so they then kept at least {0} %."
+msgstr ""
+
+#: src/send.rs
+msgid "The full recording with your serial numbers and names stays in {0}. Do not share it."
+msgstr ""
+
+#: src/Linux/claim.rs
+msgid "The helper for a crash did not start: {0}"
+msgstr ""
+
+#: src/Linux/claim.rs
+#: src/trial/safety.rs
+msgid "The helper that restores your settings after a crash ended."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The limit of an alarm that is switched off changes a little."
+msgstr ""
+
+#: src/collector.slint
+msgid "The next step installs Coldplate’s udev rule. Your system asks for the administrator password once."
+msgstr ""
+
+#: src/Linux/access.rs
+msgid "The password prompt was closed, or the password was refused. Nothing was changed."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "The processor or graphics card is at {0} °C. Let the computer cool down and start again."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "The processor or graphics card reached 85 °C."
+msgstr ""
+
+#: src/folder/same.rs
+msgid "The project already has recordings of this model and firmware. Is one of them from this device?"
+msgstr ""
+
+#. {0} is the path of a file
+#: src/send.rs
+msgid "The project already has {0}, so these files can’t be sent. Run the collector again to make new ones."
+msgstr ""
+
+#. {0} lists devices
+#: src/folder/same.rs
+msgid "The project has no pages of the Windows software yet of: {0}. If you also use Windows and the software already opens them there, start the collector in Windows and choose Read the Pages."
+msgstr ""
+
+#. {0} lists devices
+#: src/folder/same.rs
+msgid "The project has no pages yet of: {0}. Read them only if the Windows software already opens them for you."
+msgstr ""
+
+#: src/send.rs
+msgid "The proxy of this network didn’t let us reach GitHub. Check the proxy settings or use another network, then try again."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "The pump did not start again. Switch the computer off now. Your settings are put back after the next login."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "The pump follows the water temperature."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "The pump stops for ten seconds"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "The pump test is left out."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "The report has another length. Nothing was changed."
+msgstr ""
+
+#: src/collector.slint
+msgid "The report includes models, firmware, sensor readings and selected settings. You choose which devices to include."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "The results of the earlier run are kept."
+msgstr ""
+
+#: src/trial/exec.rs
+#: src/trial/facts.rs
+msgid "The settings could not be read."
+msgstr ""
+
+#: src/send.rs
+msgid "The sign-in was declined. Try again, or upload the files in your browser."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "The tests are done."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "The tests ended because of a fault in this program. Start the collector again to see whether every setting is back."
+msgstr ""
+
+#. {0} is the reason, a whole sentence
+#: src/Linux/testing.rs
+msgid "The tests stopped early. {0}"
+msgstr ""
+
+#: src/Linux/access.rs
+msgid "The udev rule is installed, but Linux still refuses access. Unplug the device’s USB cable and plug it in again."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "The water got 5 °C warmer."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "The water is at {0} °C. Let it cool below 40 °C and start again."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "The water reached 45 °C."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "The way back could not be saved, so nothing was changed: {0}"
+msgstr ""
+
+#: src/trial/ends.rs
+#: src/trial/exec.rs
+msgid "The way back is missing."
+msgstr ""
+
+#. {0} is a device model
+#: src/Linux/testing.rs
+msgid "The {0} keeps its present settings."
+msgstr ""
+
+#: src/send.slint
+msgid "There is nothing else to do. If we have a question, we ask it on that page."
+msgstr ""
+
+#: src/folder/same.rs
+msgid "There is nothing new to send."
+msgstr ""
+
+#: src/collector.slint
+msgid "They could hold something private that we cannot recognise."
+msgstr ""
+
+#: src/collector.slint
+msgid "They show us how your device should look in Coldplate. Open the Windows software first. Its window comes to the front and goes through the pages by itself, about a minute for each device. No setting is changed."
+msgstr ""
+
+#: src/tests.slint
+msgid "This computer runs no tests."
+msgstr ""
+
+#: src/collector.slint
+#: src/terminal/testing.rs
+msgid "This copy is saved. You can also send it another day."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "This device cannot be restored."
+msgstr ""
+
+#: src/trial/ends.rs
+msgid "This device has no serial number of its own, so its settings could not be put back after a crash. It is not tested."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "This device is only read. Coldplate knows no safe change for it."
+msgstr ""
+
+#: src/trial/facts.rs
+msgid "This device is only read: {0}"
+msgstr ""
+
+#: src/gui/tests.rs
+msgid "This device was tested already, but the run ended early. A new run replaces the results."
+msgstr ""
+
+#: src/gui/tests.rs
+msgid "This device was tested already. Only a complete new run replaces the results."
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "This is another device or another firmware. Nothing was changed."
+msgstr ""
+
+#: src/send.slint
+msgid "This page goes on by itself once you have allowed the access."
+msgstr ""
+
+#: src/Linux/comfort.rs
+msgid "This program cannot keep the computer awake. Turn off automatic sleep before you go on."
+msgstr ""
+
+#: src/gui.rs
+msgid "This report is too long for one comment. Select fewer devices."
+msgstr ""
+
+#: src/Linux/access.rs
+msgid "This system cannot ask for the password in a window."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "This test runs last. It waits until you are back and start it."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Three names of software sensors change. Then your own names are saved again."
+msgstr ""
+
+#: src/collector.slint
+#: src/send.slint
+msgid "Try Again"
+msgstr ""
+
+#: src/send/talk.rs
+#: src/terminal/testing.rs
+msgid "Try again?"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Two free software sensors are needed, so nothing goes below 60 %."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Two settings change. Then your own settings are saved again."
+msgstr ""
+
+#: src/terminal.rs
+msgid "Type a number from 1 to {0}, or press Enter if you are not sure."
+msgstr ""
+
+#: src/folder.rs
+msgid "USB description"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Unknown model"
+msgstr ""
+
+#: src/collector.slint
+msgid "Untick a device to leave all its details out of the copy."
+msgstr ""
+
+#: src/collector.slint
+msgid "Untick a device to leave all its details out of the report."
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Unusual values"
+msgstr ""
+
+#: src/send.slint
+msgid "Upload in Your Browser"
+msgstr ""
+
+#: src/send.slint
+msgid "Upload in Your Browser…"
+msgstr ""
+
+#: src/terminal.rs
+msgid "Upload the files in your browser without the sign-in"
+msgstr ""
+
+#. {0} of {1} files are uploaded
+#: src/send.rs
+msgid "Uploading files: {0} of {1}"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "Values that could set off an alarm you switched on do not change."
+msgstr ""
+
+#: src/collector.slint
+msgid "View Full Report"
+msgstr ""
+
+#: src/collector.slint
+msgid "Waiting for the Password…"
+msgstr ""
+
+#: src/collector.slint
+msgid "Water"
+msgstr ""
+
+#: src/ask.rs
+#: src/collector.slint
+msgid "Water, over 7 mm"
+msgstr ""
+
+#: src/ask.rs
+#: src/collector.slint
+msgid "Water, up to 7 mm"
+msgstr ""
+
+#: src/gui.rs
+msgid "We also removed the backup for this model."
+msgstr ""
+
+#: src/gui.rs
+msgid "We couldn’t find that device again. Your original results are still here."
+msgstr ""
+
+#: src/gui.rs
+msgid "We couldn’t finish reading this device. You can keep the partial report."
+msgstr ""
+
+#: src/send.rs
+msgid "We couldn’t reach GitHub. Check the internet connection, then try again."
+msgstr ""
+
+#: src/gui.rs
+msgid "We couldn’t see a device. Check the USB connection or tell us which controller it connects to."
+msgstr ""
+
+#: src/gui.rs
+msgid "We don’t recognise this layout. The basic details still help."
+msgstr ""
+
+#: src/send.rs
+msgid "We found no copy of the project under this name. Check the name, or create the copy first."
+msgstr ""
+
+#: src/gui/send.rs
+#: src/send/talk.rs
+msgid "We found no pull request yet."
+msgstr ""
+
+#: src/collector.slint
+msgid "We’ll read your connected Aqua Computer devices for about {} seconds."
+msgstr ""
+
+#: src/ask.rs
+msgid "What does its display show right now?"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "What each output drives"
+msgstr ""
+
+#. {0} is a device model
+#: src/terminal.rs
+msgid "What is connected to each output of the {0}?"
+msgstr ""
+
+#: src/terminal/testing.rs
+msgid "What the tests do:"
+msgstr ""
+
+#: src/ask.rs
+msgid "Which LED strips are connected?"
+msgstr ""
+
+#: src/ask.rs
+msgid "Which colours do its lights show right now?"
+msgstr ""
+
+#: src/ask.rs
+msgid "Which flow sensor is connected?"
+msgstr ""
+
+#: src/collector.slint
+msgid "Which flow sensor is selected in the Windows software? If you can’t tell the devices apart, skip this."
+msgstr ""
+
+#: src/ask.rs
+msgid "Which sensors are connected, and what do they measure?"
+msgstr ""
+
+#: src/gui.rs
+msgid "Windows denied access. You can still include the basic details."
+msgstr ""
+
+#: src/Windows/windows.rs
+msgid "Windows did not open the device"
+msgstr ""
+
+#: src/Windows/windows.rs
+msgid "Windows does not give it out"
+msgstr ""
+
+#: src/Windows/windows.rs
+msgid "Windows hides it, so the file is rebuilt from what Windows shows, with the right length"
+msgstr ""
+
+#: src/send.slint
+msgid "With Your GitHub Account"
+msgstr ""
+
+#: src/collector.slint
+msgid "With a copy, we can test Coldplate on your devices without having them. It replaces the text report. At the end, you check it and decide whether to send it."
+msgstr ""
+
+#: src/collector.slint
+msgid "Without access, the report holds only the basic details."
+msgstr ""
+
+#: src/send.slint
+msgid "Without the Sign-In"
+msgstr ""
+
+#: src/ask.rs
+#: src/terminal.rs
+msgid "Yes"
+msgstr ""
+
+#: src/send.rs
+msgid "You already sent these files:"
+msgstr ""
+
+#: src/collector.slint
+msgid "You can keep using your computer. Leave your settings as they are."
+msgstr ""
+
+#. {0} is a web address
+#: src/send.rs
+msgid "You can remove the collector’s access to your account here: {0}"
+msgstr ""
+
+#: src/send.slint
+msgid "You can send it later. The start page offers it the next time you open the collector."
+msgstr ""
+
+#: src/terminal.rs
+msgid "You can send it now, or later when you start the collector again."
+msgstr ""
+
+#: src/send.slint
+#: src/terminal.rs
+msgid "You have not sent these copies yet:"
+msgstr ""
+
+#: src/send.slint
+msgid "You see the account and the files again before anything is sent."
+msgstr ""
+
+#: src/trial/safety.rs
+msgid "You stopped the tests."
+msgstr ""
+
+#: src/send.slint
+msgid "You upload the files yourself. We show you each page."
+msgstr ""
+
+#: src/send.slint
+msgid "Your Copy Is Saved"
+msgstr ""
+
+#: src/send.slint
+msgid "Your Copy Was Sent"
+msgstr ""
+
+#: src/send.slint
+#: src/send/talk.rs
+msgid "Your GitHub user name:"
+msgstr ""
+
+#: src/collector.slint
+msgid "Your Report Is Ready"
+msgstr ""
+
+#: src/gui.rs
+msgid "Your answer about aquabus is included."
+msgstr ""
+
+#: src/folder.rs
+#: src/send.slint
+msgid "Your answers become public as you typed them:"
+msgstr ""
+
+#: src/folder.rs
+msgid "Your answers to the questions"
+msgstr ""
+
+#: src/collector.slint
+#: src/terminal.rs
+msgid "Your copy holds:"
+msgstr ""
+
+#: src/Linux/testing.rs
+msgid "Your settings are put back"
+msgstr ""
+
+#: src/copy.rs
+msgid "a command, so it was not requested"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "a setting changed while they were read"
+msgstr ""
+
+#. {0} is what was read, such as settings
+#: src/folder.rs
+msgid "a steady reading of {0}"
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "fan output"
+msgstr ""
+
+#: src/copy.rs
+msgid "it belongs to another part of the device"
+msgstr ""
+
+#: src/folder.rs
+msgid "it holds a picture of the display"
+msgstr ""
+
+#: src/folder.rs
+msgid "it holds names"
+msgstr ""
+
+#: src/folder.rs
+msgid "it may hold half of a serial number"
+msgstr ""
+
+#: src/trial/facts.rs
+msgid "its firmware stores the settings in a way Coldplate does not know"
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "light controller {0}"
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "name {0}"
+msgstr ""
+
+#: src/folder.rs
+msgid "names"
+msgstr ""
+
+#: src/folder.rs
+msgid "names at an unknown place"
+msgstr ""
+
+#: src/folder.rs
+msgid "neutral names"
+msgstr ""
+
+#: src/Linux/usb.rs
+msgid "no access"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "no steady report shows whether reading them changes a setting"
+msgstr ""
+
+#: src/folder.rs
+msgid "nobody can explain it yet"
+msgstr ""
+
+#: src/copy.rs
+msgid "none arrived"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "only the entry the software showed was read"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "opening them could change a setting"
+msgstr ""
+
+#: src/folder.rs
+msgid "other reports"
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "output {0}"
+msgstr ""
+
+#: src/folder.rs
+msgid "pages of the Windows software"
+msgstr ""
+
+#: src/folder.rs
+msgid "part of the USB description"
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "pump"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "reading them was stopped"
+msgstr ""
+
+#: src/folder.rs
+msgid "readings"
+msgstr ""
+
+#: src/folder.rs
+msgid "readings and settings"
+msgstr ""
+
+#. {0} is a number such as 0x05
+#: src/folder.rs
+msgid "report {0}"
+msgstr ""
+
+#: src/trial/keep.rs
+msgid "setting at position {0}"
+msgstr ""
+
+#: src/folder.rs
+msgid "settings"
+msgstr ""
+
+#: src/folder.rs
+msgid "some pages of the Windows software"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "something lay over the software"
+msgstr ""
+
+#: src/folder.rs
+msgid "test results"
+msgstr ""
+
+#: src/copy.rs
+msgid "the device answered with something else"
+msgstr ""
+
+#: src/Windows/pages.rs
+#: src/copy.rs
+msgid "the device did not answer"
+msgstr ""
+
+#: src/Windows/windows.rs
+msgid "the device did not give it out"
+msgstr ""
+
+#: src/Linux/usb.rs
+msgid "the device does not offer them"
+msgstr ""
+
+#: src/copy.rs
+msgid "the device refused it"
+msgstr ""
+
+#: src/copy.rs
+msgid "the device went away"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "the software did not open it"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "the software did not show it"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "the software did not show this device"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "the software was closed"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "the software was not open"
+msgstr ""
+
+#: src/folder/reactions.rs
+msgid "the tests"
+msgstr ""
+
+#: src/copy.rs
+msgid "the time ran out"
+msgstr ""
+
+#: src/folder.rs
+msgid "they need a report that is not in the folder"
+msgstr ""
+
+#: src/copy.rs
+msgid "two reads differed, the last one is kept"
+msgstr ""
+
+#. The word a person types to agree in a terminal
+#: src/send/talk.rs
+msgid "yes"
+msgstr ""
+
+#. {0} is a device model, {1} its number among the connected devices
+#: src/ask.rs
+msgid "{0} (device {1})"
+msgstr ""
+
+#. {0} is a question, {1} the word for yes
+#: src/send/talk.rs
+msgid "{0} Type {1} to agree:"
+msgstr ""
+
+#: src/Windows/pages.rs
+msgid "{0} does not answer any more. Check its cable, then try again."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "{0} does not run slower, because its speed alarm is on."
+msgstr ""
+
+#. {0} is the path of a file
+#: src/send.rs
+msgid "{0} doesn’t belong in the project. Go back and prepare the files again."
+msgstr ""
+
+#: src/ask.rs
+msgid "{0} of {n} turning fan has the speed of an aquaero output from {1} to {2}."
+msgid_plural "{0} of {n} turning fans have the speed of an aquaero output from {1} to {2}."
+msgstr[0] ""
+msgstr[1] ""
+
+#. {0} is a fan speed in revolutions per minute
+#: src/ask.rs
+msgid "{0} rpm now"
+msgstr ""
+
+#: src/trial/words.rs
+msgid "{0} showed no speed at 100 %, so it gets no steps."
+msgstr ""
+
+#. {0} is a device, {1} a version number
+#: src/gui.rs
+msgid "{0}, firmware {1}"
+msgstr ""
+
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: a made-up number stands in for the serial number."
+msgstr ""
+
+#: src/folder.rs
+msgid "{0}: bytes nobody can explain yet are included as read."
+msgstr ""
+
+#: src/folder.rs
+msgid "{0}: bytes nobody can explain yet are zero."
+msgstr ""
+
+#. {0} is a device, {1} what was left out, such as settings, {2} the reason
+#: src/folder.rs
+msgid "{0}: left out {1}, {2}."
+msgstr ""
+
+#. {0} is a device, {1} the names that were replaced; keep Name1
+#: src/folder.rs
+msgid "{0}: neutral names such as Name1 stand in for: {1}"
+msgstr ""
+
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: nothing to add. The folder already has a recording of this device."
+msgstr ""
+
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: nothing to add. The folder already has test results."
+msgstr ""
+
+#: src/folder.rs
+msgid "{0}: small pictures behind the names are zero."
+msgstr ""
+
+#. {0} is a device, {1} a file or report
+#: src/folder/check.rs
+msgid "{0}: the copy of {1} differs from what was read, so no copy was made."
+msgstr ""
+
+#: src/folder.rs
+msgid "{0}: the device key is zero."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "{0}: the pump stops for ten seconds while you watch. Then it runs at 100 %."
+msgstr ""
+
+#: src/trial/words.rs
+msgid "{0}: the pump test is left out, because the speed shown may be that of a fan."
+msgstr ""
+
+#. {0} is a device, {1} the reason
+#: src/Linux/testing.rs
+msgid "{0}: {1}"
+msgstr ""
+
+#. {0} is a device, {1} a file, {2} a private word such as the person's user name
+#: src/folder/check.rs
+msgid "{0}: {1} still holds “{2}”, so no copy was made. Leave out this device or the bytes nobody can explain."
+msgstr ""

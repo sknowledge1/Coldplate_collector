@@ -1,19 +1,28 @@
 # Coldplate Device Collector
 
-There are two ways to share a virtual copy of your devices for Coldplate tests.
+The device collector belongs to [Coldplate](https://github.com/sknowledge1/Coldplate),
+independent Linux fan and pump control for compatible Aqua Computer
+hardware. It makes a virtual copy of your devices for Coldplate's tests.
+There are two ways to share one.
 
-- **[Without a Windows VM](../CONTRIBUTING.md#without-a-windows-vm)** — use this collector on Linux or Windows. Follow the four steps with pictures.
-- **[With a Windows VM](../CONTRIBUTING.md#with-a-windows-vm)** — use the Linux recorder to see what each control in the Windows software changes.
+- **[Without a Windows VM](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm)** — use this collector on Linux or Windows. Follow the four steps with pictures.
+- **[With a Windows VM](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#with-a-windows-vm)** — use the Linux recorder to see what each control in the Windows software changes.
 
-## Start the collector without a Windows VM
+## Start the collector
 
 The collector asks before it changes settings or sends your copy.
 
 | You have | Start it |
 |---|---|
-| Nothing installed | [Download the collector for Linux or Windows](../CONTRIBUTING.md#without-a-windows-vm) |
-| Coldplate 0.8.0 or newer | Choose **Help → Create Device Report**. Older versions make only a text report, so use the standalone download |
-| Coldplate as a Flatpak | You can make a copy from **Help**. For the optional tests, use the standalone AppImage |
+| Nothing installed | Download it from the [latest release](https://github.com/sknowledge1/Coldplate_collector/releases/latest). No installation needed |
+| Coldplate with a Collector page | Coldplate's Collector page downloads the newest collector and starts it |
+| Coldplate 0.8 | Choose **Help → Create Device Report**. Older versions make only a text report, so use the download |
+| Coldplate 0.8 as a Flatpak | You can make a copy from **Help**. For the optional tests, use the downloaded AppImage |
+
+| Download | How to open it |
+|---|---|
+| Linux: `Coldplate-Collect-…-x86_64.AppImage` | In the file's properties, allow it to run as a program. Open it outside Flatpak |
+| Windows: `coldplate-collect-….exe` | Double-click the file |
 
 ## The run
 
@@ -39,7 +48,7 @@ saved as soon as they end. If you close the collector before you send it, the
 collector offers it again when you next open it.
 
 If Linux does not let the collector read your devices, it can install
-[Coldplate’s udev rule](../README.md#install). Your system asks for the
+[Coldplate’s udev rule](https://github.com/sknowledge1/Coldplate#install). Your system asks for the
 administrator password once. A Flatpak cannot install the rule.
 
 On Windows, administrator rights are not needed. The run only reads there.
@@ -161,11 +170,11 @@ Pages**. Pages that were already read stay in your copy.
 ## If a device is missing
 
 A copy of some of your devices helps too. Choose **Try Again** or check
-[Linux USB access](../README.md#install). You can also
+[Linux USB access](https://github.com/sknowledge1/Coldplate#install). You can also
 [describe your device on #68](https://github.com/sknowledge1/Coldplate/issues/68).
 Name the model, what it connects to and what you want to do.
 Keep diagnostic output, screenshots, backups and the full recording private.
-Older versions may suggest sharing `coldplatectl probe` output. Keep it private.
+Older versions of Coldplate may suggest sharing `coldplatectl probe` output. Keep it private.
 
 ## The text report
 
@@ -187,18 +196,18 @@ Before **Create Report**, open **Add More Details**. You can use either option.
 
 ## Terminal
 
-Run one command. For downloads, use the folder containing the file.
+For a download, use the folder and the name of your file.
 
 | System | Command |
 |---|---|
-| Installed Coldplate | `coldplatectl collect` |
-| Coldplate AppImage | `./Coldplate-x86_64.AppImage coldplatectl collect` (use your filename) |
-| Coldplate Flatpak | `flatpak run --command=coldplatectl io.github.sknowledge1.Coldplate collect` |
-| Standalone Linux | `./Coldplate-Collect.AppImage --cli` |
-| Windows PowerShell | `.\coldplate-collect.exe --cli` |
+| Linux download | `./Coldplate-Collect-VERSION-x86_64.AppImage --cli` |
+| Windows PowerShell | `.\coldplate-collect-VERSION.exe --cli` |
+| Coldplate 0.8, installed | `coldplatectl collect` |
+| Coldplate 0.8 as an AppImage | `./Coldplate-0.8.0-x86_64.AppImage coldplatectl collect` |
+| Coldplate 0.8 as a Flatpak | `flatpak run --command=coldplatectl io.github.sknowledge1.Coldplate collect` |
 
 Before Coldplate 0.8.0, `coldplatectl collect` makes only a text report. Use
-the standalone download to make a copy there.
+the download to make a copy there.
 
 On Linux, the terminal goes through the same steps as the window. With its
 input or output in a file or pipe, it prints the text report and changes
@@ -209,21 +218,40 @@ Add `--demo` to try the whole run with made-up devices and a made-up GitHub
 account. It touches no device and sends nothing. Keep reports marked
 **example only** and copies of made-up devices for practice.
 
+`--language de` and `--design dark` choose the language and the design.
+`--help` lists every option.
+
+## Check a download
+
+Each release has a list of checksums, signed with
+[Coldplate's release key](packaging/release-key.pub). Coldplate checks both
+by itself. By hand, with [minisign](https://jedisct1.github.io/minisign/):
+
+```sh
+minisign -V -p release-key.pub -m Coldplate-Collect-VERSION-SHA256SUMS
+sha256sum --check --ignore-missing Coldplate-Collect-VERSION-SHA256SUMS
+```
+
+## Help and problems
+
+Issues live in [Coldplate's tracker](https://github.com/sknowledge1/Coldplate/issues). Report security
+problems [privately](SECURITY.md). To change the collector, see
+[contributing](CONTRIBUTING.md).
+
 ## Build from source
 
-Use the complete Coldplate checkout. The [Windows](source/Windows) and
-[Linux](source/Linux) folders contain their device readers and build scripts.
-They share the [window and report code](source), Coldplate’s protocol libraries,
-fonts and translations.
-
-From the repository root on Linux, use [the development container](../README.md#build-from-source).
+You need Linux, Podman and [Coldplate's development container](https://github.com/sknowledge1/Coldplate#build-from-source).
 Both builds write to `dist/`.
 
-- Linux needs Podman. Run `collect_devices/source/Linux/build.sh`.
-- Windows needs `mingw64-gcc` and `mingw64-binutils` in the development container.
+- Linux: run `packaging/linux/build.sh`.
+- Windows: the container needs `mingw64-gcc` and `mingw64-binutils`.
   Run `tools/dev rustup target add x86_64-pc-windows-gnu`, then
-  `collect_devices/source/Windows/build.sh`. Keep `dist/coldplate-collect-licenses/`
+  `packaging/windows/build.sh`. Keep `dist/coldplate-collect-licenses/`
   with the executable.
 
-See the [licence](../LICENSE), [font licence](../crates/coldplate-ui/ui/fonts/LICENSE-NotoSans.txt)
-and [third-party notices](source/THIRD-PARTY-NOTICES.txt).
+The [window and report code](src) shares Coldplate's protocol libraries.
+Cargo downloads them at the commit [Cargo.toml](Cargo.toml) names. The
+[Linux](src/Linux) and [Windows](src/Windows) folders hold the device readers.
+
+See the [licence](LICENSE), [font licence](ui/fonts/LICENSE-NotoSans.txt)
+and [third-party notices](THIRD-PARTY-NOTICES.txt).

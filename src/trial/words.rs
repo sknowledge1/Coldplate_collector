@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use coldplate_i18n::{tr, trf, trn};
+use crate::texts::{tr, trf, trn};
 
 use super::facts::{Facts, Role, Why};
 use super::plan::{least, minutes, plan};

@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use coldplate_i18n::{tr, tr_later, trf};
+use crate::texts::{tr, tr_later, trf};
 use serde_json::Value;
 
 use crate::ask::{self, Answers};

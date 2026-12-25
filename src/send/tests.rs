@@ -23,7 +23,6 @@ pub(crate) fn packages() -> Option<PathBuf> {
     PACKAGES.with_borrow(Clone::clone)
 }
 
-#[cfg(any(target_os = "linux", feature = "desktop"))]
 pub(crate) fn save_in(name: &str) -> PathBuf {
     let folder = folder(name);
     PACKAGES.set(Some(folder.clone()));
@@ -125,7 +124,6 @@ fn no_answer() {
     stand_for_github(&address, &Arc::default());
 }
 
-#[cfg(feature = "desktop")]
 pub(crate) fn saved(name: &str, package: &Package) -> Saved {
     Saved::save(&folder(name), package).unwrap()
 }
@@ -808,7 +806,6 @@ fn a_saved_package_holds_none_of_the_replaced_names() {
     fs::remove_dir_all(packages).unwrap();
 }
 
-#[cfg(feature = "desktop")]
 #[test]
 fn a_changed_copy_replaces_the_one_before_unless_that_was_uploaded() {
     let packages = folder("changed");

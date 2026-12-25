@@ -3,7 +3,7 @@ use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use coldplate_i18n::tr;
+use crate::texts::tr;
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, VecModel};
 
 use super::{

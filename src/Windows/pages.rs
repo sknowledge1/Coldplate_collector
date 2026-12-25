@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::sleep;
 use std::time::Duration;
 
-use coldplate_i18n::{tr, tr_later, trf};
+use crate::texts::{tr, tr_later, trf};
 use serde_json::{Map, Value};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{

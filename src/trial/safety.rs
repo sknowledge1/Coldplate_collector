@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 use std::time::Duration;
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 use coldplate_proto::aquastream_xt::{FAN_POWER_OFFSET, SECONDARY_REPORT};
 use coldplate_proto::checksum::report_checksum_is_valid;
 use coldplate_proto::{leakshield, octo};
