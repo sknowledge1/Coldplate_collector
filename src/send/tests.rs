@@ -905,6 +905,24 @@ fn the_files_can_be_uploaded_in_the_browser() {
 }
 
 #[test]
+fn an_accounts_own_repository_of_that_name_is_not_its_copy() {
+    let github = Pretend::new();
+    github.world().namesake = true;
+    let packages = folder("namesake");
+    let package = package();
+    let mut saved = Saved::save(&packages, &package).unwrap();
+    let fork = find_fork("helper", &mut saved, false).unwrap();
+    assert_eq!(github.world().asked("/repos/helper/virtual_devices"), 1);
+    let [upload, request] = fork.pages(&package);
+    assert_eq!(
+        upload.address,
+        "https://github.com/helper/copy/upload/trunk"
+    );
+    assert!(request.address.contains("/compare/main...helper:trunk?"));
+    fs::remove_dir_all(packages).unwrap();
+}
+
+#[test]
 fn a_terminal_leads_through_it() {
     let github = Pretend::new();
     let run = |answers: &str| {
