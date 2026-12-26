@@ -1,48 +1,64 @@
 # Coldplate Device Collector
 
-There are two ways to share a virtual copy of your devices for Coldplate tests.
+Make a virtual copy of your Aqua Computer devices on Linux or Windows.
+It lets [Coldplate](https://github.com/sknowledge1/Coldplate) developers test
+fan and pump controls without owning your hardware.
 
-- **[Without a Windows VM](../CONTRIBUTING.md#without-a-windows-vm)** — use this collector on Linux or Windows. Follow the four steps with pictures.
-- **[With a Windows VM](../CONTRIBUTING.md#with-a-windows-vm)** — use the Linux recorder to see what each control in the Windows software changes.
+**[Download for Linux or Windows](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm)** · [Quick start](#quick-start) · [What becomes public](#what-becomes-public) · [Terminal](docs/terminal.md) · [Changelog](CHANGELOG.md)
 
-## Start the collector without a Windows VM
+![Coldplate logo beside the words Device Collector](docs/collector.png)
 
-The collector asks before it changes settings or sends your copy.
+## Quick start
 
-| You have | Start it |
-|---|---|
-| Nothing installed | [Download the collector for Linux or Windows](../CONTRIBUTING.md#without-a-windows-vm) |
-| Coldplate 0.8.0 or newer | Choose **Help → Create Device Report**. Older versions make only a text report, so use the standalone download |
-| Coldplate as a Flatpak | You can make a copy from **Help**. For the optional tests, use the standalone AppImage |
+You can make a copy in about two minutes. You don't need to install Coldplate
+or sign in to GitHub to save it locally.
 
-## The run
+1. **Open the collector.** Choose the [download for your system](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm).
 
-1. **Questions.** Say what is connected to each output and whether aquabus cables
-   connect your devices. If a pump shares an output with fans, choose
-   **Pump and fans**. An output left at **Not sure** is treated like a pump.
-   Questions about displays, lights, sensors and cables are optional.
-2. **[Tests](#tests).** On Linux, the collector can try how your devices
-   react. It shows the changes and the minutes, then asks for each device.
-   Without a yes, that device is only read.
-3. **[Check](#what-becomes-public).** You see what the copy holds, your typed
-   answers, which names from the devices were replaced and what was left
-   out. If virtual_devices already has recordings of your model and firmware, say
-   whether one is of the same device. The copy then only adds what is missing
-   there. If that folder already has test results, yours stay on your computer.
-4. **[Send](#sending).** You see each file. One last yes opens a pull request in
-   [virtual_devices](https://github.com/sknowledge1/virtual_devices) from
-   your GitHub login. You can also just save the copy.
+   | System | File | How to open it |
+   |---|---|---|
+   | Linux (x86-64) | `Coldplate-Collect.AppImage` | Allow the file to run as a program in its properties, then open it outside Flatpak |
+   | Windows | `coldplate-collect.exe` | Double-click the file. No administrator rights needed |
 
-Reading takes two minutes. The tests take from a minute to half an hour for
-each device. You can leave the computer alone meanwhile. A run with tests is
-saved as soon as they end. If you close the collector before you send it, the
-collector offers it again when you next open it.
+2. **Choose Create Copy.** Tell the collector what's connected to each output.
+   Choose **Pump and fans** if they share an output. The collector treats
+   **Not sure** as a pump. Questions about displays, lights, sensors and cables
+   are optional.
+3. **Choose Continue Without Tests** for a read-only copy. On Linux you can
+   also approve [tests](#tests) for each device. These temporarily change
+   settings and take 1–30 minutes per device. Windows only reads devices.
+4. **Review and save.** Untick devices you want to leave out. Check
+   [what becomes public](#what-becomes-public), including your typed answers.
+   Choose **Save Only…** to keep the copy on your computer.
 
-If Linux does not let the collector read your devices, it can install
-[Coldplate’s udev rule](../README.md#install). Your system asks for the
+To share your copy, choose **Sign In with GitHub**, review the files and
+choose **Send Now**. This opens a [public pull request](#sending) in
+[virtual_devices](https://github.com/sknowledge1/virtual_devices).
+**Keep the full recording private.**
+
+See the [steps with pictures](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm).
+To record what individual controls change in a Windows VM, use the
+[Linux recorder](https://github.com/sknowledge1/virtual_devices/blob/main/docs/recording.md).
+
+### If you already use Coldplate
+
+In Coldplate 0.8 or newer, choose **Help → Create Device Report**. For optional tests
+with Flatpak, use the standalone AppImage. Older versions only make a
+[text report](#the-text-report).
+
+### During a run
+
+If a recording matches your model and firmware, the collector asks whether
+it's from your device. If so, the copy only adds missing data.
+If that folder already has test results, yours stay on your computer.
+
+The collector saves your copy when tests finish. If you close the window
+before sending it, the collector offers the copy again next time.
+
+If Linux blocks USB access, the collector can install
+[Coldplate’s udev rule](https://github.com/sknowledge1/Coldplate#install). Your system asks for the
 administrator password once. A Flatpak cannot install the rule.
 
-On Windows, administrator rights are not needed. The run only reads there.
 Windows hides two USB descriptions. The copy holds rebuilt ones and says so.
 
 ## Tests
@@ -68,7 +84,7 @@ when the computer goes silent.
 - Coldplate and other programs cannot see a device during its test. Leave
   the computer on and idle. It stays awake.
 
-What can go wrong, and what happens then:
+### If a test stops or something goes wrong
 
 | If | Then |
 |---|---|
@@ -114,13 +130,10 @@ have not sent. Delete one there if you do not want to send it.
 
 ## Sending
 
-- For a copy, the collector asks GitHub at the start which recordings
-  virtual_devices has. That request says nothing about your devices. Without
-  an answer, the number of your folder is the date, so that it replaces nobody
-  else's.
-- If you say that one of them is of the same device, the collector may
-  download that one folder to compare it with yours. Without that answer, it
-  loads no recording.
+- At startup, the collector asks GitHub which recordings exist without sending
+  device details. If GitHub is unreachable, it dates your folder to avoid overwriting another recording.
+- The collector only downloads a recording for comparison if you confirm
+  it came from your device.
 - GitHub opens in your browser and asks for a short code. The collector never
   asks for your password. Enter only a code your own collector shows you.
 - GitHub’s sign-in gives write access to all your public repositories. There
@@ -161,11 +174,11 @@ Pages**. Pages that were already read stay in your copy.
 ## If a device is missing
 
 A copy of some of your devices helps too. Choose **Try Again** or check
-[Linux USB access](../README.md#install). You can also
+[Linux USB access](https://github.com/sknowledge1/Coldplate#install). You can also
 [describe your device on #68](https://github.com/sknowledge1/Coldplate/issues/68).
 Name the model, what it connects to and what you want to do.
 Keep diagnostic output, screenshots, backups and the full recording private.
-Older versions may suggest sharing `coldplatectl probe` output. Keep it private.
+Older versions of Coldplate may suggest sharing `coldplatectl probe` output. Keep it private.
 
 ## The text report
 
@@ -187,36 +200,23 @@ Before **Create Report**, open **Add More Details**. You can use either option.
 
 ## Terminal
 
-Run one command. For downloads, use the folder containing the file.
+See the [terminal commands](docs/terminal.md) for Linux, Windows and Coldplate 0.8.
+Add `--demo` to practise with simulated devices. Nothing is sent.
 
-| System | Command |
-|---|---|
-| Installed Coldplate | `coldplatectl collect` |
-| Coldplate AppImage | `./Coldplate-x86_64.AppImage coldplatectl collect` (use your filename) |
-| Coldplate Flatpak | `flatpak run --command=coldplatectl io.github.sknowledge1.Coldplate collect` |
-| Standalone Linux | `./Coldplate-Collect.AppImage --cli` |
-| Windows PowerShell | `.\coldplate-collect.exe --cli` |
+## Help and problems
 
-Before Coldplate 0.8.0, `coldplatectl collect` makes only a text report. Use
-the standalone download to make a copy there.
-
-On Linux, the terminal goes through the same steps as the window. With its
-input or output in a file or pipe, it prints the text report and changes
-nothing. On Windows, it always prints the text report. Open the window there
-to make a copy.
-
-Add `--demo` to try the whole run with made-up devices and a made-up GitHub
-account. It touches no device and sends nothing. Keep reports marked
-**example only** and copies of made-up devices for practice.
+Issues live in [Coldplate's tracker](https://github.com/sknowledge1/Coldplate/issues). Report security
+problems [privately](https://github.com/sknowledge1/Coldplate/blob/main/SECURITY.md). To change the collector, see
+[contributing](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md).
 
 ## Build from source
 
-Use the complete Coldplate checkout. The [Windows](source/Windows) and
-[Linux](source/Linux) folders contain their device readers and build scripts.
-They share the [window and report code](source), Coldplate’s protocol libraries,
+Use the complete [Coldplate checkout](https://github.com/sknowledge1/Coldplate). The [Windows](https://github.com/sknowledge1/Coldplate/tree/main/collect_devices/source/Windows) and
+[Linux](https://github.com/sknowledge1/Coldplate/tree/main/collect_devices/source/Linux) folders contain their device readers and build scripts.
+They share the [window and report code](https://github.com/sknowledge1/Coldplate/tree/main/collect_devices/source), Coldplate’s protocol libraries,
 fonts and translations.
 
-From the repository root on Linux, use [the development container](../README.md#build-from-source).
+From the repository root on Linux, use [the development container](https://github.com/sknowledge1/Coldplate/blob/main/README.md#build-from-source).
 Both builds write to `dist/`.
 
 - Linux needs Podman. Run `collect_devices/source/Linux/build.sh`.
@@ -225,5 +225,7 @@ Both builds write to `dist/`.
   `collect_devices/source/Windows/build.sh`. Keep `dist/coldplate-collect-licenses/`
   with the executable.
 
-See the [licence](../LICENSE), [font licence](../crates/coldplate-ui/ui/fonts/LICENSE-NotoSans.txt)
-and [third-party notices](source/THIRD-PARTY-NOTICES.txt).
+## Licence
+
+The collector is licensed under [GPL-3.0-or-later](https://github.com/sknowledge1/Coldplate/blob/main/LICENSE). See the [font licence](https://github.com/sknowledge1/Coldplate/blob/main/crates/coldplate-ui/ui/fonts/LICENSE-NotoSans.txt)
+and [third-party notices](THIRD-PARTY-NOTICES.txt).
