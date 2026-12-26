@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.7.0] - 2026-12-25
+## [0.7.0] - 2026-12-27
 
 _The collector now has its own downloads after shipping with Coldplate through version 0.6.3._
 
