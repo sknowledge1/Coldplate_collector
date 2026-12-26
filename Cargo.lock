@@ -866,8 +866,8 @@ dependencies = [
 
 [[package]]
 name = "coldplate-device"
-version = "0.8.0"
-source = "git+https://github.com/sknowledge1/Coldplate?rev=3bbdadd0cb541b5e7ef1c140c029e15070457c39#3bbdadd0cb541b5e7ef1c140c029e15070457c39"
+version = "0.9.0"
+source = "git+https://github.com/sknowledge1/Coldplate?rev=4fadf5a6f7b2caa7882a535a1c6fef3926de00d8#4fadf5a6f7b2caa7882a535a1c6fef3926de00d8"
 dependencies = [
  "coldplate-i18n",
  "coldplate-proto",
@@ -876,13 +876,13 @@ dependencies = [
 
 [[package]]
 name = "coldplate-i18n"
-version = "0.8.0"
-source = "git+https://github.com/sknowledge1/Coldplate?rev=3bbdadd0cb541b5e7ef1c140c029e15070457c39#3bbdadd0cb541b5e7ef1c140c029e15070457c39"
+version = "0.9.0"
+source = "git+https://github.com/sknowledge1/Coldplate?rev=4fadf5a6f7b2caa7882a535a1c6fef3926de00d8#4fadf5a6f7b2caa7882a535a1c6fef3926de00d8"
 
 [[package]]
 name = "coldplate-ipc"
-version = "0.8.0"
-source = "git+https://github.com/sknowledge1/Coldplate?rev=3bbdadd0cb541b5e7ef1c140c029e15070457c39#3bbdadd0cb541b5e7ef1c140c029e15070457c39"
+version = "0.9.0"
+source = "git+https://github.com/sknowledge1/Coldplate?rev=4fadf5a6f7b2caa7882a535a1c6fef3926de00d8#4fadf5a6f7b2caa7882a535a1c6fef3926de00d8"
 dependencies = [
  "base64",
  "coldplate-i18n",
@@ -895,8 +895,8 @@ dependencies = [
 
 [[package]]
 name = "coldplate-proto"
-version = "0.8.0"
-source = "git+https://github.com/sknowledge1/Coldplate?rev=3bbdadd0cb541b5e7ef1c140c029e15070457c39#3bbdadd0cb541b5e7ef1c140c029e15070457c39"
+version = "0.9.0"
+source = "git+https://github.com/sknowledge1/Coldplate?rev=4fadf5a6f7b2caa7882a535a1c6fef3926de00d8#4fadf5a6f7b2caa7882a535a1c6fef3926de00d8"
 dependencies = [
  "coldplate-i18n",
 ]
