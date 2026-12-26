@@ -4,6 +4,10 @@ Make a virtual copy of your Aqua Computer devices on Linux or Windows.
 It lets [Coldplate](https://github.com/sknowledge1/Coldplate) developers test
 fan and pump controls without owning your hardware.
 
+> [!IMPORTANT]
+> **[Independent](#independent) and community-made:** not made or
+> supported by Aqua Computer GmbH & Co. KG.
+
 **[Download for Linux or Windows](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm)** · [Quick start](#quick-start) · [What becomes public](#what-becomes-public) · [Terminal](docs/terminal.md) · [Changelog](CHANGELOG.md)
 
 ![Coldplate logo beside the words Device Collector](docs/collector.png)
@@ -208,6 +212,16 @@ Add `--demo` to practise with simulated devices. Nothing is sent.
 Issues live in [Coldplate's tracker](https://github.com/sknowledge1/Coldplate/issues). Report security
 problems [privately](https://github.com/sknowledge1/Coldplate/blob/main/SECURITY.md). To change the collector, see
 [contributing](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md).
+
+## Independent
+
+The device collector is not made, endorsed, sponsored or supported by Aqua
+Computer GmbH & Co. KG. Ask [here](https://github.com/sknowledge1/Coldplate/issues),
+not their support. If you hold rights in something that shouldn't be here,
+open an issue too; it will be dealt with promptly.
+
+Aqua Computer, OCTO and the other product names are trademarks of Aqua
+Computer GmbH & Co. KG, used only to name the hardware.
 
 ## Build from source
 
