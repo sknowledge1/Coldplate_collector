@@ -2,21 +2,21 @@
 
 ## [0.7.0] - 2026-12-25
 
-_This is the first release from the collector's own repository, after versions up to 0.6.2 came with Coldplate._
+_The collector now has its own downloads after shipping with Coldplate through version 0.6.2._
 
 ### Changed
 
-- **Breaking:** Name the downloads with their version ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
+- **Breaking:** Include the version in both download filenames ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
 ### Added
 
 - Sign the checksums of both downloads with Coldplate's release key ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
-- Take the language, the design and the page someone asks for as options ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
-- Tell with `--status` whether tests left settings to put back ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
+- Accept command-line options for the language, design and requested page ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
+- Report whether settings need restoring after tests with `--status` ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
 ### Fixed
 
-- Blank the serial number and the stored names in a copy of an aquaero 4 ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
+- Remove serial numbers and stored names from aquaero 4 copies ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 - Open the window on systems that lack only `libxkbcommon-x11` ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 - Recognise the D5 NEXT's flow correction instead of calling it unknown ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
