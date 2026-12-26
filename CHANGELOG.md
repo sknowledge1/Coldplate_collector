@@ -2,7 +2,7 @@
 
 ## [0.7.0] - 2026-12-25
 
-_Version 0.7.0 is proposed in [PR #1](https://github.com/sknowledge1/Coldplate_collector/pull/1) and has not been released._
+_The collector now has its own downloads after shipping with Coldplate through version 0.6.2._
 
 ### Changed
 

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use coldplate_i18n::{fill, tr, trc, trf, trn};
+use crate::texts::{fill, tr, trc, trf, trn};
 use coldplate_proto::octo::FlowSensorType;
 use coldplate_proto::{aquastream, aquastream_xt, d5next};
 

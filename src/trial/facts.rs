@@ -1,4 +1,4 @@
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 use coldplate_proto::aquastream_xt::{FAN_POWER_OFFSET, Settings as Stream};
 use coldplate_proto::checksum::report_checksum_is_valid;
 use coldplate_proto::octo::{self, OVERRIDE_CHANNELS, Override, Status as OctoStatus};

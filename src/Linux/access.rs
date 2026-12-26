@@ -3,8 +3,8 @@ use std::io;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
+use crate::texts::{tr, trf};
 use coldplate_device::{hidraw, usbfs};
-use coldplate_i18n::{tr, trf};
 use coldplate_ipc::access::{Refused, allow, allow_in_terminal};
 use coldplate_ipc::package::Kind;
 use coldplate_ipc::udev;

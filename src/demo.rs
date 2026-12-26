@@ -3,7 +3,7 @@ use std::ops::Range;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 use coldplate_proto::checksum::seal_report;
 use serde_json::json;
 
@@ -199,10 +199,6 @@ pub(crate) fn published() -> Package {
     public(&[octo], &Answers::default(), &options).unwrap_or_default()
 }
 
-#[cfg_attr(
-    not(feature = "desktop"),
-    expect(dead_code, reason = "only the window reads pages")
-)]
 pub(crate) fn pages(
     recordings: &mut [Recording],
     stop: &AtomicBool,

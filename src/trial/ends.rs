@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use coldplate_i18n::tr;
+use crate::texts::tr;
 use coldplate_proto::octo::{self, OVERRIDE_CHANNELS, Override};
 
 use super::super::LEAKSHIELD;

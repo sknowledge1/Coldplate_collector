@@ -5,7 +5,7 @@ use std::sync::{
 };
 use std::thread::JoinHandle;
 
-use coldplate_i18n::trf;
+use crate::texts::trf;
 
 use super::{Collector, Session};
 use crate::record::Recording;

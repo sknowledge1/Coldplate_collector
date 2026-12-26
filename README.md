@@ -17,12 +17,15 @@ fan and pump controls without owning your hardware.
 You can make a copy in about two minutes. You don't need to install Coldplate
 or sign in to GitHub to save it locally.
 
-1. **Open the collector.** Choose the [download for your system](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm).
+1. **Open the collector.** Choose the file for your system from the
+   [latest release](https://github.com/sknowledge1/Coldplate_collector/releases).
+   If there are no releases yet, use [Coldplate’s unversioned downloads](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm).
+   For versioned releases, [check the download](docs/terminal.md#check-a-download) before opening it.
 
    | System | File | How to open it |
    |---|---|---|
-   | Linux (x86-64) | `Coldplate-Collect.AppImage` | Allow the file to run as a program in its properties, then open it outside Flatpak |
-   | Windows | `coldplate-collect.exe` | Double-click the file. No administrator rights needed |
+   | Linux (x86-64) | `Coldplate-Collect-VERSION-x86_64.AppImage` | Allow the file to run as a program in its properties, then open it outside Flatpak |
+   | Windows | `coldplate-collect-VERSION.exe` | Double-click the file. No administrator rights needed |
 
 2. **Choose Create Copy.** Tell the collector what's connected to each output.
    Choose **Pump and fans** if they share an output. The collector treats
@@ -46,7 +49,8 @@ To record what individual controls change in a Windows VM, use the
 
 ### If you already use Coldplate
 
-In Coldplate 0.8 or newer, choose **Help → Create Device Report**. For optional tests
+Open the **Collector** page to download and start the latest collector.
+In Coldplate 0.8, choose **Help → Create Device Report**. For optional tests
 with Flatpak, use the standalone AppImage. Older versions only make a
 [text report](#the-text-report).
 
@@ -210,8 +214,8 @@ Add `--demo` to practise with simulated devices. Nothing is sent.
 ## Help and problems
 
 Issues live in [Coldplate's tracker](https://github.com/sknowledge1/Coldplate/issues). Report security
-problems [privately](https://github.com/sknowledge1/Coldplate/blob/main/SECURITY.md). To change the collector, see
-[contributing](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md).
+problems [privately](SECURITY.md). To change the collector, see
+[contributing](CONTRIBUTING.md).
 
 ## Independent
 
@@ -225,21 +229,20 @@ Computer GmbH & Co. KG, used only to name the hardware.
 
 ## Build from source
 
-Use the complete [Coldplate checkout](https://github.com/sknowledge1/Coldplate). The [Windows](https://github.com/sknowledge1/Coldplate/tree/main/collect_devices/source/Windows) and
-[Linux](https://github.com/sknowledge1/Coldplate/tree/main/collect_devices/source/Linux) folders contain their device readers and build scripts.
-They share the [window and report code](https://github.com/sknowledge1/Coldplate/tree/main/collect_devices/source), Coldplate’s protocol libraries,
-fonts and translations.
-
-From the repository root on Linux, use [the development container](https://github.com/sknowledge1/Coldplate/blob/main/README.md#build-from-source).
+You need Linux, Podman and [Coldplate's development container](https://github.com/sknowledge1/Coldplate#build-from-source).
 Both builds write to `dist/`.
 
-- Linux needs Podman. Run `collect_devices/source/Linux/build.sh`.
-- Windows needs `mingw64-gcc` and `mingw64-binutils` in the development container.
+- Linux: run `packaging/linux/build.sh`.
+- Windows: the container needs `mingw64-gcc` and `mingw64-binutils`.
   Run `tools/dev rustup target add x86_64-pc-windows-gnu`, then
-  `collect_devices/source/Windows/build.sh`. Keep `dist/coldplate-collect-licenses/`
+  `packaging/windows/build.sh`. Keep `dist/coldplate-collect-licenses/`
   with the executable.
+
+The [window and report code](src) shares Coldplate's protocol libraries.
+Cargo downloads them at the commit [Cargo.toml](Cargo.toml) names. The
+[Linux](src/Linux) and [Windows](src/Windows) folders hold the device readers.
 
 ## Licence
 
-The collector is licensed under [GPL-3.0-or-later](https://github.com/sknowledge1/Coldplate/blob/main/LICENSE). See the [font licence](https://github.com/sknowledge1/Coldplate/blob/main/crates/coldplate-ui/ui/fonts/LICENSE-NotoSans.txt)
+The collector is licensed under [GPL-3.0-or-later](LICENSE). See the [font licence](ui/fonts/LICENSE-NotoSans.txt)
 and [third-party notices](THIRD-PARTY-NOTICES.txt).

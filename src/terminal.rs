@@ -3,7 +3,7 @@ use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 use std::time::Duration;
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 
 use crate::access::{self, Access};
 use crate::ask::{Answers, Form, Question, Reply, Topic, about_outputs, questions};
