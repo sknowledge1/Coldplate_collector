@@ -1,4 +1,4 @@
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 
 use super::{Publish, feature_id, firmware, model, reactions};
 use crate::copy::playable;

@@ -1,7 +1,7 @@
 use std::io::{self, BufRead, Write};
 use std::time::{Duration, Instant};
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 
 use super::{TICK, Talk};
 use crate::ask::Answers;

@@ -5,12 +5,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-#[cfg(feature = "desktop")]
 use std::task::Poll;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use coldplate_i18n::{tr, trf, trn};
+use crate::texts::{tr, trf, trn};
 use serde::{Deserialize, Serialize};
 
 use crate::folder;
@@ -265,7 +264,6 @@ impl Sending {
         }
     }
 
-    #[cfg(feature = "desktop")]
     pub fn poll(&self) -> Poll<Option<Stage>> {
         match self.stages.try_recv() {
             Ok(stage) => Poll::Ready(Some(stage)),
@@ -844,7 +842,6 @@ impl Saved {
         Ok(())
     }
 
-    #[cfg(feature = "desktop")]
     pub fn upload(&self) -> PathBuf {
         self.folder.join(UPLOAD)
     }
@@ -853,16 +850,10 @@ impl Saved {
 pub(crate) fn open(address: &str) -> bool {
     #[cfg(test)]
     return tests::server::open(address);
-    #[cfg(all(feature = "desktop", not(test)))]
+    #[cfg(not(test))]
     return webbrowser::open(address).is_ok();
-    #[cfg(not(any(feature = "desktop", test)))]
-    {
-        let _ = address;
-        false
-    }
 }
 
-#[cfg(feature = "desktop")]
 pub(crate) fn show(folder: &Path) -> bool {
     let program = if cfg!(windows) {
         "explorer"

@@ -4,7 +4,7 @@ use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 use coldplate_proto::aquastream_xt::SECONDARY_REPORT;
 use coldplate_proto::checksum::report_checksum_is_valid;
 use coldplate_proto::octo::{self, SAVE_REPORT};
@@ -120,13 +120,25 @@ pub(crate) struct Keep {
 }
 
 impl Keep {
-    pub fn open() -> Result<Self, String> {
-        let state = std::env::var_os("XDG_STATE_HOME")
+    fn place() -> Option<PathBuf> {
+        std::env::var_os("XDG_STATE_HOME")
             .map(PathBuf::from)
             .filter(|p| p.is_absolute())
             .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/state")))
-            .ok_or_else(|| cannot_keep(&"HOME"))?;
-        Self::at(state.join("coldplate-collect"))
+            .map(|state| state.join("coldplate-collect"))
+    }
+
+    pub fn open() -> Result<Self, String> {
+        Self::at(Self::place().ok_or_else(|| cannot_keep(&"HOME"))?)
+    }
+
+    pub fn holds_a_way_back() -> bool {
+        Self::place()
+            .and_then(|folder| fs::read_dir(folder).ok())
+            .into_iter()
+            .flatten()
+            .flatten()
+            .any(|entry| entry.path().extension().is_some_and(|e| e == "json"))
     }
 
     pub fn at(folder: PathBuf) -> Result<Self, String> {
@@ -344,7 +356,6 @@ impl Login {
         }
     }
 
-    #[cfg(test)]
     pub fn present(&self) -> bool {
         self.wanted().is_symlink() || self.entry().exists()
     }

@@ -1,7 +1,7 @@
 use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 
 use super::{
     Page, Saved, Sending, Stage, by_hand, enter_code, find_fork, finished, not_saved, remember,

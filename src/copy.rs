@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
 
-use coldplate_i18n::tr_later;
+use crate::texts::tr_later;
 
 use crate::collect::Reader;
 use crate::families::{self, Family};

@@ -3,9 +3,9 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
+use crate::texts::tr_later;
 use coldplate_device::hidraw::{self, CONTROL_SPACING, Found, Hidraw};
 use coldplate_device::usbfs::{self, DeviceRead, Usb};
-use coldplate_i18n::tr_later;
 use coldplate_proto::devices;
 use coldplate_proto::hid_descriptor::{ReportKind, report_len};
 

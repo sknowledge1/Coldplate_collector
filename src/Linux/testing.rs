@@ -4,8 +4,8 @@ use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
+use crate::texts::{tr, trf, trn};
 use coldplate_device::hidraw;
-use coldplate_i18n::{tr, trf, trn};
 use coldplate_proto::devices::{self, USB_VENDOR_ID};
 
 use crate::access::{self, Access};
@@ -174,21 +174,11 @@ pub(crate) fn time_left(seconds: u64) -> String {
     )
 }
 
-fn arguments() -> Vec<String> {
-    let mut arguments: Vec<String> = std::env::args_os()
+fn login() -> Result<Login, String> {
+    let arguments: Vec<String> = std::env::args_os()
         .skip(1)
         .map(|argument| argument.to_string_lossy().into_owned())
         .collect();
-    let program = std::env::current_exe().unwrap_or_default();
-    let named = program.file_name().is_some_and(|n| n == "coldplatectl");
-    if named && std::env::var_os("APPIMAGE").is_some() {
-        arguments.insert(0, "coldplatectl".into());
-    }
-    arguments
-}
-
-fn login() -> Result<Login, String> {
-    let arguments = arguments();
     let arguments: Vec<_> = arguments.iter().map(String::as_str).collect();
     claim::login_start(&arguments)
 }

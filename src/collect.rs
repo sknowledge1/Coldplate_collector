@@ -38,10 +38,6 @@ pub(super) struct Target {
     pub copy: Option<Box<dyn FnOnce() -> Source + Send>>,
 }
 
-#[cfg_attr(
-    not(feature = "desktop"),
-    expect(dead_code, reason = "only the window reads pages")
-)]
 pub(super) type ReadPages = fn(
     recordings: &mut [Recording],
     stop: &AtomicBool,
@@ -179,7 +175,6 @@ impl Run {
         (self.start.elapsed().as_secs_f32() / seconds).min(1.)
     }
 
-    #[cfg(feature = "desktop")]
     pub fn progress(&self) -> (f32, String) {
         let names = self
             .devices

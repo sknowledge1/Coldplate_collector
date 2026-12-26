@@ -5,7 +5,7 @@ use std::sync::mpsc::{self, Receiver};
 use std::task::Poll;
 use std::thread;
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 use slint::ComponentHandle;
 
 use super::{Collector, SendState, SendView, Session, lines};

@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use coldplate_i18n::tr_later;
+use crate::texts::tr_later;
 use coldplate_proto::checksum::{report_checksum_is_valid, seal_report};
 use serde_json::{Value, json};
 

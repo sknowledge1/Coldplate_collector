@@ -1,7 +1,7 @@
 use std::sync::{atomic::Ordering, mpsc};
 use std::{cell::RefCell, path::PathBuf, rc::Rc, time::Duration};
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 use coldplate_proto::octo::FlowSensorType;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
@@ -12,7 +12,7 @@ use crate::copy::playable;
 use crate::folder::{Publish, holds, private, public, typed};
 use crate::mask::Words;
 use crate::record::{Package, Recording};
-use crate::{Device, ISSUE, Options, Report, backup, platform};
+use crate::{Device, ISSUE, Options, Report, backup, platform, texts};
 
 mod pages;
 mod same;
@@ -592,10 +592,9 @@ pub fn window(
     page: Option<String>,
     design: Option<String>,
 ) -> Result<(), slint::PlatformError> {
-    crate::restore_instead();
     let ui = Collector::new()?;
     slint::set_xdg_app_id("io.github.sknowledge1.Coldplate")?;
-    let _ = slint::select_bundled_translation(coldplate_i18n::language());
+    let _ = slint::select_bundled_translation(texts::language());
     if let Some(design) = design {
         ui.invoke_scheme(design == "dark");
     }

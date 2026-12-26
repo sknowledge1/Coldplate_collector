@@ -23,7 +23,6 @@ pub(crate) fn packages() -> Option<PathBuf> {
     PACKAGES.with_borrow(Clone::clone)
 }
 
-#[cfg(any(target_os = "linux", feature = "desktop"))]
 pub(crate) fn save_in(name: &str) -> PathBuf {
     let folder = folder(name);
     PACKAGES.set(Some(folder.clone()));
@@ -125,7 +124,6 @@ fn no_answer() {
     stand_for_github(&address, &Arc::default());
 }
 
-#[cfg(feature = "desktop")]
 pub(crate) fn saved(name: &str, package: &Package) -> Saved {
     Saved::save(&folder(name), package).unwrap()
 }
@@ -808,7 +806,6 @@ fn a_saved_package_holds_none_of_the_replaced_names() {
     fs::remove_dir_all(packages).unwrap();
 }
 
-#[cfg(feature = "desktop")]
 #[test]
 fn a_changed_copy_replaces_the_one_before_unless_that_was_uploaded() {
     let packages = folder("changed");
@@ -905,6 +902,24 @@ fn the_files_can_be_uploaded_in_the_browser() {
         ..package
     };
     assert_eq!(by_hand(&many).err(), Some(Problem::TooMany(101)));
+}
+
+#[test]
+fn an_accounts_own_repository_of_that_name_is_not_its_copy() {
+    let github = Pretend::new();
+    github.world().namesake = true;
+    let packages = folder("namesake");
+    let package = package();
+    let mut saved = Saved::save(&packages, &package).unwrap();
+    let fork = find_fork("helper", &mut saved, false).unwrap();
+    assert_eq!(github.world().asked("/repos/helper/virtual_devices"), 1);
+    let [upload, request] = fork.pages(&package);
+    assert_eq!(
+        upload.address,
+        "https://github.com/helper/copy/upload/trunk"
+    );
+    assert!(request.address.contains("/compare/main...helper:trunk?"));
+    fs::remove_dir_all(packages).unwrap();
 }
 
 #[test]

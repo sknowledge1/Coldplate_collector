@@ -81,6 +81,7 @@ pub(crate) struct World {
     pub polls: VecDeque<Value>,
     pub scope: &'static str,
     pub fork_after: usize,
+    pub namesake: bool,
     pub paths: Vec<&'static str>,
     pub files: Vec<(String, Vec<u8>)>,
     pub blobs: BTreeMap<String, Vec<u8>>,
@@ -166,6 +167,10 @@ impl World {
                     (200, json!({"encoding": "base64", "content": text}))
                 })
             }
+            ("GET", "/repos/helper/virtual_devices", _) if self.namesake => (
+                200,
+                json!({"full_name": "helper/virtual_devices", "default_branch": "main", "fork": false}),
+            ),
             ("GET", "/repos/sknowledge1/virtual_devices/pulls", _) => (200, json!(self.pulls)),
             ("GET", "/repos/sknowledge1/virtual_devices/forks", _) => (
                 200,
@@ -384,6 +389,7 @@ impl Pretend {
             polls: VecDeque::new(),
             scope: SCOPE,
             fork_after: 0,
+            namesake: false,
             paths: vec![
                 "fixtures",
                 "fixtures/octo-1020",

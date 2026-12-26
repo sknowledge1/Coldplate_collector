@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+    cat <<'USAGE'
+usage: tools/dev <command> [arguments...]
+
+Runs a command in the coldplate-dev container, from the repository root.
+tools/setup-dev-container.sh in Coldplate makes the container.
+
+With a Coldplate checkout beside this one, or named by COLDPLATE_CHECKOUT,
+Cargo waits for one of Coldplate's shared build slots if it keeps any in
+internal_use/locks. A build counts as 4 GiB there. COLDPLATE_CARGO_BUILD_GIB
+replaces that figure.
+
+  tools/dev cargo test --locked
+  tools/dev cargo run -- --demo
+USAGE
+}
+
+if [ "$#" -eq 0 ]; then
+    usage >&2
+    exit 2
+fi
+case "$1" in
+    -h | --help) usage; exit 0 ;;
+esac
+
+if ! command -v distrobox >/dev/null; then
+    if [ -e /run/.containerenv ]; then
+        echo "tools/dev: this is already a container. Run the command without tools/dev, or run this on the host." >&2
+    else
+        echo "tools/dev: distrobox is missing. Install it (https://distrobox.it), then run tools/setup-dev-container.sh in Coldplate." >&2
+    fi
+    exit 1
+fi
+
+coldplate="${COLDPLATE_CHECKOUT:-$root/../Coldplate}"
+locks="${COLDPLATE_CARGO_LOCKS:-$coldplate/internal_use/locks}"
+slots="$coldplate/tools/cargo-slots.py"
+wait_for_slot=()
+if [[ " $* " =~ \ cargo\ (\+[^ ]+\ )?(b|build|c|check|clippy|r|run|t|test)\  && -d "$locks" && -f "$slots" ]]; then
+    export COLDPLATE_CARGO_BUILD_GIB="${COLDPLATE_CARGO_BUILD_GIB:-4}"
+    wait_for_slot=(python3 -B "$slots" "$locks")
+fi
+
+exec "${wait_for_slot[@]}" distrobox enter coldplate-dev -- bash -c \
+    "source \"\$HOME/.cargo/env\" && cd \"\$1\" && shift && exec \"\$@\"" _ "$root" "$@"

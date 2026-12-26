@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
-use coldplate_i18n::{tr, trf};
+use crate::texts::{tr, trf};
 use coldplate_proto::devices::USB_VENDOR_ID;
 use serde::{Deserialize, Serialize};
 
@@ -883,6 +883,10 @@ pub(crate) fn login_start(arguments: &[&str]) -> Result<Login, String> {
         ));
     }
     Ok(login)
+}
+
+pub(crate) fn left_unfinished() -> bool {
+    Keep::holds_a_way_back() || login(&config(), None).present()
 }
 
 pub(crate) fn started_for_restore() -> Option<bool> {

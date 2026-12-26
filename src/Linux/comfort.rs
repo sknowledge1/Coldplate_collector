@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use crate::texts::tr;
 use coldplate_device::hidraw::Hidraw;
-use coldplate_i18n::tr;
 
 use crate::record::{Fault, Link};
 use crate::trial::safety::Heat;

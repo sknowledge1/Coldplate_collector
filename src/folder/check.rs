@@ -1,4 +1,4 @@
-use coldplate_i18n::trf;
+use crate::texts::trf;
 use coldplate_proto::checksum::report_checksum_is_valid;
 use serde_json::{Value, json};
 
