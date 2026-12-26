@@ -2061,6 +2061,11 @@ msgstr ""
 msgid "{0}: the pump test is left out, because the speed shown may be that of a fan."
 msgstr ""
 
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: the serial number and the names stored on it are zero."
+msgstr ""
+
 #. {0} is a device, {1} the reason
 #: src/Linux/testing.rs
 msgid "{0}: {1}"
