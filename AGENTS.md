@@ -14,8 +14,11 @@ hold here too. This page adds what differs.
 - Every write goes through the [safety check](src/trial/safety.rs), and the
   [way back](src/trial/keep.rs) is on disk before it. Keep both.
 - The Windows program has no code that writes to a device.
-- Use `--demo` for automated input. Set `XDG_STATE_HOME` and
-  `XDG_CONFIG_HOME` to a scratch folder when you try a restore.
+- Use `--demo` for automated input. Set `HOME`, `XDG_STATE_HOME` and
+  `XDG_CONFIG_HOME` to scratch folders when you try a restore. Where a
+  user service manager runs, the login start is looked up in its
+  configuration folder or under `HOME`, not in your `XDG_CONFIG_HOME`.
+  Never try one in a login that has a real unfinished test.
 - Stop only a process you started. A second collector process may be
   putting someone's settings back.
 

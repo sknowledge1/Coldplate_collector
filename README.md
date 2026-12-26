@@ -8,7 +8,7 @@ fan and pump controls without owning your hardware.
 > **[Independent](#independent) and community-made:** not made or
 > supported by Aqua Computer GmbH & Co. KG.
 
-**[Download for Linux or Windows](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm)** · [Quick start](#quick-start) · [What becomes public](#what-becomes-public) · [Terminal](docs/terminal.md) · [Changelog](CHANGELOG.md)
+**[Download for Linux or Windows](https://github.com/sknowledge1/Coldplate_collector/releases/latest)** · [Quick start](#quick-start) · [What becomes public](#what-becomes-public) · [Terminal](docs/terminal.md) · [Changelog](CHANGELOG.md)
 
 ![Coldplate logo beside the words Device Collector](docs/collector.png)
 
@@ -49,10 +49,11 @@ To record what individual controls change in a Windows VM, use the
 
 ### If you already use Coldplate
 
-Open the **Collector** page to download and start the latest collector.
-In Coldplate 0.8, choose **Help → Create Device Report**. For optional tests
-with Flatpak, use the standalone AppImage. Older versions only make a
-[text report](#the-text-report).
+In Coldplate 0.8 and 0.9, choose **Help → Create Device Report**. It opens
+the collector that came with that version. Later versions have a
+**Collector** page that downloads and starts the latest collector. For
+optional tests with Flatpak, use the standalone AppImage. Older versions
+only make a [text report](#the-text-report).
 
 ### During a run
 
@@ -208,7 +209,7 @@ Before **Create Report**, open **Add More Details**. You can use either option.
 
 ## Terminal
 
-See the [terminal commands](docs/terminal.md) for Linux, Windows and Coldplate 0.8.
+See the [terminal commands](docs/terminal.md) for Linux, Windows and Coldplate 0.8 or later.
 Add `--demo` to practise with simulated devices. Nothing is sent.
 
 ## Help and problems

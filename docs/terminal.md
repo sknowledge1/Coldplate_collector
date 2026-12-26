@@ -7,9 +7,9 @@ Replace `VERSION` with the version in your file name.
 |---|---|
 | Linux download | `./Coldplate-Collect-VERSION-x86_64.AppImage --cli` |
 | Windows PowerShell | `.\coldplate-collect-VERSION.exe --cli` |
-| Coldplate 0.8, installed | `coldplatectl collect` |
-| Coldplate 0.8 as an AppImage | `./Coldplate-0.8.0-x86_64.AppImage coldplatectl collect` |
-| Coldplate 0.8 as a Flatpak | `flatpak run --command=coldplatectl io.github.sknowledge1.Coldplate collect` |
+| Coldplate 0.8 or later, installed | `coldplatectl collect` |
+| Coldplate 0.8 or later as an AppImage | `./Coldplate-0.9.0-x86_64.AppImage coldplatectl collect` |
+| Coldplate 0.8 or later as a Flatpak | `flatpak run --command=coldplatectl io.github.sknowledge1.Coldplate collect` |
 
 Before Coldplate 0.8.0, `coldplatectl collect` makes only a text report. Use
 the download to make a copy there.
