@@ -13,10 +13,7 @@ use crate::folder;
 use crate::record::{Package, Recording};
 use crate::send::{self, Fork, Page, Problem, Saved, Sending, Stage};
 
-enum Answer {
-    Fork(Saved, Result<Fork, Problem>),
-    Request(Fork, Result<Option<String>, Problem>),
-}
+type Answer = (Fork, Result<Option<String>, Problem>);
 
 #[derive(Default)]
 pub(super) struct Sharing {
@@ -28,6 +25,7 @@ pub(super) struct Sharing {
     sending: Option<Sending>,
     fork: Option<Fork>,
     asked: Option<Receiver<Answer>>,
+    free: Option<Receiver<Result<(), Problem>>>,
 }
 
 fn show(ui: &Collector, view: SendView, message: &str) {
@@ -58,6 +56,11 @@ fn steps(ui: &Collector, pages: [Page; 2]) {
     let state = ui.global::<SendState>();
     state.set_steps(lines(&texts));
     state.set_pages(lines(&addresses));
+}
+
+fn first_pages(ui: &Collector) {
+    steps(ui, send::by_hand());
+    show(ui, SendView::Fork, "");
 }
 
 fn work(ui: &Collector, text: String) {
@@ -139,13 +142,13 @@ impl Sharing {
         state.set_rights(send::rights().into());
         state.set_again(false);
         state.set_can_send(true);
-        state.set_can_upload(true);
         state.set_on_disk(saved.upload().is_dir());
         if ui.get_demo() {
             state.set_name("demo-account".into());
         }
         list_package(ui, &saved.package);
         self.saved = Some(saved);
+        self.forget_upload(ui);
         show(ui, SendView::Offer, message);
     }
 
@@ -160,14 +163,10 @@ impl Sharing {
     fn stage(&mut self, ui: &Collector, stage: Stage) {
         let state = ui.global::<SendState>();
         match stage {
-            Stage::Code {
-                code,
-                address,
-                minutes,
-            } => {
-                state.set_text(send::enter_code(&address, minutes).into());
+            Stage::Code { code, minutes } => {
+                state.set_text(send::enter_code(minutes).into());
                 state.set_code(code.into());
-                state.set_address(address.into());
+                state.set_address(send::SIGN_IN.into());
                 state.set_access(send::remove_access().into());
                 state.set_access_page(send::access().into());
                 show(ui, SendView::Code, "");
@@ -192,39 +191,21 @@ impl Sharing {
         }
     }
 
-    fn answer(&mut self, ui: &Collector, answer: Answer) {
-        let state = ui.global::<SendState>();
-        state.set_looking(false);
-        match answer {
-            Answer::Fork(saved, found) => {
-                list_package(ui, &saved.package);
-                match found {
-                    Ok(fork) => {
-                        steps(ui, fork.pages(&saved.package));
-                        self.fork = Some(fork);
-                        self.place = None;
-                        state.set_place("".into());
-                        show(ui, SendView::Upload, "");
-                    }
-                    Err(problem) if problem.again() => ui.set_message(problem.text().into()),
-                    Err(problem) => {
-                        state.set_can_upload(false);
-                        show(ui, SendView::Offer, &problem.text());
-                    }
-                }
-                self.saved = Some(saved);
+    fn forget_upload(&mut self, ui: &Collector) {
+        self.free = None;
+        ui.global::<SendState>().set_looking(false);
+    }
+
+    fn answer(&mut self, ui: &Collector, (fork, found): Answer) {
+        ui.global::<SendState>().set_looking(false);
+        self.fork = Some(fork);
+        match (found, &self.saved) {
+            (Ok(Some(address)), Some(saved)) => {
+                let _ = send::remember(&saved.folder, &address);
+                self.sent(ui, &address, false);
             }
-            Answer::Request(fork, found) => {
-                self.fork = Some(fork);
-                match (found, &self.saved) {
-                    (Ok(Some(address)), Some(saved)) => {
-                        let _ = send::remember(&saved.folder, &address);
-                        self.sent(ui, &address, false);
-                    }
-                    (Err(problem), _) => ui.set_message(problem.text().into()),
-                    _ => ui.set_message(tr("We found no pull request yet.").into()),
-                }
-            }
+            (Err(problem), _) => ui.set_message(problem.text().into()),
+            _ => ui.set_message(tr("We found no pull request yet.").into()),
         }
     }
 
@@ -232,6 +213,14 @@ impl Sharing {
         if let Some(Ok(answer)) = self.asked.as_ref().map(Receiver::try_recv) {
             self.asked = None;
             self.answer(ui, answer);
+        }
+        if let Some(Ok(free)) = self.free.as_ref().map(Receiver::try_recv) {
+            self.forget_upload(ui);
+            match free {
+                _ if ui.global::<SendState>().get_view() != SendView::Offer => {}
+                Ok(()) => first_pages(ui),
+                Err(problem) => ui.set_message(problem.text().into()),
+            }
         }
         while let Some(Poll::Ready(stage)) = self.sending.as_ref().map(Sending::poll) {
             if let Some(stage) = stage {
@@ -246,6 +235,7 @@ impl Sharing {
     }
 
     fn sign_in(&mut self, ui: &Collector) {
+        self.forget_upload(ui);
         match (&self.sending, &self.saved) {
             (Some(sending), _) => sending.again(),
             (None, Some(saved)) => {
@@ -259,54 +249,52 @@ impl Sharing {
 
     fn by_hand(&mut self, ui: &Collector) {
         self.sending = None;
-        ui.global::<SendState>().set_again(false);
         let Some(saved) = &self.saved else {
             return;
         };
-        match send::by_hand(&saved.package) {
-            Ok(pages) => {
-                steps(ui, pages);
-                show(ui, SendView::Fork, "");
+        self.free = Some(send::may_upload(&saved.package, ui.get_demo()));
+        let state = ui.global::<SendState>();
+        state.set_again(false);
+        state.set_looking(true);
+        ui.set_message(ask_github().into());
+    }
+
+    fn upload(&mut self, ui: &Collector) {
+        let state = ui.global::<SendState>();
+        let Some(saved) = &self.saved else {
+            return;
+        };
+        match Fork::of(&state.get_name(), saved) {
+            Ok(fork) => {
+                steps(ui, fork.pages(&saved.package));
+                self.fork = Some(fork);
+                self.place = None;
+                state.set_place("".into());
+                show(ui, SendView::Upload, "");
             }
-            Err(problem) => ui.set_message(problem.text().into()),
+            Err(why) => ui.set_message(why.into()),
         }
     }
 
-    fn next(&mut self, ui: &Collector) {
-        let state = ui.global::<SendState>();
-        if self.asked.is_some() {
+    fn look(&mut self, ui: &Collector) {
+        let (Some(fork), Some(saved)) = (self.fork.take(), &self.saved) else {
             return;
-        }
-        let demo = ui.get_demo();
+        };
         let (tell, asked) = mpsc::channel();
-        if state.get_view() == SendView::Fork {
-            let Some(mut saved) = self.saved.take() else {
-                return;
-            };
-            let name = state.get_name();
-            thread::spawn(move || {
-                let found = send::find_fork(&name, &mut saved, demo);
-                let _ = tell.send(Answer::Fork(saved, found));
-            });
-        } else {
-            let (Some(fork), Some(saved)) = (self.fork.take(), &self.saved) else {
-                return;
-            };
-            let package = saved.package.clone();
-            thread::spawn(move || {
-                let found = fork.sent(&package, demo);
-                let _ = tell.send(Answer::Request(fork, found));
-            });
-        }
+        let (package, demo) = (saved.package.clone(), ui.get_demo());
+        thread::spawn(move || {
+            let found = fork.sent(&package, demo);
+            let _ = tell.send((fork, found));
+        });
         self.asked = Some(asked);
-        state.set_looking(true);
+        ui.global::<SendState>().set_looking(true);
         ui.set_message(ask_github().into());
     }
 
     fn back(&mut self, ui: &Collector) {
         let state = ui.global::<SendState>();
         match state.get_view() {
-            SendView::Upload => self.by_hand(ui),
+            SendView::Upload => first_pages(ui),
             SendView::Fork | SendView::Saved => show(ui, SendView::Offer, ""),
             _ => {
                 self.sending = None;
@@ -411,7 +399,8 @@ pub(super) fn wire(ui: &Collector, session: &Rc<RefCell<Session>>) {
         }
     }));
     state.on_by_hand(with(|ui, session| session.sharing.by_hand(ui)));
-    state.on_next(with(|ui, session| session.sharing.next(ui)));
+    state.on_upload(with(|ui, session| session.sharing.upload(ui)));
+    state.on_look(with(|ui, session| session.sharing.look(ui)));
     state.on_back(with(|ui, session| session.sharing.back(ui)));
     state.on_close(with(|ui, _| {
         let _ = ui.hide();
@@ -565,6 +554,25 @@ pub(super) mod tests {
         state.set_typed(<_>::default());
         assert_eq!((ui.get_step(), state.get_access().as_str()), (3, ""));
         assert!(github.world().seen.is_empty());
+
+        github.world().paths.push("fixtures/octo-1021-7");
+        state.invoke_by_hand();
+        for _ in 0..1000 {
+            session.borrow_mut().poll(&ui);
+            if !state.get_looking() {
+                break;
+            }
+            thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(!state.get_looking());
+        assert_eq!(state.get_view(), SendView::Offer);
+        let there = "The project already has fixtures/octo-1021-7/";
+        assert!(ui.get_message().starts_with(there));
+        github.world().paths.pop();
+        state.invoke_by_hand();
+        until(SendView::Fork);
+        state.invoke_back();
+        until(SendView::Offer);
 
         state.invoke_sign_in();
         until(SendView::Code);

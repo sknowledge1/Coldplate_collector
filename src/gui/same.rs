@@ -154,6 +154,7 @@ mod tests {
     use super::super::send::tests::offscreen;
     use super::*;
     use crate::ask::Reply;
+    use crate::folder::tests::NUMBER;
     use crate::record::Recording;
     use crate::send::tests::server::Pretend;
     use crate::{Report, demo};
@@ -168,6 +169,7 @@ mod tests {
         let mut session = Session::new(Report::new(true));
         session.include = vec![true; copies.len()];
         session.copies = copies;
+        session.number = NUMBER;
         session.existing = Some(existing.iter().map(|&path| path.into()).collect());
         let session = Rc::new(RefCell::new(session));
         wire(&ui, &session);
@@ -212,7 +214,7 @@ mod tests {
         assert_eq!((state.get_asks().row_count(), ask.chosen), (1, 0));
         assert_eq!(ask.device, "OCTO");
         assert_eq!(shown(&ask.choices), "Not sure\nNo\nocto-1021\n");
-        assert!(makes(&session, "octo-1021-2"));
+        assert!(makes(&session, "octo-1021-7"));
 
         state.invoke_answer(0, 2);
         assert_eq!(state.get_asks().row_data(0).unwrap().chosen, 2);
@@ -226,7 +228,7 @@ mod tests {
         assert_eq!(ui.get_problem(), "There is nothing new to send.");
 
         state.invoke_answer(0, 1);
-        assert!(makes(&session, "octo-1021-2") && shown(&ui.get_holds()).starts_with("OCTO: "));
+        assert!(makes(&session, "octo-1021-7") && shown(&ui.get_holds()).starts_with("OCTO: "));
         assert_eq!(ui.get_problem(), "");
     }
 
@@ -269,7 +271,7 @@ mod tests {
         assert_eq!(row(0), ("OCTO (device 1)".into(), first.into(), 0));
         let second = "Not sure\nNo\nocto-1021\nocto-1021-2\n";
         assert_eq!(row(1), ("OCTO (device 2)".into(), second.into(), 3));
-        assert!(makes(&session, "octo-1021-3"));
+        assert!(makes(&session, "octo-1021-7"));
         state.invoke_answer(0, 2);
         assert_eq!((row(0).2, row(1).2), (2, 2));
     }
@@ -290,16 +292,16 @@ mod tests {
         state.invoke_answer(0, 2);
         assert!(waits());
         state.invoke_answer(0, 1);
-        assert!(!waits() && makes(&session, "octo-1021-2"));
+        assert!(!waits() && makes(&session, "octo-1021-7"));
         state.invoke_answer(0, 2);
         ui.set_message("".into());
         session.borrow_mut().preview(&ui);
         wait();
         assert!(ui.get_message().contains("status 404"));
         assert_eq!(state.get_asks().row_data(0).unwrap().chosen, 0);
-        assert!(makes(&session, "octo-1021-2"));
+        assert!(makes(&session, "octo-1021-7"));
 
-        github.world().files = demo::published().files;
+        github.world().files = demo::published();
         let tests = std::mem::take(&mut session.borrow_mut().copies[1].reactions);
         state.invoke_answer(0, 2);
         assert!(!waits() && !shown(&ui.get_holds()).contains("OCTO"));
@@ -336,7 +338,7 @@ mod tests {
         session.borrow_mut().poll(&ui);
         assert!(ui.get_pages_wanted().contains("of: QUADRO."));
         assert_eq!(state.get_asks().row_count(), 1);
-        assert!(makes(&session, "octo-1021-2"));
+        assert!(makes(&session, "octo-1021-7"));
     }
 
     #[test]

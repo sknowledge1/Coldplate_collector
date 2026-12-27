@@ -140,7 +140,10 @@ have not sent. Delete one there if you do not want to send it.
 ## Sending
 
 - At startup, the collector asks GitHub which recordings exist without sending
-  device details. If GitHub is unreachable, it dates your folder to avoid overwriting another recording.
+  device details.
+- Each new recording gets a folder name of its own from the model, the
+  firmware, the date and four random digits, such as `octo-1021-2612250417`.
+  The date is public then, the time of day is not.
 - The collector only downloads a recording for comparison if you confirm
   it came from your device.
 - GitHub opens in your browser and asks for a short code. The collector never
@@ -155,8 +158,9 @@ have not sent. Delete one there if you do not want to send it.
 - The pull request is public and shows your GitHub user name. So is the fork,
   your account's own copy of virtual_devices. What was public once can stay
   readable after you delete it.
-- Without the sign-in, the collector guides you through an upload in your
-  browser.
+- Without the sign-in, the window guides you through an upload in your
+  browser. The terminal saves the files and names GitHub's pages for it. Both
+  ask GitHub first whether the project has one of the files already.
 - Without a GitHub account, the copy stays on your computer.
 
 ## Pages of the Windows software

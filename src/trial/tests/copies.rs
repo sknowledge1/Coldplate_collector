@@ -3,6 +3,7 @@ use super::*;
 use crate::ask::Answers;
 use crate::demo::{descriptors, report_descriptor, string};
 use crate::families::NAME;
+use crate::folder::tests::NUMBER;
 use crate::folder::{Publish, holds, public, save};
 use crate::mask::Words;
 use crate::record::{Kind, Package, Recording};
@@ -143,6 +144,7 @@ fn options() -> Publish {
         recorded: "2026-12-23".into(),
         words: Words::default(),
         existing: Some(vec![]),
+        number: NUMBER,
         ..Publish::default()
     }
 }
@@ -224,7 +226,7 @@ fn a_folder_of_the_same_unit_gets_only_its_reactions() {
     recordings[0].place = 2;
     let mut options = Publish {
         existing: Some(old.files.iter().map(|(path, _)| path.clone()).collect()),
-        same_unit: [(2, "octo-1020".to_owned())].into(),
+        same_unit: [(2, "octo-1020-7".to_owned())].into(),
         published: old.files.into_iter().collect(),
         ..options()
     };
@@ -233,8 +235,8 @@ fn a_folder_of_the_same_unit_gets_only_its_reactions() {
     assert_eq!(
         paths,
         [
-            "fixtures/octo-1020/reactions.jsonl",
-            "setups/octo-1020-2.json"
+            "fixtures/octo-1020-7/reactions.jsonl",
+            "setups/octo-1020-7-7.json"
         ]
     );
     nothing_private(&package);

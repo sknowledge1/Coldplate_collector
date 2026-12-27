@@ -9,7 +9,7 @@ use serde_json::json;
 
 use crate::ask::Answers;
 use crate::folder::{Publish, public};
-use crate::record::{Kind, Package, Recording};
+use crate::record::{Kind, Recording};
 
 struct Model {
     product: u16,
@@ -190,13 +190,21 @@ pub(crate) fn recordings() -> Vec<Recording> {
         .collect()
 }
 
-pub(crate) fn published() -> Package {
+pub(crate) fn published() -> Vec<(String, Vec<u8>)> {
     let octo = recording(&MODELS[1], 1);
     let options = Publish {
         existing: Some(vec![]),
+        number: 1,
         ..Publish::default()
     };
-    public(&[octo], &Answers::default(), &options).unwrap_or_default()
+    let package = public(&[octo], &Answers::default(), &options).unwrap_or_default();
+    let old = |text: String| text.replace("octo-1021-1", "octo-1021");
+    let files = package.files.into_iter().map(|(path, data)| {
+        let data =
+            String::from_utf8(data).map_or_else(|raw| raw.into_bytes(), |text| old(text).into());
+        (old(path), data)
+    });
+    files.collect()
 }
 
 pub(crate) fn pages(

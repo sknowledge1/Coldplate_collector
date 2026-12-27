@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::hash::{BuildHasher, Hasher, RandomState};
 use std::ops::Range;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -17,7 +18,7 @@ mod pages;
 mod reactions;
 mod same;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod write;
 
 pub(crate) use disk::{keep, save};
@@ -33,7 +34,7 @@ const UNEXPLAINED: &str = "unexplained";
 pub(crate) const EVERY: &str = "every report";
 pub(crate) const OTHER_STRINGS: &str = "other USB strings";
 pub(crate) const UNSTEADY: &str = "a steady ";
-const ADDED_LATER: [&str; 2] = [reactions::FILE, "pages.jsonl"];
+pub(crate) const ADDED_LATER: [&str; 2] = [reactions::FILE, "pages.jsonl"];
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Clone, Debug, Default)]
@@ -45,12 +46,14 @@ pub(crate) struct Publish {
     pub same_unit: BTreeMap<u8, String>,
     pub published: Files,
     pub recorded: String,
+    pub number: u32,
     pub words: Words,
 }
 
 impl Publish {
     pub fn today() -> Self {
         Self {
+            number: number(),
             recorded: today(),
             words: Words::of_this_computer(),
             ..Self::default()
@@ -61,6 +64,7 @@ impl Publish {
     pub fn checked(existing: &[&str]) -> Self {
         Self {
             existing: Some(existing.iter().map(|&path| path.into()).collect()),
+            number: tests::NUMBER,
             ..Self::today()
         }
     }
@@ -70,15 +74,10 @@ impl Publish {
     }
 }
 
-pub(crate) fn by_date(day: &str) -> u32 {
-    day.replace('-', "").parse().unwrap_or(2)
-}
-
-pub(crate) fn has_date(folder: &str) -> bool {
-    folder
-        .rsplit('-')
-        .next()
-        .is_some_and(|unit| unit.len() == 8)
+pub(crate) fn number() -> u32 {
+    let day: u32 = today().replace('-', "").parse().unwrap_or(0);
+    let random = RandomState::new().build_hasher().finish() % 10_000;
+    day % 1_000_000 * 10_000 + random as u32
 }
 
 pub(crate) fn today() -> String {
@@ -109,12 +108,8 @@ fn report_name(kind: Kind, id: u8) -> String {
 }
 
 fn unit(model: &str, firmware: u16, taken: &BTreeSet<String>, mut unit: u32) -> (u32, String) {
-    let first = format!("{model}-{firmware}");
     loop {
-        let name = match unit {
-            1 => first.clone(),
-            _ => format!("{first}-{unit}"),
-        };
+        let name = format!("{model}-{firmware}-{unit}");
         if !taken.contains(&name) {
             return (unit, name);
         }
@@ -573,10 +568,6 @@ pub(crate) fn public(
         .iter()
         .filter_map(|path| part(path, "fixtures"))
         .collect();
-    let first = match options.existing {
-        Some(_) => 1,
-        None => by_date(&options.recorded),
-    };
     let mut package = Package::default();
     let mut included = Vec::new();
     for recording in recordings {
@@ -604,7 +595,7 @@ pub(crate) fn public(
         let model = family.key.to_owned();
         let firmware = firmware(recording).unwrap_or(0);
         let (unit, folder) = known.map_or_else(
-            || unit(&model, firmware, &taken, first),
+            || unit(&model, firmware, &taken, options.number),
             |folder| (1, folder.clone()),
         );
         taken.insert(folder.clone());
@@ -712,12 +703,11 @@ pub(crate) fn public(
         folders.collect()
     };
     let together = folders(&included).join("+");
-    let mut name = together.clone();
-    let mut number = 1;
-    while there.contains(&format!("setups/{name}.json")) {
-        number += 1;
-        name = format!("{together}-{number}");
-    }
+    let name = if included.iter().any(|(_, about)| about.new) {
+        together
+    } else {
+        format!("{together}-{}", options.number)
+    };
     package
         .files
         .push((format!("setups/{name}.json"), text.into_bytes()));
@@ -843,7 +833,7 @@ fn setup_in(package: &Package) -> Option<Value> {
     serde_json::from_slice(text).ok()
 }
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(target_os = "linux")]
 pub(crate) fn as_typed() -> String {
     tr("Your answers become public as you typed them:")
 }

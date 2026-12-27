@@ -1,24 +1,22 @@
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use serde::{Deserialize, Deserializer, de::DeserializeOwned};
+use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use ureq::RequestBuilder;
 use ureq::config::RedirectAuthHeaders;
 use ureq::http::{HeaderMap, HeaderValue, header};
 use ureq::tls::{RootCerts, TlsConfig};
-use zeroize::Zeroizing;
 
 use super::{Doing, Problem, branch};
-use crate::folder;
+use crate::folder::ADDED_LATER;
 use crate::record::{Package, Time};
 
 pub(super) const PROJECT: &str = "sknowledge1/virtual_devices";
-pub(super) const SIGN_IN: &str = "https://github.com/login/device";
+pub(crate) const SIGN_IN: &str = "https://github.com/login/device";
 pub(super) const CLIENT: &str = "Ov23li5QGweVRWtEisM4";
 pub(super) const SCOPE: &str = "public_repo";
 pub(super) const VERSION: &str = "2026-03-10";
@@ -27,19 +25,8 @@ const FORK_WAIT: Duration = Duration::from_secs(300);
 const INLINE: usize = 100_000;
 const TRIES: u32 = 3;
 
-pub(super) struct Token(Zeroizing<String>);
-
-impl fmt::Debug for Token {
-    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        out.write_str("Token")
-    }
-}
-
-impl<'de> Deserialize<'de> for Token {
-    fn deserialize<D: Deserializer<'de>>(from: D) -> Result<Self, D::Error> {
-        Ok(Self(Zeroizing::new(String::deserialize(from)?)))
-    }
-}
+#[derive(Deserialize)]
+pub(super) struct Token(String);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Host {
@@ -51,7 +38,7 @@ pub(super) struct Call<'a> {
     pub host: Host,
     pub path: String,
     pub token: Option<&'a Token>,
-    pub body: Option<Zeroizing<String>>,
+    pub body: Option<String>,
     pub repeat: bool,
 }
 
@@ -68,7 +55,7 @@ impl<'a> Call<'a> {
 
     fn post(path: String, token: &'a Token, body: &Value) -> Self {
         Self {
-            body: Some(Zeroizing::new(body.to_string())),
+            body: Some(body.to_string()),
             ..Self::get(path, Some(token))
         }
     }
@@ -78,7 +65,7 @@ impl<'a> Call<'a> {
             host: Host::Web,
             path: path.into(),
             token: None,
-            body: Some(Zeroizing::new(body)),
+            body: Some(body),
             repeat,
         }
     }
@@ -94,7 +81,7 @@ pub(super) struct Reply {
     pub retry_after: Option<u64>,
     pub left: Option<u64>,
     pub reset: Option<u64>,
-    pub body: Zeroizing<Vec<u8>>,
+    pub body: Vec<u8>,
 }
 
 impl Reply {
@@ -203,7 +190,7 @@ fn dress<B>(mut request: RequestBuilder<B>, call: &Call) -> Result<RequestBuilde
             .header("X-GitHub-Api-Version", VERSION),
     };
     if let Some(token) = call.token {
-        let text = Zeroizing::new(format!("Bearer {}", *token.0));
+        let text = format!("Bearer {}", token.0);
         let mut value = HeaderValue::from_str(&text).map_err(|_| Problem::SignedOut)?;
         value.set_sensitive(true);
         request = request.header(header::AUTHORIZATION, value);
@@ -235,14 +222,12 @@ impl Net for Web {
             reset: number(headers, "x-ratelimit-reset"),
             ..Reply::default()
         };
-        reply.body = Zeroizing::new(
-            response
-                .into_body()
-                .into_with_config()
-                .limit(50 << 20)
-                .read_to_vec()
-                .map_err(|error| lost(&error))?,
-        );
+        reply.body = response
+            .into_body()
+            .into_with_config()
+            .limit(50 << 20)
+            .read_to_vec()
+            .map_err(|error| lost(&error))?;
         Ok(reply)
     }
 }
@@ -260,7 +245,6 @@ fn lost(error: &ureq::Error) -> Problem {
 
 pub(super) struct Code {
     pub user: String,
-    pub address: String,
     pub minutes: u64,
     device: Token,
     every: u64,
@@ -279,175 +263,25 @@ pub(super) struct Project {
     pub name: String,
     #[serde(rename = "default_branch")]
     pub branch: String,
-    #[serde(default)]
-    fork: bool,
-    source: Option<Box<Self>>,
 }
 
-impl Project {
-    pub fn expected(name: String) -> Self {
-        Self {
-            name,
-            branch: "main".into(),
-            fork: false,
-            source: None,
-        }
-    }
-}
-
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Taken {
-    pub fixtures: BTreeSet<String>,
-    pub setups: BTreeSet<String>,
-    paths: BTreeSet<String>,
-    next: u32,
-}
+pub(crate) struct Taken(BTreeSet<String>);
 
 impl Taken {
-    fn new(paths: BTreeSet<String>) -> Self {
-        let within = |folder, end| {
-            paths
-                .iter()
-                .filter_map(|path| path.strip_prefix(folder)?.strip_suffix(end))
-                .filter(|name| !name.contains('/'))
-                .map(Into::into)
-                .collect()
-        };
-        Self {
-            fixtures: within("fixtures/", ""),
-            setups: within("setups/", ".json"),
-            paths,
-            next: 2,
-        }
-    }
-
-    pub fn unknown(package: &Package) -> Self {
-        let paths = package.files.iter();
-        let folders = paths.filter_map(|(path, _)| Some(path.rsplit_once('/')?.0.to_owned()));
-        let plain = |folder: &String| folder != "setups" && !folder::has_date(folder);
-        Self {
-            next: folder::by_date(&folder::today()),
-            ..Self::new(folders.filter(plain).collect())
-        }
-    }
-
     pub fn paths(self) -> Vec<String> {
-        self.paths.into_iter().collect()
+        self.0.into_iter().collect()
     }
 
     pub fn check(&self, package: &Package) -> Result<(), Problem> {
         for (path, _) in &package.files {
-            if !allowed(path) {
-                return Err(Problem::Path(path.clone()));
-            }
             let (folder, name) = path.rsplit_once('/').unwrap_or_default();
-            let later = matches!(name, "reactions.jsonl" | "pages.jsonl");
-            let joins = folder == "setups" || later;
-            let there = self.paths.contains(folder);
-            if self.paths.contains(path) || (!joins && there) {
+            let joins = folder == "setups" || ADDED_LATER.contains(&name);
+            if self.0.contains(path) || (!joins && self.0.contains(folder)) {
                 return Err(Problem::Taken(path.clone()));
-            }
-            let device = format!("{folder}/device.json");
-            if later && !there && !package.files.iter().any(|(path, _)| *path == device) {
-                return Err(Problem::Path(path.clone()));
             }
         }
         Ok(())
     }
-
-    fn setup(&self, text: &str) -> String {
-        let setup: Value = serde_json::from_str(text).unwrap_or_default();
-        let devices = setup["devices"].as_array().into_iter().flatten();
-        let folders: Vec<_> = devices.filter_map(|one| one["folder"].as_str()).collect();
-        let together = folders.join("+");
-        let (mut name, mut number) = (together.clone(), 1);
-        while self.setups.contains(&name) {
-            number += 1;
-            name = format!("{together}-{number}");
-        }
-        format!("setups/{name}.json")
-    }
-
-    pub fn renumber(&self, package: &Package) -> Package {
-        let folders: BTreeSet<String> = package
-            .files
-            .iter()
-            .filter_map(|(path, _)| {
-                let folder = path.strip_prefix("fixtures/")?;
-                Some(folder.strip_suffix("/device.json")?.into())
-            })
-            .collect();
-        let mut used = &self.fixtures | &folders;
-        let mut names = BTreeMap::new();
-        for old in &folders & &self.fixtures {
-            let first = Vec::from_iter(old.split('-').take(2)).join("-");
-            let mut unit = self.next;
-            while !used.insert(format!("{first}-{unit}")) {
-                unit += 1;
-            }
-            names.insert(old, format!("{first}-{unit}"));
-        }
-        let part = |letter: char| letter.is_ascii_alphanumeric() || "-_".contains(letter);
-        let swap = |text: &str| -> String {
-            text.split_inclusive(|letter| !part(letter))
-                .flat_map(|piece| {
-                    let word = piece.trim_end_matches(|letter| !part(letter));
-                    let end = &piece[word.len()..];
-                    [names.get(word).map_or(word, String::as_str), end]
-                })
-                .collect()
-        };
-        let unit = |folder: &str| format!("\"unit\": {}", folder.split('-').nth(2).unwrap_or("1"));
-        let mut body = swap(&package.body);
-        let files = package.files.iter().map(|(path, content)| {
-            let text = String::from_utf8_lossy(content);
-            if path.starts_with("setups/") {
-                let text = swap(&text);
-                let new = self.setup(&text);
-                body = body.replace(&swap(path), &new);
-                return (new, text.into());
-            }
-            let renamed = path
-                .strip_suffix("/device.json")
-                .and_then(|folder| names.get_key_value(folder.strip_prefix("fixtures/")?));
-            let content = match renamed {
-                Some((old, new)) => text.replace(&unit(old), &unit(new)).into(),
-                None => content.clone(),
-            };
-            (swap(path), content)
-        });
-        let files = files.collect();
-        Package {
-            title: package.title.clone(),
-            body,
-            branch: package.branch.clone(),
-            files,
-            names: package
-                .names
-                .iter()
-                .map(|(folder, name)| (swap(folder), name.clone()))
-                .collect(),
-            changes: package.changes.clone(),
-            blanks: package.blanks,
-        }
-    }
-}
-
-fn allowed(path: &str) -> bool {
-    let plain = |part: &&str| {
-        !part.is_empty()
-            && !part.starts_with('.')
-            && part
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || b"._+-".contains(&byte))
-    };
-    let parts: Vec<&str> = path.split('/').collect();
-    parts.iter().all(plain)
-        && match parts[..] {
-            ["fixtures", _, _] => true,
-            ["setups", name] => name.ends_with(".json"),
-            _ => false,
-        }
 }
 
 pub(super) fn encode(text: &str) -> String {
@@ -575,7 +409,6 @@ impl<'a> Github<'a> {
         struct Answer {
             device_code: Token,
             user_code: String,
-            verification_uri: String,
             expires_in: u64,
             interval: u64,
         }
@@ -589,11 +422,6 @@ impl<'a> Github<'a> {
         let answer: Answer = reply.read().map_err(|_| Problem::Old)?;
         Ok(Code {
             user: answer.user_code,
-            address: if answer.verification_uri.starts_with("https://github.com/") {
-                answer.verification_uri
-            } else {
-                SIGN_IN.into()
-            },
             minutes: answer.expires_in / 60,
             device: answer.device_code,
             every: answer.interval.max(1),
@@ -620,7 +448,7 @@ impl<'a> Github<'a> {
             let body = format!(
                 "client_id={CLIENT}&device_code={}\
                  &grant_type=urn:ietf:params:oauth:grant-type:device_code",
-                *code.device.0
+                code.device.0
             );
             let reply = match self.call(&Call::sign_in("/login/oauth/access_token", body, false)) {
                 Err(Problem::Offline | Problem::Down) => {
@@ -702,7 +530,7 @@ impl<'a> Github<'a> {
     }
 
     pub fn taken(&self, project: &Project, token: Option<&Token>) -> Result<Taken, Problem> {
-        self.paths(project, &project.branch, token).map(Taken::new)
+        self.paths(project, &project.branch, token).map(Taken)
     }
 
     pub fn file(&self, path: &str) -> Result<Vec<u8>, Problem> {
@@ -758,33 +586,6 @@ impl<'a> Github<'a> {
         Ok(whole.then_some(request.html_url))
     }
 
-    pub fn fork_of(&self, project: &Project, login: &str) -> Result<Project, Problem> {
-        let name = project.name.rsplit('/').next().unwrap_or_default();
-        match self.read::<Project>(format!("/repos/{login}/{name}"), None) {
-            Ok(found)
-                if found
-                    .source
-                    .as_ref()
-                    .is_some_and(|source| source.name.eq_ignore_ascii_case(&project.name)) =>
-            {
-                return Ok(found);
-            }
-            Ok(_) | Err(Problem::Answer(404, _)) => {}
-            Err(problem) => return Err(problem),
-        }
-        let forks: Vec<Project> =
-            self.read(format!("/repos/{}/forks?per_page=100", project.name), None)?;
-        forks
-            .into_iter()
-            .find(|fork| {
-                fork.name
-                    .split('/')
-                    .next()
-                    .is_some_and(|owner| owner.eq_ignore_ascii_case(login))
-            })
-            .ok_or(Problem::NoFork)
-    }
-
     fn fork(
         &self,
         project: &Project,
@@ -792,26 +593,19 @@ impl<'a> Github<'a> {
         account: &Account,
     ) -> Result<Project, Problem> {
         (self.tell)(Doing::Copy);
-        let own = |name: &str| {
-            name.split('/')
-                .next()
-                .is_some_and(|owner| owner.eq_ignore_ascii_case(&account.login))
-        };
-        if own(&project.name) {
+        let mut owner = project.name.split('/');
+        if owner
+            .next()
+            .is_some_and(|own| own.eq_ignore_ascii_case(&account.login))
+        {
             return Ok(project.clone());
         }
         let path = format!("/repos/{}/forks", project.name);
-        let fork: Project = self
-            .write(path, token, &json!({"default_branch_only": true}))
+        self.write(path, token, &json!({"default_branch_only": true}))
             .map_err(|problem| match problem {
                 Problem::Answer(403 | 404 | 422, message) => Problem::Account(message),
                 other => other,
-            })?;
-        if fork.fork && own(&fork.name) {
-            Ok(fork)
-        } else {
-            Err(Problem::Account(fork.name))
-        }
+            })
     }
 
     fn head(&self, name: &str, branch: &str, token: &Token) -> Result<Option<String>, Problem> {

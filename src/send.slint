@@ -30,7 +30,6 @@ export global SendState {
     in property <[string]> pages;
     in-out property <string> name;
     in property <bool> can-send: true;
-    in property <bool> can-upload: true;
     in property <bool> again;
     in property <bool> looking;
     in property <bool> on-disk;
@@ -50,7 +49,8 @@ export global SendState {
     callback agree();
     callback stop();
     callback by-hand();
-    callback next();
+    callback upload();
+    callback look();
     callback back();
     callback pick-folder();
     callback show-files();
@@ -131,12 +131,16 @@ export component SendPage inherits VerticalLayout {
                 Label { text: SendState.rights; }
                 Label { text: @tr("You see the account and the files again before anything is sent."); muted: true; }
             }
-            if SendState.can-upload: Card {
+            Card {
                 HorizontalLayout {
                     spacing: 12px;
                     Label { text: @tr("Without the Sign-In"); strong: true; }
                     Rectangle {}
-                    Button { text: @tr("Upload in Your Browser…"); clicked => { SendState.by-hand(); } }
+                    Button {
+                        text: @tr("Upload in Your Browser…");
+                        enabled: !SendState.looking;
+                        clicked => { SendState.by-hand(); }
+                    }
                 }
                 Label { text: @tr("You upload the files yourself. We show you each page."); muted: true; }
             }
@@ -205,7 +209,7 @@ export component SendPage inherits VerticalLayout {
                     LineEdit {
                         text <=> SendState.name;
                         accessible-label: @tr("Your GitHub user name:");
-                        accepted => { SendState.next(); }
+                        accepted => { SendState.upload(); }
                     }
                 }
             }
@@ -301,13 +305,13 @@ export component SendButtons inherits HorizontalLayout {
     if SendState.view == SendView.fork: Button {
         text: @tr("Continue");
         primary: true;
-        enabled: SendState.name != "" && !SendState.looking;
-        clicked => { SendState.next(); }
+        enabled: SendState.name != "";
+        clicked => { SendState.upload(); }
     }
     if SendState.view == SendView.upload: Button {
         text: @tr("Find My Pull Request");
         primary: true;
         enabled: SendState.place != "" && !SendState.looking;
-        clicked => { SendState.next(); }
+        clicked => { SendState.look(); }
     }
 }

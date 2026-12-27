@@ -861,7 +861,6 @@ dependencies = [
  "ureq",
  "webbrowser",
  "windows",
- "zeroize",
 ]
 
 [[package]]

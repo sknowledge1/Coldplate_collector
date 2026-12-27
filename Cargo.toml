@@ -41,7 +41,6 @@ serde_json = "1"
 base64 = "0.23"
 roxmltree = "0.21"
 ureq = { version = "3.6", default-features = false, features = ["rustls", "platform-verifier", "socks-proxy", "win-system-proxy"] }
-zeroize = "1"
 png = "0.18"
 rfd = "0.18"
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility"] }

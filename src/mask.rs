@@ -189,17 +189,11 @@ fn numbers(old: (u16, u16), new: (u16, u16)) -> Vec<Pair> {
     found
 }
 
-fn replace(data: &mut [u8], pairs: &[Pair], skip: &[Range<usize>]) -> Vec<Range<usize>> {
+fn replace(data: &mut [u8], pairs: &[Pair]) -> Vec<Range<usize>> {
     let mut found = Vec::new();
     let mut at = 0;
     while at < data.len() {
-        let hit = pairs.iter().find(|(old, _)| {
-            data[at..].starts_with(old)
-                && !skip
-                    .iter()
-                    .any(|taken| taken.start < at + old.len() && at < taken.end)
-        });
-        if let Some((old, new)) = hit {
+        if let Some((old, new)) = pairs.iter().find(|(old, _)| data[at..].starts_with(old)) {
             data[at..at + old.len()].copy_from_slice(new);
             found.push(at..at + old.len());
             at += old.len();
@@ -254,8 +248,8 @@ impl Mask {
 
     pub fn file(&self, data: &[u8]) -> Vec<u8> {
         let mut data = data.to_vec();
-        replace(&mut data, &self.text, &[]);
-        replace(&mut data, &self.whole, &[]);
+        replace(&mut data, &self.text);
+        replace(&mut data, &self.whole);
         data
     }
 
@@ -270,7 +264,7 @@ impl Mask {
 
     pub fn words(&self, text: &str) -> String {
         let mut data = text.as_bytes().to_vec();
-        replace(&mut data, &self.text, &[]);
+        replace(&mut data, &self.text);
         String::from_utf8_lossy(&data).into_owned()
     }
 
@@ -349,7 +343,7 @@ impl Mask {
                 }
             }
             for pairs in [&self.text, &self.whole] {
-                for range in replace(&mut report[1..end], pairs, &[]) {
+                for range in replace(&mut report[1..end], pairs) {
                     let range = range.start + 1..range.end + 1;
                     let inside = done
                         .iter()

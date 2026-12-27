@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -15,21 +15,15 @@ use serde::{Deserialize, Serialize};
 use crate::folder;
 use crate::record::{Package, Recording, Time};
 use demo::Demo;
-use github::{Account, CLIENT, Github, Net, PROJECT, Project, Taken, Token, Web, encode};
+pub(crate) use github::SIGN_IN;
+use github::{Account, CLIENT, Github, Net, PROJECT, Project, Taken, Token, Web};
 
 mod demo;
 mod github;
-#[cfg(any(target_os = "linux", test))]
-mod talk;
 #[cfg(test)]
 pub(crate) mod tests;
 #[cfg(test)]
 use tests::packages;
-
-#[cfg(target_os = "linux")]
-pub(crate) use talk::save_as;
-#[cfg(any(target_os = "linux", test))]
-pub(crate) use talk::{by_hand_in_terminal, terminal};
 
 const MAIL: &str = "https://github.com/settings/emails";
 const NOTE: &str = "package.json";
@@ -52,9 +46,7 @@ pub(crate) enum Problem {
     Limited(u64),
     Down,
     Taken(String),
-    Path(String),
     TooMany(usize),
-    NoFork,
     Answer(u16, String),
     Stopped,
 }
@@ -69,7 +61,7 @@ impl Problem {
                 "The proxy of this network didn’t let us reach GitHub. Check the proxy settings or use another network, then try again.",
             ),
             Self::Certificate => tr(
-                "The collector can’t trust the connection to GitHub. A virus scanner or a company network may be reading it. Pause the scanner’s check of secure connections, or upload the files in your browser.",
+                "The collector can’t trust the connection to GitHub. A virus scanner or a company network may be reading it. Pause the scanner’s check of secure connections, then try again.",
             ),
             Self::Declined => {
                 tr("The sign-in was declined. Try again, or upload the files in your browser.")
@@ -99,25 +91,16 @@ impl Problem {
                 usize::try_from(*minutes).unwrap_or(usize::MAX),
                 &[],
             ),
-            // i18n: {0} is an HTTP status number, such as 502
             Self::Down => tr("GitHub has a problem right now. Try again later."),
             // i18n: {0} is the path of a file
             Self::Taken(path) => trf(
                 "The project already has {0}, so these files can’t be sent. Run the collector again to make new ones.",
                 &[path],
             ),
-            // i18n: {0} is the path of a file
-            Self::Path(path) => trf(
-                "{0} doesn’t belong in the project. Go back and prepare the files again.",
-                &[path],
-            ),
             // i18n: {0} and {1} are numbers of files
             Self::TooMany(files) => trf(
                 "GitHub’s page takes {0} files at a time, and there are {1}. Sign in with GitHub instead.",
                 &[&AT_ONCE, files],
-            ),
-            Self::NoFork => tr(
-                "We found no copy of the project under this name. Check the name, or create the copy first.",
             ),
             // i18n: {0} is an HTTP status number, {1} what GitHub answered, in English
             Self::Answer(status, answer) => trf(
@@ -131,7 +114,7 @@ impl Problem {
     pub fn again(&self) -> bool {
         !matches!(
             self,
-            Self::Old | Self::Taken(_) | Self::Path(_) | Self::TooMany(_) | Self::Stopped
+            Self::Old | Self::Taken(_) | Self::TooMany(_) | Self::Stopped
         )
     }
 }
@@ -167,7 +150,6 @@ impl Doing {
 pub(crate) enum Stage {
     Code {
         code: String,
-        address: String,
         minutes: u64,
     },
     Check {
@@ -365,7 +347,6 @@ impl Worker {
                 let code = github.code()?;
                 self.show(Stage::Code {
                     code: code.user.clone(),
-                    address: code.address.clone(),
                     minutes: code.minutes,
                 });
                 let token = github.token(&code)?;
@@ -394,19 +375,13 @@ impl Worker {
             return Ok((address, true));
         }
         let taken = github.taken(project, Some(token))?;
-        let package = taken.renumber(&self.package);
-        taken.check(&package)?;
+        taken.check(&self.package)?;
         if !*agreed {
-            while let Ok(order) = self.orders.try_recv() {
-                if matches!(order, Order::Stop) {
-                    return Err(Problem::Stopped);
-                }
-            }
             self.show(Stage::Check {
                 account: account.login.clone(),
                 destination: format!("https://github.com/{}", project.name),
-                files: folder::paths(&package),
-                typed: folder::typed(&package),
+                files: folder::paths(&self.package),
+                typed: folder::typed(&self.package),
             });
             while !*agreed {
                 match self.orders.recv() {
@@ -417,7 +392,7 @@ impl Worker {
             }
         }
         github
-            .send(project, token, account, &package)
+            .send(project, token, account, &self.package)
             .map(|address| (address, false))
     }
 }
@@ -440,11 +415,11 @@ pub(crate) fn remove_access() -> String {
     )
 }
 
-pub(crate) fn enter_code(address: &str, minutes: u64) -> String {
+pub(crate) fn enter_code(minutes: u64) -> String {
     // i18n: {0} is a web address, {1} a number of minutes. The code follows below
     trf(
         "Open {0} and enter this code within {1} minutes:",
-        &[&address, &minutes],
+        &[&SIGN_IN, &minutes],
     )
 }
 
@@ -497,16 +472,28 @@ fn taken(kit: &Kit) -> Result<Taken, Problem> {
     github.taken(&github.project(None)?, None)
 }
 
+pub(crate) fn may_upload(package: &Package, demo: bool) -> Receiver<Result<(), Problem>> {
+    let (tell, answer) = mpsc::channel();
+    let (kit, package) = (Kit::new(demo), package.clone());
+    thread::spawn(move || {
+        let files = package.files.len();
+        let free = if files > AT_ONCE {
+            Err(Problem::TooMany(files))
+        } else {
+            taken(&kit).and_then(|taken| taken.check(&package))
+        };
+        let _ = tell.send(free);
+    });
+    answer
+}
+
 pub(crate) struct Page {
     pub text: String,
     pub address: String,
 }
 
-pub(crate) fn by_hand(package: &Package) -> Result<[Page; 2], Problem> {
-    if package.files.len() > AT_ONCE {
-        return Err(Problem::TooMany(package.files.len()));
-    }
-    Ok([
+pub(crate) fn by_hand() -> [Page; 2] {
+    [
         Page {
             text: tr(
                 "Sign in to GitHub and turn on “Keep my email addresses private”. Otherwise your email address can become public.",
@@ -517,76 +504,64 @@ pub(crate) fn by_hand(package: &Package) -> Result<[Page; 2], Problem> {
             text: tr("Choose “Create fork”. This makes your own copy of the project."),
             address: format!("https://github.com/{PROJECT}/fork"),
         },
-    ])
+    ]
 }
 
-pub(crate) struct Fork {
-    project: Project,
-    own: Project,
-    login: String,
+fn upload_to(account: &str) -> String {
+    let (_, name) = PROJECT.split_once('/').unwrap_or_default();
+    format!("https://github.com/{account}/{name}/upload/main")
 }
 
-pub(crate) fn find_fork(login: &str, saved: &mut Saved, demo: bool) -> Result<Fork, Problem> {
-    let login = login.trim().trim_end_matches('/');
-    let login = login.rsplit('/').next().unwrap_or_default();
-    let login = login.trim_start_matches('@');
-    let letter = |byte: u8| byte.is_ascii_alphanumeric() || b"-_".contains(&byte);
-    if login.is_empty() || !login.bytes().all(letter) {
-        return Err(Problem::NoFork);
-    }
-    let (kit, stop) = (Kit::new(demo), AtomicBool::new(false));
-    let github = kit.github(&stop, &|_| {});
-    let look = || {
-        let project = github.project(None)?;
-        let own = github.fork_of(&project, login)?;
-        Ok((github.taken(&project, None)?, project, own))
-    };
-    let (project, own) = match look() {
-        Ok((taken, project, own)) => {
-            saved.renumber(&taken)?;
-            (project, own)
-        }
-        Err(Problem::NoFork) => return Err(Problem::NoFork),
-        Err(_) => {
-            let before = read_note(&saved.folder).is_ok_and(|note| note.by_hand.is_some());
-            if !before {
-                let _ = saved.renumber(&Taken::unknown(&saved.package));
-            }
-            let (owner, name) = PROJECT.split_once('/').unwrap_or_default();
-            let expected = |owner| Project::expected(format!("{owner}/{name}"));
-            (expected(owner), expected(login))
-        }
-    };
-    let fork = Fork {
-        project,
-        own,
-        login: login.into(),
-    };
-    let _ = change_note(&saved.folder, |note| note.by_hand = Some(fork.head()));
-    Ok(fork)
+#[cfg(target_os = "linux")]
+pub(crate) fn upload_page() -> String {
+    let [mail, fork] = by_hand().map(|page| page.address);
+    let page = upload_to("NAME");
+    // i18n: All three are web addresses; NAME stands in the last one
+    trf(
+        "To send them without the sign-in, turn on “Keep my email addresses private” at {0} and make your own copy of the project at {1}. Then drag the folders onto this page, with your GitHub user name in place of NAME, and open a pull request from your copy: {2}",
+        &[&mail, &fork, &page],
+    )
 }
+
+pub(crate) struct Fork(String);
 
 impl Fork {
+    pub fn of(name: &str, saved: &Saved) -> Result<Self, String> {
+        let name = name.trim();
+        let login = name
+            .split_once("github.com/")
+            .map_or(name, |(_, rest)| rest);
+        let login = login.split('/').next().unwrap_or_default();
+        let login = login.trim_start_matches('@');
+        let letter = |byte: u8| byte.is_ascii_alphanumeric() || b"-_".contains(&byte);
+        if login.is_empty() || !login.bytes().all(letter) {
+            return Err(tr(
+                "This can’t be a GitHub user name. Check it, then try again.",
+            ));
+        }
+        let fork = Self(login.into());
+        let _ = change_note(&saved.folder, |note| note.by_hand = Some(fork.head()));
+        Ok(fork)
+    }
+
     fn head(&self) -> String {
-        format!("{}:{}", self.login, self.own.branch)
+        format!("{}:main", self.0)
     }
 
     pub fn pages(&self, package: &Package) -> [Page; 2] {
-        let folders: BTreeSet<&str> = package
+        let mut folders: Vec<_> = package
             .files
             .iter()
             .filter_map(|(path, _)| path.split('/').next())
             .collect();
-        let folders = Vec::from_iter(folders);
+        folders.sort_unstable();
+        folders.dedup();
         let mut request = format!(
-            "https://github.com/{}/compare/{}...{}:{}?quick_pull=1&title={}",
-            self.project.name,
-            encode(&self.project.branch),
-            self.login,
-            encode(&self.own.branch),
-            encode(&package.title)
+            "https://github.com/{PROJECT}/compare/main...{}?quick_pull=1&title={}",
+            self.head(),
+            github::encode(&package.title)
         );
-        let body = format!("&body={}", encode(&package.body));
+        let body = format!("&body={}", github::encode(&package.body));
         if request.len() + body.len() < 6000 {
             request.push_str(&body);
         }
@@ -598,11 +573,7 @@ impl Fork {
                     folders.len(),
                     &[&folders.join(", ")],
                 ),
-                address: format!(
-                    "https://github.com/{}/upload/{}",
-                    self.own.name,
-                    encode(&self.own.branch)
-                ),
+                address: upload_to(&self.0),
             },
             Page {
                 text: tr("Check the files, then choose “Create pull request”."),
@@ -616,8 +587,8 @@ impl Fork {
             return Ok(Some(demo::REQUEST.into()));
         }
         let (kit, stop) = (Kit::new(demo), AtomicBool::new(false));
-        kit.github(&stop, &|_| {})
-            .request_with(&self.project, None, &self.head(), package)
+        let github = kit.github(&stop, &|_| {});
+        github.request_with(&github.project(None)?, None, &self.head(), package)
     }
 }
 
@@ -834,19 +805,6 @@ impl Saved {
         found.into_iter().map(|(_, saved)| saved).collect()
     }
 
-    fn renumber(&mut self, taken: &Taken) -> Result<(), Problem> {
-        let Err(problem) = taken.check(&self.package) else {
-            return Ok(());
-        };
-        let package = taken.renumber(&self.package);
-        taken.check(&package)?;
-        let packages = self.folder.parent().ok_or(problem.clone())?;
-        let new = Self::save(packages, &package).map_err(|_| problem)?;
-        let old = std::mem::replace(self, new);
-        let _ = fs::remove_dir_all(old.folder);
-        Ok(())
-    }
-
     pub fn upload(&self) -> PathBuf {
         self.folder.join(UPLOAD)
     }
@@ -859,17 +817,16 @@ pub(crate) fn open(address: &str) -> bool {
     return webbrowser::open(address).is_ok();
 }
 
-pub(crate) fn show(folder: &Path) -> bool {
+pub(crate) fn show(folder: &Path) {
     let program = if cfg!(windows) {
         "explorer"
     } else {
         "xdg-open"
     };
-    std::process::Command::new(program)
+    let _ = std::process::Command::new(program)
         .arg(folder)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .spawn()
-        .is_ok()
+        .spawn();
 }

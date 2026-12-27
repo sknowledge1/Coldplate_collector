@@ -163,6 +163,7 @@ msgid "Are you at the computer? Start the pump test now?"
 msgstr "Sind Sie am Computer? Pumpentest jetzt starten?"
 
 #: src/gui/send.rs
+#: src/terminal/share.rs
 msgid "Asking GitHub…"
 msgstr "GitHub wird gefragt…"
 
@@ -206,7 +207,6 @@ msgid "Choose Folder…"
 msgstr "Ordner wählen…"
 
 #: src/send.slint
-#: src/send/talk.rs
 msgid "Choose where to put the files, such as your desktop."
 msgstr "Wählen Sie, wo die Dateien abgelegt werden sollen, etwa auf Ihrem Desktop."
 
@@ -385,7 +385,7 @@ msgid "Flow correction"
 msgstr "Durchflusskorrektur"
 
 #. {0} is a folder; Enter is the key
-#: src/send/talk.rs
+#: src/terminal/share.rs
 msgid "Folder (Enter for {0}):"
 msgstr "Ordner (Eingabetaste für {0}):"
 
@@ -448,7 +448,6 @@ msgstr "GitHub hat diesem Konto nicht erlaubt, das Projekt zu kopieren. Von eine
 msgid "GitHub ended the sign-in. Try again to sign in once more."
 msgstr "GitHub hat die Anmeldung beendet. Versuchen Sie es erneut, um sich noch einmal anzumelden."
 
-#. {0} is an HTTP status number, such as 502
 #: src/send.rs
 msgid "GitHub has a problem right now. Try again later."
 msgstr "GitHub hat gerade ein Problem. Versuchen Sie es später erneut."
@@ -592,10 +591,6 @@ msgstr "Linux bietet keine Möglichkeit, sie zu lesen"
 msgid "Linux refused access to the device: {0}"
 msgstr "Linux hat den Zugriff auf das Gerät verweigert: {0}"
 
-#: src/send/talk.rs
-msgid "Look again?"
-msgstr "Noch einmal suchen?"
-
 #: src/collector.slint
 msgid "Make a copy of my devices"
 msgstr "Kopie der Geräte erstellen"
@@ -673,8 +668,8 @@ msgid "Nothing runs slower, because a temperature is close to the limit of an al
 msgstr "Nichts wird verlangsamt, weil eine Temperatur nahe am Grenzwert eines Alarms liegt."
 
 #
-#: src/send/talk.rs
 #: src/terminal.rs
+#: src/terminal/share.rs
 msgid "Nothing was sent."
 msgstr "Nichts wurde gesendet."
 
@@ -783,10 +778,6 @@ msgstr "Leistung in Sprüngen"
 #: src/Linux/testing.rs
 msgid "Power in steps"
 msgstr "Leistung in Stufen"
-
-#: src/send/talk.rs
-msgid "Press Enter when you are done."
-msgstr "Drücken Sie die Eingabetaste, wenn Sie fertig sind."
 
 #: src/ask.rs
 msgid "Pump"
@@ -934,7 +925,7 @@ msgstr "Diese Dateien senden?"
 msgid "Send Your Copy"
 msgstr "Kopie senden"
 
-#: src/send/talk.rs
+#: src/terminal/share.rs
 msgid "Send them now?"
 msgstr "Jetzt senden?"
 
@@ -1112,8 +1103,8 @@ msgid "The code has expired. Try again to get a new one."
 msgstr "Der Code ist abgelaufen. Versuchen Sie es erneut, um einen neuen zu erhalten."
 
 #: src/send.rs
-msgid "The collector can’t trust the connection to GitHub. A virus scanner or a company network may be reading it. Pause the scanner’s check of secure connections, or upload the files in your browser."
-msgstr "Der Gerätesammler kann der Verbindung zu GitHub nicht vertrauen. Möglicherweise liest ein Virenscanner oder ein Firmennetzwerk sie mit. Halten Sie die Prüfung sicherer Verbindungen im Virenscanner an oder laden Sie die Dateien im Browser hoch."
+msgid "The collector can’t trust the connection to GitHub. A virus scanner or a company network may be reading it. Pause the scanner’s check of secure connections, then try again."
+msgstr "Der Gerätesammler kann der Verbindung zu GitHub nicht vertrauen. Möglicherweise liest ein Virenscanner oder ein Firmennetzwerk sie mit. Halten Sie die Prüfung sicherer Verbindungen im Virenscanner an und versuchen Sie es dann erneut."
 
 #: src/Linux/claim.rs
 msgid "The collector does not find its own file."
@@ -1205,7 +1196,7 @@ msgstr "Die Lüfter laufen mit der Anlaufhilfe aus dem Stillstand an."
 
 #. {0} is the path of a folder
 #: src/gui/send.rs
-#: src/send/talk.rs
+#: src/terminal/share.rs
 msgid "The files are in {0}."
 msgstr "Die Dateien liegen in {0}."
 
@@ -1373,6 +1364,10 @@ msgstr "Sie könnten etwas Privates enthalten, das wir nicht erkennen können."
 msgid "They show us how your device should look in Coldplate. Open the Windows software first. Its window comes to the front and goes through the pages by itself, about a minute for each device. No setting is changed."
 msgstr "Die Seiten zeigen uns, wie Ihr Gerät in Coldplate aussehen soll. Öffnen Sie zuerst die Windows-Software. Deren Fenster kommt in den Vordergrund und geht die Seiten von selbst durch, etwa eine Minute pro Gerät. Keine Einstellung wird geändert."
 
+#: src/send.rs
+msgid "This can’t be a GitHub user name. Check it, then try again."
+msgstr "Das kann kein GitHub-Benutzername sein. Prüfen Sie ihn und versuchen Sie es dann erneut."
+
 #: src/tests.slint
 msgid "This computer runs no tests."
 msgstr "Auf diesem Computer sind keine Tests möglich."
@@ -1430,12 +1425,17 @@ msgstr "Dieser Test läuft zuletzt. Er wartet, bis Sie zurück sind und ihn star
 msgid "Three names of software sensors change. Then your own names are saved again."
 msgstr "Drei Namen von Softwaresensoren ändern sich. Danach werden Ihre eigenen Namen wieder gespeichert."
 
+#. All three are web addresses; NAME stands in the last one
+#: src/send.rs
+msgid "To send them without the sign-in, turn on “Keep my email addresses private” at {0} and make your own copy of the project at {1}. Then drag the folders onto this page, with your GitHub user name in place of NAME, and open a pull request from your copy: {2}"
+msgstr "Um sie ohne die Anmeldung zu senden, schalten Sie „Keep my email addresses private“ unter {0} ein und legen Sie unter {1} Ihre eigene Kopie des Projekts an. Ziehen Sie dann die Ordner auf diese Seite, mit Ihrem GitHub-Benutzernamen anstelle von NAME, und öffnen Sie aus Ihrer Kopie einen Pull Request: {2}"
+
 #: src/collector.slint
 #: src/send.slint
 msgid "Try Again"
 msgstr "Erneut versuchen"
 
-#: src/send/talk.rs
+#: src/terminal/share.rs
 #: src/terminal/testing.rs
 msgid "Try again?"
 msgstr "Erneut versuchen?"
@@ -1479,10 +1479,6 @@ msgstr "Im Browser hochladen"
 #: src/send.slint
 msgid "Upload in Your Browser…"
 msgstr "Im Browser hochladen…"
-
-#: src/terminal.rs
-msgid "Upload the files in your browser without the sign-in"
-msgstr "Die Dateien ohne Anmeldung im Browser hochladen"
 
 #. {0} of {1} files are uploaded
 #: src/send.rs
@@ -1531,12 +1527,7 @@ msgstr "Wir haben kein Gerät gefunden. Prüfen Sie die USB-Verbindung oder sage
 msgid "We don’t recognise this layout. The basic details still help."
 msgstr "Wir kennen diesen Aufbau nicht. Die grundlegenden Angaben helfen trotzdem."
 
-#: src/send.rs
-msgid "We found no copy of the project under this name. Check the name, or create the copy first."
-msgstr "Wir haben unter diesem Namen keine Kopie des Projekts gefunden. Prüfen Sie den Namen oder erstellen Sie zuerst die Kopie."
-
 #: src/gui/send.rs
-#: src/send/talk.rs
 msgid "We found no pull request yet."
 msgstr "Wir haben noch keinen Pull Request gefunden."
 
@@ -1665,7 +1656,6 @@ msgid "Your Copy Was Sent"
 msgstr "Ihre Kopie wurde gesendet"
 
 #: src/send.slint
-#: src/send/talk.rs
 msgid "Your GitHub user name:"
 msgstr "Ihr GitHub-Benutzername:"
 
@@ -1891,20 +1881,10 @@ msgstr "sie brauchen einen Report, der nicht im Ordner liegt"
 msgid "two reads differed, the last one is kept"
 msgstr "zwei Leseergebnisse wichen voneinander ab, das letzte bleibt erhalten"
 
-#. The word a person types to agree in a terminal
-#: src/send/talk.rs
-msgid "yes"
-msgstr "ja"
-
 #. {0} is a device model, {1} its number among the connected devices
 #: src/ask.rs
 msgid "{0} (device {1})"
 msgstr "{0} (Gerät {1})"
-
-#. {0} is a question, {1} the word for yes
-#: src/send/talk.rs
-msgid "{0} Type {1} to agree:"
-msgstr "{0} Geben Sie {1} ein, um zuzustimmen:"
 
 #: src/Windows/pages.rs
 msgid "{0} does not answer any more. Check its cable, then try again."
@@ -1913,11 +1893,6 @@ msgstr "{0} antwortet nicht mehr. Prüfen Sie das Kabel und versuchen Sie es dan
 #: src/trial/words.rs
 msgid "{0} does not run slower, because its speed alarm is on."
 msgstr "{0} wird nicht verlangsamt, weil der zugehörige Drehzahlalarm eingeschaltet ist."
-
-#. {0} is the path of a file
-#: src/send.rs
-msgid "{0} doesn’t belong in the project. Go back and prepare the files again."
-msgstr "{0} gehört nicht in das Projekt. Gehen Sie zurück und bereiten Sie die Dateien erneut vor."
 
 #. {0} is a fan speed in revolutions per minute
 #: src/ask.rs
