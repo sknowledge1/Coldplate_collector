@@ -10,8 +10,11 @@ use super::*;
 use crate::ask::{Form, Reply, Said, questions};
 use crate::demo;
 
+pub(crate) const NUMBER: u32 = 7;
+
 fn options() -> Publish {
     Publish {
+        number: NUMBER,
         recorded: "2026-12-23".into(),
         words: Words {
             user: "ben".into(),
@@ -82,7 +85,7 @@ fn a_copy_holds_neither_serial_numbers_nor_names() {
             assert!(!text.contains(word), "{path} holds {word}");
         }
     }
-    let quadro = about(&package, "quadro-1034");
+    let quadro = about(&package, "quadro-1034-7");
     assert_eq!(quadro["format"], 2);
     assert_eq!(quadro["model"], "quadro");
     assert_eq!(
@@ -96,14 +99,14 @@ fn a_copy_holds_neither_serial_numbers_nor_names() {
         json!([{"offset": 0x14, "size": 4, "step_ms": 100}])
     );
     assert_eq!(quadro["statuses"], 119);
-    assert_eq!(about(&package, "octo-1021")["save"]["kind"], "output");
-    let names = file(&package, "fixtures/octo-1021/feature-08.bin");
+    assert_eq!(about(&package, "octo-1021-7")["save"]["kind"], "output");
+    let names = file(&package, "fixtures/octo-1021-7/feature-08.bin");
     assert_eq!(names[3..9], *b"Name1\0");
     assert_eq!(names[27..33], *b"Name2\0");
     assert_eq!(names[51..75], [0; 24]);
     assert!(report_checksum_is_valid(names));
     let setup: Value =
-        serde_json::from_slice(file(&package, "setups/quadro-1034+octo-1021.json")).unwrap();
+        serde_json::from_slice(file(&package, "setups/quadro-1034-7+octo-1021-7.json")).unwrap();
     assert_eq!(setup["devices"][1]["outputs"].as_array().unwrap().len(), 8);
     assert_eq!(
         setup["devices"][0]["said"]["light"],
@@ -165,7 +168,7 @@ fn a_change_that_nothing_explains_stops_the_packing() {
         .iter()
         .filter_map(|(path, data)| {
             Some((
-                path.strip_prefix("fixtures/quadro-1034/")?.into(),
+                path.strip_prefix("fixtures/quadro-1034-7/")?.into(),
                 data.clone(),
             ))
         })
@@ -197,11 +200,11 @@ fn bytes_nobody_can_explain_are_zero_unless_the_person_agrees() {
     }
     let quiet = public(&recordings, &Answers::default(), &options()).unwrap();
     let status = |package: &Package| {
-        let text = String::from_utf8(file(package, "fixtures/quadro-1034/status.jsonl").to_vec());
+        let text = String::from_utf8(file(package, "fixtures/quadro-1034-7/status.jsonl").to_vec());
         read_status(&text.unwrap()).unwrap()
     };
     assert_eq!(status(&quiet)[0].2[0x20], 0);
-    let listed = about(&quiet, "quadro-1034")["changed"]
+    let listed = about(&quiet, "quadro-1034-7")["changed"]
         .as_array()
         .unwrap()
         .clone();
@@ -228,7 +231,7 @@ fn a_status_that_must_be_requested_loses_its_serial_and_key() {
         ..options()
     };
     let package = public(&recordings, &Answers::default(), &open).unwrap();
-    let pump = about(&package, "aquastream_xt-1008");
+    let pump = about(&package, "aquastream_xt-1008-7");
     assert_eq!(
         pump["status"],
         json!({"kind": "feature", "id": 4, "period_ms": 1000})
@@ -242,7 +245,7 @@ fn a_status_that_must_be_requested_loses_its_serial_and_key() {
         (&json!(6), &Value::Null)
     );
     assert_eq!(pump["checksum"], "none");
-    let text = file(&package, "fixtures/aquastream_xt-1008/status.jsonl").to_vec();
+    let text = file(&package, "fixtures/aquastream_xt-1008-7/status.jsonl").to_vec();
     let lines = read_status(&String::from_utf8(text).unwrap()).unwrap();
     assert_eq!(lines[4].2[7], 24);
     assert_eq!(lines[4].2[0x3A..0x42], [0x12, 0x27, 0, 0, 0, 0, 0, 0]);
@@ -258,7 +261,7 @@ fn pictures_and_reports_nobody_can_explain_are_left_out() {
         .insert("feature-0c.bin".into(), vec![0x0c; 1025]);
     meter.files.insert("feature-07.bin".into(), vec![7; 12]);
     let package = public(&[meter], &Answers::default(), &options()).unwrap();
-    let missing = about(&package, "highflow-1021")["missing"].clone();
+    let missing = about(&package, "highflow-1021-7")["missing"].clone();
     let why = |what: &str| {
         let all = missing.as_array().unwrap();
         all.iter().find(|m| m["what"] == what).unwrap()["why"].clone()
@@ -333,7 +336,7 @@ fn a_status_whose_end_looks_like_a_checksum_is_copied_like_any_other() {
     let mut recordings = [octo, polled()];
     let copied = |recordings: &[Recording]| {
         let package = public(recordings, &Answers::default(), &options()).unwrap();
-        ["octo-1021", "aquastream_xt-1008"].map(|folder| {
+        ["octo-1021-7", "aquastream_xt-1008-7"].map(|folder| {
             let text = file(&package, &format!("fixtures/{folder}/status.jsonl")).to_vec();
             read_status(&String::from_utf8(text).unwrap()).unwrap()
         })
@@ -362,7 +365,7 @@ fn a_status_whose_end_looks_like_a_checksum_is_copied_like_any_other() {
     let added = Publish {
         existing: Some(vec!["fixtures/octo-1021/device.json".into()]),
         same_unit: [(2, "octo-1021".to_owned())].into(),
-        published: demo::published().files.into_iter().collect(),
+        published: demo::published().into_iter().collect(),
         ..options()
     };
     let package = public(&recordings[..1], &Answers::default(), &added).unwrap();
@@ -456,10 +459,13 @@ fn only_a_half_among_unexplained_bytes_keeps_a_report_back() {
 }
 
 #[test]
-fn a_second_unit_gets_the_next_number_and_a_left_out_device_stays_masked() {
-    let taken = ["octo-1021".to_owned(), "octo-1021-2".to_owned()].into();
-    assert_eq!(unit("octo", 1021, &taken, 1), (3, "octo-1021-3".into()));
-    assert_eq!(unit("octo", 1020, &taken, 1), (1, "octo-1020".into()));
+fn a_folder_gets_the_day_and_four_digits_and_a_left_out_device_stays_masked() {
+    let day = today()[2..].replace('-', "");
+    let found = number().to_string();
+    assert!(found.starts_with(&day) && found.len() == 10, "{found}");
+    let taken = ["octo-1021-7".to_owned(), "octo-1021-8".to_owned()].into();
+    assert_eq!(unit("octo", 1021, &taken, 7), (9, "octo-1021-9".into()));
+    assert_eq!(unit("octo", 1020, &taken, 7), (7, "octo-1020-7".into()));
     let mut recordings = demo::recordings();
     let quadro = recordings[0].stream[0].1[3..7].to_vec();
     for (_, report) in &mut recordings[1].stream {
@@ -467,20 +473,17 @@ fn a_second_unit_gets_the_next_number_and_a_left_out_device_stays_masked() {
     }
     let options = Publish {
         leave_out: [1].into(),
-        existing: Some(vec![
-            "fixtures/octo-1021/device.json".into(),
-            "setups/octo-1021-2.json".into(),
-        ]),
+        existing: Some(vec!["fixtures/octo-1021/device.json".into()]),
         ..options()
     };
     let mut answers = Answers::default();
     answers.aquabus.insert((1, 2), Said::Yes);
     let package = public(&recordings, &answers, &options).unwrap();
-    assert_eq!(about(&package, "octo-1021-2")["unit"], 2);
-    let text = file(&package, "fixtures/octo-1021-2/status.jsonl").to_vec();
+    assert_eq!(about(&package, "octo-1021-7")["unit"], 7);
+    let text = file(&package, "fixtures/octo-1021-7/status.jsonl").to_vec();
     let lines = read_status(&String::from_utf8(text).unwrap()).unwrap();
     assert_eq!(lines[0].2[0x45..0x49], [0x27, 0x10, 0, 1]);
-    let setup: Value = serde_json::from_slice(file(&package, "setups/octo-1021-2-2.json")).unwrap();
+    let setup: Value = serde_json::from_slice(file(&package, "setups/octo-1021-7.json")).unwrap();
     assert!(setup.get("aquabus").is_none());
 }
 
@@ -499,7 +502,7 @@ fn a_model_nobody_knows_yet_is_left_out_of_the_copy_and_named() {
     let all = package.files.iter().map(|(name, _)| name);
     assert!(all.clone().any(|name| name.starts_with("fixtures/octo-")));
     assert!(!all.clone().any(|name| name.contains("something")));
-    let text = String::from_utf8(file(&package, "fixtures/octo-1021/status.jsonl").to_vec());
+    let text = String::from_utf8(file(&package, "fixtures/octo-1021-7/status.jsonl").to_vec());
     let lines = read_status(&text.unwrap()).unwrap();
     assert!(lines.iter().all(|line| line.2[0x45..0x49] != quadro[..]));
     let serial = recordings[0].serial.as_bytes();
@@ -524,7 +527,7 @@ fn a_unit_with_a_folder_gets_no_second_copy() {
             .any(|(path, _)| path.contains("fixtures/octo"))
     );
     let setup: Value =
-        serde_json::from_slice(file(&package, "setups/quadro-1034+octo-1021.json")).unwrap();
+        serde_json::from_slice(file(&package, "setups/quadro-1034-7+octo-1021.json")).unwrap();
     assert_eq!(setup["devices"][1]["folder"], "octo-1021");
 
     recordings[1].pages = Some(vec![json!({"page": "Fans"})]);
@@ -655,7 +658,7 @@ fn pages_hold_no_names_serials_or_private_words() {
     octo.pages = Some(pages);
     octo.software = "1.2".into();
     let package = public(&recordings, &Answers::default(), &options()).unwrap();
-    let text = String::from_utf8_lossy(file(&package, "fixtures/octo-1021/pages.jsonl"));
+    let text = String::from_utf8_lossy(file(&package, "fixtures/octo-1021-7/pages.jsonl"));
     let lines: Vec<Value> = text
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
@@ -698,7 +701,7 @@ fn pages_hold_no_name_of_a_data_source_or_another_device() {
         json!(["icon", "120.0 l/h", 1, 2, 3, 4]),
     ]);
     let package = public(&recordings, &Answers::default(), &options()).unwrap();
-    let text = String::from_utf8_lossy(file(&package, "fixtures/octo-1021/pages.jsonl"));
+    let text = String::from_utf8_lossy(file(&package, "fixtures/octo-1021-7/pages.jsonl"));
     let labels: Vec<Value> = text
         .lines()
         .skip(1)

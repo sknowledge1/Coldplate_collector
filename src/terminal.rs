@@ -18,6 +18,7 @@ use crate::send::{self, Saved, Sending};
 use crate::{Options, backup::Outline};
 
 mod same;
+mod share;
 mod testing;
 
 const TICK: Duration = Duration::from_millis(50);
@@ -282,15 +283,18 @@ impl<I: BufRead, O: Write> Talk<I, O> {
         self.list(&as_typed(), &typed(package))
     }
 
-    fn share(&mut self, mut saved: Saved, demo: bool) -> io::Result<()> {
+    fn share(&mut self, saved: Saved, demo: bool) -> io::Result<()> {
         self.say("")?;
         self.say(&send::rights())?;
         let ways = [
             tr("Save only"),
             tr("Sign in with GitHub and send the files"),
-            tr("Upload the files in your browser without the sign-in"),
         ];
-        let open = |address: &str| !demo && send::open(address);
+        let open = |address: &str| {
+            if !demo {
+                send::open(address);
+            }
+        };
         loop {
             self.say("")?;
             self.choices(&ways, "\n  ")?;
@@ -298,19 +302,12 @@ impl<I: BufRead, O: Write> Talk<I, O> {
             if self.ended {
                 return Ok(());
             }
-            let (input, output) = (&mut self.input, &mut self.output);
-            let sent = match way {
-                1 => {
-                    let sending = Sending::start(&saved.package, Some(&saved.folder), demo);
-                    send::terminal(&sending, input, output, &open)?
-                }
-                2 => send::by_hand_in_terminal(&mut saved, demo, input, output, &open)?,
-                _ => {
-                    send::save_as(&saved.package, input, output)?;
-                    return self.say(&tr("Nothing was sent."));
-                }
-            };
-            if sent.is_some() {
+            if way == 0 {
+                self.save_as(&saved.package, demo)?;
+                return self.say(&tr("Nothing was sent."));
+            }
+            let sending = Sending::start(&saved.package, Some(&saved.folder), demo);
+            if self.send(&sending, &open)? {
                 return Ok(());
             }
         }
@@ -515,7 +512,13 @@ mod tests {
         let (said, printed) = talk(&said, Options::new(true));
         assert!(printed.is_empty(), "{printed}");
         assert!(said.trim_end().ends_with("Nothing was sent."), "{said}");
-        let setup = copy_in(&parent).join("setups/quadro-1034+octo-1021-2.json");
+        let setup = copy_in(&parent).join("setups");
+        let setup = std::fs::read_dir(setup)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
         let setup = std::fs::read_to_string(setup).unwrap();
         std::fs::remove_dir_all(&parent).unwrap();
         (said, serde_json::from_str(&setup).unwrap())
@@ -556,18 +559,11 @@ mod tests {
     }
 
     #[test]
-    fn a_demo_run_can_be_sent_both_ways() {
+    fn a_demo_run_can_be_sent() {
         let start = format!("y\n{}{ALARMS}n\n{NO_TESTS}\nn\n", "\n".repeat(12));
         let (said, _) = talk(&format!("{start}1\nyes\n"), Options::new(true));
         assert!(said.contains("DEMO-1234"), "{said}");
         assert!(said.contains("Your pull request: https://example.com/pull/1"));
-
-        let parent = picked("by-hand");
-        let answers = format!("{start}2\n\n\nme\n{}\n\n\n", parent.display());
-        let (said, _) = talk(&answers, Options::new(true));
-        assert!(said.contains("Your pull request: https://example.com/pull/1"));
-        assert!(copy_in(&parent).join("fixtures/octo-1021-2").is_dir());
-        std::fs::remove_dir_all(&parent).unwrap();
     }
 
     #[test]
@@ -591,10 +587,10 @@ mod tests {
     fn a_copy_from_the_terminal_becomes_a_pull_request() {
         let github = Pretend::new();
         github.world().paths.push("fixtures/octo-1021");
-        let mut talk = Talk::new("n\n1\nno\n1\nyes\n".as_bytes(), Vec::new());
+        let mut talk = Talk::new("n\n1\nno\n1\ny\n".as_bytes(), Vec::new());
         let options = Publish {
             existing: send::existing(false).recv().ok(),
-            ..Publish::today()
+            ..Publish::checked(&[])
         };
         let copies = demo::recordings();
         let package = talk
@@ -613,7 +609,7 @@ mod tests {
         assert_eq!(sent, &package.files);
         assert!(
             sent.iter()
-                .any(|(path, _)| path == "fixtures/octo-1021-2/device.json")
+                .any(|(path, _)| path == "fixtures/octo-1021-7/device.json")
         );
     }
 
@@ -626,10 +622,10 @@ mod tests {
             "fixtures/octo-1021/feature-03.bin",
             "setups/quadro-1034+octo-1021.json",
         ]);
-        github.world().files = demo::published().files;
+        github.world().files = demo::published();
         let options = Publish {
             existing: send::existing(false).recv().ok(),
-            ..Publish::today()
+            ..Publish::checked(&[])
         };
         let mut copies = tested();
         let run = |copies: &[Recording], said: &str| {
@@ -645,13 +641,13 @@ mod tests {
         assert!(said.contains("1 = No\n  2 = octo-1021\n  Enter = Not sure"));
         let octo = package.files.iter().map(|(path, _)| path.as_str());
         let octo: Vec<_> = octo
-            .filter(|path| !path.contains("/quadro-1034/"))
+            .filter(|path| !path.contains("/quadro-1034-7/"))
             .collect();
         assert_eq!(
             octo,
             [
                 "fixtures/octo-1021/reactions.jsonl",
-                "setups/quadro-1034+octo-1021-2.json"
+                "setups/quadro-1034-7+octo-1021.json"
             ]
         );
         assert!(said.contains("OCTO: test results"), "{said}");
@@ -668,7 +664,7 @@ mod tests {
         copies[1].reactions.clear();
         let (package, _) = run(&copies, "2\nn\n");
         assert_eq!(package.title, "Devices: recordings of QUADRO 1034");
-        assert_eq!(package.branch, "devices/quadro-1034");
+        assert_eq!(package.branch, "devices/quadro-1034-7");
         assert!(!package.body.contains("- `fixtures/octo"));
         let (_, setup) = package.files.last().unwrap();
         assert!(String::from_utf8_lossy(setup).contains("\"folder\": \"octo-1021\""));
@@ -724,7 +720,7 @@ mod tests {
             waiting.remove(0)
         };
         let early = saved();
-        let path = "fixtures/octo-1021-2/reactions.jsonl";
+        let path = "fixtures/octo-1021-7/reactions.jsonl";
         assert!(early.package.files.iter().any(|file| file.0 == path));
 
         let mut talk = Talk::new("".as_bytes(), Vec::new());
@@ -774,7 +770,7 @@ mod tests {
         assert!(round(Closing(3), &mut copies, &[]).is_err());
         assert!(!copies[1].reactions.is_empty());
         let saved = send::waiting().remove(0).package;
-        let path = "fixtures/octo-1021/reactions.jsonl";
+        let path = "fixtures/octo-1021-7/reactions.jsonl";
         assert!(saved.files.iter().any(|file| file.0 == path));
         std::fs::remove_dir_all(parent).unwrap();
     }

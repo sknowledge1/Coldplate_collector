@@ -8,7 +8,7 @@ use crate::access::{self, Access};
 use crate::ask::{self, Answers, Form, Question, Reply, about_outputs, questions};
 use crate::collect::{Plan, Run};
 use crate::copy::playable;
-use crate::folder::{Publish, holds, private, public, typed};
+use crate::folder::{Publish, holds, number, private, public, typed};
 use crate::mask::Words;
 use crate::record::{Package, Recording};
 use crate::{Device, ISSUE, Options, Report, backup, platform, texts};
@@ -32,6 +32,7 @@ struct Session {
     copies: Vec<Recording>,
     package: Option<Package>,
     reading: Option<pages::Reading>,
+    number: u32,
     found: Option<mpsc::Receiver<Vec<String>>>,
     existing: Option<Vec<String>>,
     same: same::Same,
@@ -77,6 +78,7 @@ impl Session {
             copies: vec![],
             package: None,
             reading: None,
+            number: number(),
             found: None,
             existing: None,
             same: same::Same::default(),
@@ -105,6 +107,7 @@ impl Session {
         ui.set_copied(copy);
         self.sharing.read_again(ui);
         if copy && retry.is_none() {
+            self.number = number();
             self.found = Some(crate::send::existing(ui.get_demo()));
         }
         let plan = Plan {
@@ -200,6 +203,7 @@ impl Session {
             unexplained: ui.get_unexplained(),
             example: ui.get_demo(),
             leave_out: self.left_out(),
+            number: self.number,
             ..Publish::today()
         };
         let waits = self.ask_same(ui, &mut options);

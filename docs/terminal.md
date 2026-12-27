@@ -14,7 +14,8 @@ Replace `VERSION` with the version in your file name.
 Before Coldplate 0.8.0, `coldplatectl collect` makes only a text report. Use
 the download to make a copy there.
 
-On Linux, the terminal goes through the same steps as the window. With its
+On Linux, the terminal goes through the same steps as the window. Only for an
+upload without the sign-in, it names the pages instead of guiding you. With its
 input or output in a file or pipe, it prints the text report and changes
 nothing. On Windows, it always prints the text report. Open the window there
 to make a copy.

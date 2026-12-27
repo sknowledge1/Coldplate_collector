@@ -7,7 +7,7 @@ use std::sync::{Mutex, MutexGuard};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 
-use super::super::github::{AGENT, SCOPE, SIGN_IN, VERSION};
+use super::super::github::{AGENT, SCOPE, SIGN_IN, VERSION, encode};
 use super::super::*;
 
 pub(crate) const TOKEN: &str = "gho_made_up";
@@ -81,7 +81,6 @@ pub(crate) struct World {
     pub polls: VecDeque<Value>,
     pub scope: &'static str,
     pub fork_after: usize,
-    pub namesake: bool,
     pub paths: Vec<&'static str>,
     pub files: Vec<(String, Vec<u8>)>,
     pub blobs: BTreeMap<String, Vec<u8>>,
@@ -139,7 +138,7 @@ impl World {
             ("GET", "/user", _) if signed => (200, json!({"login": self.login, "id": 4242})),
             ("GET", UP, _) => (
                 200,
-                json!({"full_name": "sknowledge1/virtual_devices", "default_branch": "main", "fork": false}),
+                json!({"full_name": "sknowledge1/virtual_devices", "default_branch": "main"}),
             ),
             ("GET", _, _) if path.starts_with(&format!("{UP}/git/trees/")) => {
                 assert_eq!(query, "recursive=1");
@@ -167,15 +166,7 @@ impl World {
                     (200, json!({"encoding": "base64", "content": text}))
                 })
             }
-            ("GET", "/repos/helper/virtual_devices", _) if self.namesake => (
-                200,
-                json!({"full_name": "helper/virtual_devices", "default_branch": "main", "fork": false}),
-            ),
             ("GET", "/repos/sknowledge1/virtual_devices/pulls", _) => (200, json!(self.pulls)),
-            ("GET", "/repos/sknowledge1/virtual_devices/forks", _) => (
-                200,
-                json!([{"full_name": "helper/copy", "default_branch": "trunk", "fork": true}]),
-            ),
             ("GET", "/repos/sknowledge1/virtual_devices/compare/main...helper:trunk", _) => (
                 200,
                 json!({"status": "diverged", "merge_base_commit": {"sha": BASE}}),
@@ -188,7 +179,7 @@ impl World {
                 assert_eq!(body, &json!({"default_branch_only": true}));
                 (
                     202,
-                    json!({"full_name": "helper/copy", "default_branch": "trunk", "fork": true}),
+                    json!({"full_name": "helper/copy", "default_branch": "trunk"}),
                 )
             }
             ("GET", _, Some("/git/ref/heads/trunk")) => {
@@ -389,7 +380,6 @@ impl Pretend {
             polls: VecDeque::new(),
             scope: SCOPE,
             fork_after: 0,
-            namesake: false,
             paths: vec![
                 "fixtures",
                 "fixtures/octo-1020",
@@ -431,7 +421,7 @@ impl Pretend {
         world.commits.insert(commit.clone(), json!({"tree": tree}));
         world.pulls.push(json!({
             "html_url": format!("https://github.com/sknowledge1/virtual_devices/pull/{number}"),
-            "head": {"label": "helper:trunk", "sha": commit},
+            "head": {"label": "helper:main", "sha": commit},
         }));
     }
 

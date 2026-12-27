@@ -363,6 +363,7 @@ mod saved {
     use super::super::send::{open, tests::offscreen};
     use super::*;
     use crate::ask::{Form, Reply, questions};
+    use crate::folder::tests::NUMBER;
     use crate::record::Package;
     use crate::send::{self, tests::save_in};
     use crate::testing::tests::started;
@@ -376,6 +377,7 @@ mod saved {
         session.copies = demo::recordings();
         session.include = vec![true; 2];
         session.existing = Some(vec![]);
+        session.number = NUMBER;
         session.asked = questions(&session.copies);
         session.replies = session
             .asked
@@ -426,16 +428,16 @@ mod saved {
         assert!(saved().is_empty() && !state.get_stored());
         test(&ui, &mut session, || ui.get_step() == 1);
         assert!(state.get_stored());
-        assert!(holds(&saved(), "fixtures/octo-1021/reactions.jsonl"));
-        assert!(holds(&saved(), "fixtures/quadro-1034/"));
+        assert!(holds(&saved(), "fixtures/octo-1021-7/reactions.jsonl"));
+        assert!(holds(&saved(), "fixtures/quadro-1034-7/"));
 
         session.include[0] = false;
         session.refresh(&ui);
-        assert!(!holds(&saved(), "fixtures/quadro-1034/"));
+        assert!(!holds(&saved(), "fixtures/quadro-1034-7/"));
         session.include[0] = true;
         session.preview(&ui);
         let last = saved();
-        assert!(holds(&last, "fixtures/quadro-1034/"));
+        assert!(holds(&last, "fixtures/quadro-1034-7/"));
 
         let light = session.asked.iter().position(|one| one.optional());
         session.replies[light.unwrap()] = Reply::Text("all blue".into());
@@ -454,7 +456,7 @@ mod saved {
         let (parent, ui, mut session) = prepared("stopped-window");
         test(&ui, &mut session, || ui.get_step() == 1);
         let whole = saved();
-        assert!(holds(&whole, "fixtures/octo-1021/reactions.jsonl"));
+        assert!(holds(&whole, "fixtures/octo-1021-7/reactions.jsonl"));
         let state = ui.global::<TestsState>();
         test(&ui, &mut session, || {
             state.get_test() == testing::title("expiry")
@@ -479,24 +481,7 @@ mod saved {
         ui.show().unwrap();
         session.testing.closing = true;
         test(&ui, &mut session, || !ui.window().is_visible());
-        assert!(holds(&saved(), "fixtures/octo-1021-2/reactions.jsonl"));
-        std::fs::remove_dir_all(parent).unwrap();
-    }
-
-    #[test]
-    fn a_number_nobody_could_check_yet_is_the_date() {
-        let (parent, ui, mut session) = prepared("unchecked-window");
-        session.existing = None;
-        let (tell, found) = mpsc::channel();
-        session.found = Some(found);
-        test(&ui, &mut session, || ui.get_step() == 1);
-        let day = crate::folder::by_date(&crate::folder::today());
-        assert!(holds(&saved(), &format!("fixtures/octo-1021-{day}/")));
-        assert!(!holds(&saved(), "fixtures/octo-1021/"));
-        tell.send(vec!["fixtures/octo-1021/device.json".into()])
-            .unwrap();
-        session.poll(&ui);
-        assert!(holds(&saved(), "fixtures/octo-1021-2/"));
+        assert!(holds(&saved(), "fixtures/octo-1021-7/reactions.jsonl"));
         std::fs::remove_dir_all(parent).unwrap();
     }
 
@@ -530,7 +515,7 @@ mod saved {
         told(&ui.get_problem());
         session.include[1] = false;
         session.refresh(&ui);
-        assert!(holds(&saved(), "fixtures/quadro-1034/"));
+        assert!(holds(&saved(), "fixtures/quadro-1034-7/"));
         std::fs::remove_dir_all(parent).unwrap();
     }
 

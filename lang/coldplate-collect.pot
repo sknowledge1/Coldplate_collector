@@ -161,6 +161,7 @@ msgid "Are you at the computer? Start the pump test now?"
 msgstr ""
 
 #: src/gui/send.rs
+#: src/terminal/share.rs
 msgid "Asking GitHub…"
 msgstr ""
 
@@ -204,7 +205,6 @@ msgid "Choose Folder…"
 msgstr ""
 
 #: src/send.slint
-#: src/send/talk.rs
 msgid "Choose where to put the files, such as your desktop."
 msgstr ""
 
@@ -381,7 +381,7 @@ msgid "Flow correction"
 msgstr ""
 
 #. {0} is a folder; Enter is the key
-#: src/send/talk.rs
+#: src/terminal/share.rs
 msgid "Folder (Enter for {0}):"
 msgstr ""
 
@@ -444,7 +444,6 @@ msgstr ""
 msgid "GitHub ended the sign-in. Try again to sign in once more."
 msgstr ""
 
-#. {0} is an HTTP status number, such as 502
 #: src/send.rs
 msgid "GitHub has a problem right now. Try again later."
 msgstr ""
@@ -588,10 +587,6 @@ msgstr ""
 msgid "Linux refused access to the device: {0}"
 msgstr ""
 
-#: src/send/talk.rs
-msgid "Look again?"
-msgstr ""
-
 #: src/collector.slint
 msgid "Make a copy of my devices"
 msgstr ""
@@ -667,8 +662,8 @@ msgstr ""
 msgid "Nothing runs slower, because a temperature is close to the limit of an alarm."
 msgstr ""
 
-#: src/send/talk.rs
 #: src/terminal.rs
+#: src/terminal/share.rs
 msgid "Nothing was sent."
 msgstr ""
 
@@ -776,10 +771,6 @@ msgstr ""
 
 #: src/Linux/testing.rs
 msgid "Power in steps"
-msgstr ""
-
-#: src/send/talk.rs
-msgid "Press Enter when you are done."
 msgstr ""
 
 #: src/ask.rs
@@ -925,7 +916,7 @@ msgstr ""
 msgid "Send Your Copy"
 msgstr ""
 
-#: src/send/talk.rs
+#: src/terminal/share.rs
 msgid "Send them now?"
 msgstr ""
 
@@ -1103,7 +1094,7 @@ msgid "The code has expired. Try again to get a new one."
 msgstr ""
 
 #: src/send.rs
-msgid "The collector can’t trust the connection to GitHub. A virus scanner or a company network may be reading it. Pause the scanner’s check of secure connections, or upload the files in your browser."
+msgid "The collector can’t trust the connection to GitHub. A virus scanner or a company network may be reading it. Pause the scanner’s check of secure connections, then try again."
 msgstr ""
 
 #: src/Linux/claim.rs
@@ -1196,7 +1187,7 @@ msgstr ""
 
 #. {0} is the path of a folder
 #: src/gui/send.rs
-#: src/send/talk.rs
+#: src/terminal/share.rs
 msgid "The files are in {0}."
 msgstr ""
 
@@ -1364,6 +1355,10 @@ msgstr ""
 msgid "They show us how your device should look in Coldplate. Open the Windows software first. Its window comes to the front and goes through the pages by itself, about a minute for each device. No setting is changed."
 msgstr ""
 
+#: src/send.rs
+msgid "This can’t be a GitHub user name. Check it, then try again."
+msgstr ""
+
 #: src/tests.slint
 msgid "This computer runs no tests."
 msgstr ""
@@ -1421,12 +1416,17 @@ msgstr ""
 msgid "Three names of software sensors change. Then your own names are saved again."
 msgstr ""
 
+#. All three are web addresses; NAME stands in the last one
+#: src/send.rs
+msgid "To send them without the sign-in, turn on “Keep my email addresses private” at {0} and make your own copy of the project at {1}. Then drag the folders onto this page, with your GitHub user name in place of NAME, and open a pull request from your copy: {2}"
+msgstr ""
+
 #: src/collector.slint
 #: src/send.slint
 msgid "Try Again"
 msgstr ""
 
-#: src/send/talk.rs
+#: src/terminal/share.rs
 #: src/terminal/testing.rs
 msgid "Try again?"
 msgstr ""
@@ -1469,10 +1469,6 @@ msgstr ""
 
 #: src/send.slint
 msgid "Upload in Your Browser…"
-msgstr ""
-
-#: src/terminal.rs
-msgid "Upload the files in your browser without the sign-in"
 msgstr ""
 
 #. {0} of {1} files are uploaded
@@ -1520,12 +1516,7 @@ msgstr ""
 msgid "We don’t recognise this layout. The basic details still help."
 msgstr ""
 
-#: src/send.rs
-msgid "We found no copy of the project under this name. Check the name, or create the copy first."
-msgstr ""
-
 #: src/gui/send.rs
-#: src/send/talk.rs
 msgid "We found no pull request yet."
 msgstr ""
 
@@ -1654,7 +1645,6 @@ msgid "Your Copy Was Sent"
 msgstr ""
 
 #: src/send.slint
-#: src/send/talk.rs
 msgid "Your GitHub user name:"
 msgstr ""
 
@@ -1879,19 +1869,9 @@ msgstr ""
 msgid "two reads differed, the last one is kept"
 msgstr ""
 
-#. The word a person types to agree in a terminal
-#: src/send/talk.rs
-msgid "yes"
-msgstr ""
-
 #. {0} is a device model, {1} its number among the connected devices
 #: src/ask.rs
 msgid "{0} (device {1})"
-msgstr ""
-
-#. {0} is a question, {1} the word for yes
-#: src/send/talk.rs
-msgid "{0} Type {1} to agree:"
 msgstr ""
 
 #: src/Windows/pages.rs
@@ -1900,11 +1880,6 @@ msgstr ""
 
 #: src/trial/words.rs
 msgid "{0} does not run slower, because its speed alarm is on."
-msgstr ""
-
-#. {0} is the path of a file
-#: src/send.rs
-msgid "{0} doesn’t belong in the project. Go back and prepare the files again."
 msgstr ""
 
 #. {0} is a fan speed in revolutions per minute
