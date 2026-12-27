@@ -875,9 +875,7 @@ pub(crate) fn run(
     for i in 0..runner.cells.len() {
         runner.put_back(i, keep);
     }
-    if !keep.waits() {
-        login.remove();
-    }
+    login.remove_unless(keep.waits());
     let units = runner
         .cells
         .into_iter()

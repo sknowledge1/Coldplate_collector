@@ -17,8 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::record::{Clock, Fault, Link, Time};
 use crate::trial::keep::{
-    Choice, GAP, How, Keep, Kept, Login, Program, RESTORE, Restored, restore, standing, stem,
-    unfinished,
+    Choice, GAP, How, Keep, Kept, Login, Program, RESTORE, Restored, restore, stem, unfinished,
 };
 use crate::trial::{AQUAERO, AQUASTREAM_XT, LEAKSHIELD};
 
@@ -318,12 +317,7 @@ impl Usb {
                 }
             }
         }
-        let whole = |p: &Part| self.spot.driver(p.number).as_deref() == Some("usbfs");
-        if self.parts.iter().all(whole) {
-            Ok(())
-        } else {
-            Err(in_use())
-        }
+        Ok(())
     }
 
     fn give_back(&self) -> bool {
@@ -489,8 +483,6 @@ impl Link for Wire {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Duty {
     spot: Spot,
-    state: PathBuf,
-    config: PathBuf,
     restores: bool,
 }
 
@@ -509,8 +501,6 @@ impl Claim {
         spot.free(&usb.parts)?;
         let duty = Duty {
             spot: spot.clone(),
-            state: keep.folder().to_owned(),
-            config: config(),
             restores,
         };
         let (guard, pipe) = hire(&usb.file, &duty)
@@ -648,16 +638,6 @@ fn device_handle() -> io::Result<File> {
     Ok(unsafe { File::from_raw_fd(raw) })
 }
 
-fn note(folder: &Path, text: &str) {
-    let file = OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(folder.join("restore.log"));
-    if let Ok(mut file) = file {
-        _ = writeln!(file, "{text}");
-    }
-}
-
 fn guard(duty: &Duty) -> Result<(), String> {
     own_session();
     let file = device_handle().map_err(|e| e.to_string())?;
@@ -670,11 +650,11 @@ fn guard(duty: &Duty) -> Result<(), String> {
         (&*near).write_all(b"r").map_err(|e| e.to_string())?;
     }
     _ = io::copy(&mut pipe, &mut io::sink());
-    let keep = Keep::at(duty.state.clone())?;
+    let keep = Keep::open()?;
     let kept = keep
         .find(duty.spot.product, &duty.spot.serial)
         .filter(|_| duty.restores);
-    let mut failed = None;
+    let mut failed = false;
     if let Ok(usb) = usb {
         let usb = if let Some(kept) = &kept {
             let mut wire = Wire::new(usb);
@@ -682,24 +662,18 @@ fn guard(duty: &Duty) -> Result<(), String> {
                 held: true,
                 ..How::default()
             };
-            match put_back(kept, &mut wire, &keep, how) {
-                Ok(Restored::Standing) => note(&duty.state, &standing()),
-                end => failed = end.err(),
-            }
+            failed = put_back(kept, &mut wire, &keep, how).is_err();
             wire.usb.clone()
         } else {
             Arc::new(usb)
         };
         usb.give_back();
     }
-    let login = login(&duty.config, None);
-    if let Some(why) = failed {
-        note(&duty.state, &why);
+    let login = login(None);
+    if failed {
         return recover(&keep, &login, Duration::from_secs(60), false);
     }
-    if !keep.waits() {
-        login.remove();
-    }
+    login.remove_unless(keep.waits());
     Ok(())
 }
 
@@ -753,9 +727,7 @@ pub(crate) fn finish(kept: &Kept, keep: &Keep, choice: Option<Choice>) -> Result
         ..How::default()
     };
     let end = once(&spot, kept, keep, how, true)?;
-    if !keep.waits() {
-        login(&config(), None).remove();
-    }
+    login(None).remove_unless(keep.waits());
     Ok(end)
 }
 
@@ -773,9 +745,7 @@ pub(crate) fn give_back(kept: &Kept) {
 
 pub(crate) fn discard(kept: &Kept, keep: &Keep) -> Result<(), String> {
     keep.set_aside(kept.baseline.product, &kept.baseline.serial)?;
-    if !keep.waits() {
-        login(&config(), None).remove();
-    }
+    login(None).remove_unless(keep.waits());
     Ok(())
 }
 
@@ -807,13 +777,9 @@ fn recover(keep: &Keep, login: &Login, wait: Duration, guarded: bool) -> Result<
                         "Another program changed these settings after the tests: {0}. Start the collector to decide.",
                         &[&places.join(", ")],
                     );
-                    note(keep.folder(), &last);
                 }
                 Ok(_) => {}
-                Err(why) => {
-                    note(keep.folder(), &why);
-                    last = why;
-                }
+                Err(why) => last = why,
             }
         }
         if !keep.waits() {
@@ -850,10 +816,10 @@ fn config() -> PathBuf {
         .unwrap_or_default()
 }
 
-fn login(config: &Path, program: Option<Program>) -> Login {
+fn login(program: Option<Program>) -> Login {
     let run = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
     Login {
-        config: config.to_owned(),
+        config: config(),
         systemd: Path::new("/run/systemd/system").exists()
             && run.is_some_and(|run| run.join("systemd").exists()),
         program: program.unwrap_or_else(|| Program {
@@ -875,7 +841,7 @@ pub(crate) fn login_start(arguments: &[&str]) -> Result<Login, String> {
         .or_else(|| std::env::current_exe().ok())
         .ok_or_else(|| tr("The collector does not find its own file."))?;
     let arguments = arguments.iter().map(ToString::to_string).collect();
-    let login = login(&config(), Some(Program { path, arguments }));
+    let login = login(Some(Program { path, arguments }));
     let root = fs::metadata("/proc/self").map_or(true, |me| me.uid() == 0);
     if root || !login.systemd && std::env::var_os("XDG_CURRENT_DESKTOP").is_none() {
         return Err(tr(
@@ -886,7 +852,7 @@ pub(crate) fn login_start(arguments: &[&str]) -> Result<Login, String> {
 }
 
 pub(crate) fn left_unfinished() -> bool {
-    Keep::holds_a_way_back() || login(&config(), None).present()
+    Keep::holds_a_way_back() || login(None).present()
 }
 
 pub(crate) fn started_for_restore() -> Option<bool> {
@@ -895,7 +861,11 @@ pub(crate) fn started_for_restore() -> Option<bool> {
         guard(&duty).is_ok()
     } else if std::env::var_os(RESTORE).is_some_and(|v| v == "1") {
         let wait = Duration::from_secs(120);
-        Keep::open().is_ok_and(|keep| recover(&keep, &login(&config(), None), wait, true).is_ok())
+        let done = Keep::open().and_then(|keep| recover(&keep, &login(None), wait, true));
+        if let Err(why) = &done {
+            eprintln!("{why}");
+        }
+        done.is_ok()
     } else {
         return None;
     };
