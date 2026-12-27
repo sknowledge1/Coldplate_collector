@@ -74,7 +74,7 @@ fn a_pump_that_does_not_start_again_stays_at_full_power_until_the_next_login() {
                 held: true,
                 ..How::default()
             };
-            let (end, _) = restore(&kept, world.link(0).as_mut(), &world, how).unwrap();
+            let (end, ..) = restore(&kept, world.link(0).as_mut(), &world, how).unwrap();
             assert_eq!(end, Restored::Standing);
             assert_eq!(world.device(0).settings, safe);
             restore(&kept, world.link(0).as_mut(), &world, How::default()).unwrap();

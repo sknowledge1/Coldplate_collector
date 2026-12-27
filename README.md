@@ -133,10 +133,16 @@ If a report holds one, the collector makes no copy and says where.
 The full recording holds your serial numbers and names. Do not share it. It
 stays in `~/.local/state/coldplate-collect/` on Linux and
 `%LOCALAPPDATA%\coldplate-collect\` on Windows, even if no copy could be made.
-During the tests, the way back to your settings is there too. Delete the
-folder only after a finished run. The end page names the recording of your
-run, which you can delete by itself. The folder `packages` holds the copies
-you have not sent. Delete one there if you do not want to send it.
+During the tests, the way back to your settings is there too. The collector
+deletes it once the device has confirmed that every setting is back. If you
+keep newer settings, or the collector cannot be sure of a last save, the old
+ones stay as two files ending in `.done`. If a setting does not go back, they
+stay as they are and wait for the next try. Version 0.7.0 and older left files
+ending in `.done` for every device they tested. Delete the folder only after a
+finished run. The end page names
+the recording of your run, which you can delete by itself. The folder
+`packages` holds the copies you have not sent. Delete one there if you do not
+want to send it.
 
 ## Sending
 

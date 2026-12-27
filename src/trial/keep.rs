@@ -233,7 +233,18 @@ impl Keep {
             .exists()
     }
 
-    pub fn settle(&self, product: u16, serial: &str) -> Result<(), String> {
+    pub fn end(&self, product: u16, serial: &str, sure: bool) -> Result<(), String> {
+        if !sure {
+            return self.set_aside(product, serial);
+        }
+        let path = self.folder.join(format!("{}.json", stem(product, serial)));
+        fs::remove_file(&path)
+            .and_then(|()| sync(&self.folder))
+            .and_then(|()| fs::remove_file(path.with_extension("changes")))
+            .map_err(|e| e.to_string())
+    }
+
+    pub fn set_aside(&self, product: u16, serial: &str) -> Result<(), String> {
         let path = self.folder.join(format!("{}.json", stem(product, serial)));
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -626,7 +637,7 @@ pub(crate) fn restore(
     link: &mut dyn Link,
     time: &dyn Time,
     how: How,
-) -> Result<(Restored, Vec<Step>), String> {
+) -> Result<(Restored, Vec<Step>, bool), String> {
     let base = &kept.baseline;
     let mut mail = Mail {
         link,
@@ -638,7 +649,7 @@ pub(crate) fn restore(
     let forms = forms(base.product).ok_or_else(|| tr("This device cannot be restored."))?;
     let done = |what: What| kept.planned.iter().any(|p| p.what == what);
     let Some((id, len)) = forms.settings.filter(|_| !base.settings.is_empty()) else {
-        return Ok((Restored::Nothing, Vec::new()));
+        return Ok((Restored::Nothing, Vec::new(), kept.planned.is_empty()));
     };
     let len = if forms.sealed {
         len
@@ -660,7 +671,7 @@ pub(crate) fn restore(
         restarted = now.starts != base.starts;
     }
     if how.held && !base.pumps.is_empty() && !mail.pumps_turn(kept)? {
-        return Ok((Restored::Standing, mail.steps));
+        return Ok((Restored::Standing, mail.steps, false));
     }
     let overridden = |status: &[u8]| {
         octo::Status::parse(status).map_or_else(
@@ -738,6 +749,7 @@ pub(crate) fn restore(
         wrote |= back(&mut mail, &mut foreign, What::Names, id, len)?;
         wrote |= unsaved_names && (by_itself || foreign.is_empty());
     }
+    let mut unsaved = false;
     if forms.saves && (wrote || how.held && !kept.planned.is_empty()) {
         let report = SAVE_REPORT.to_vec();
         mail.send(if base.save_by_feature {
@@ -746,12 +758,21 @@ pub(crate) fn restore(
             Write::Output(report)
         })?;
         mail.time.wait(Duration::from_millis(1_500));
-        back(&mut mail, &mut foreign, What::Settings, id, len)?;
+        unsaved |= back(&mut mail, &mut foreign, What::Settings, id, len)?;
         if done(What::Names)
             && let Some((id, len)) = forms.names
         {
-            back(&mut mail, &mut foreign, What::Names, id, len)?;
+            unsaved |= back(&mut mail, &mut foreign, What::Names, id, len)?;
         }
+    }
+    let mut sure = how.choice != Some(Choice::KeepNew)
+        && !unsaved
+        && mail.steps.iter().all(|s| s.answer == Answer::Ok);
+    if done(What::Overrides) && !base.overrides.is_empty() {
+        while let Ok(Some(_)) = mail.link.input(Duration::ZERO) {}
+        sure &= mail
+            .status(base.product, Duration::from_secs(3))
+            .is_some_and(|s| overridden(&s) == base.overrides);
     }
     foreign.sort();
     foreign.dedup();
@@ -762,5 +783,5 @@ pub(crate) fn restore(
     } else {
         Restored::Nothing
     };
-    Ok((outcome, mail.steps))
+    Ok((outcome, mail.steps, sure))
 }

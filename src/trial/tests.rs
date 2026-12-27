@@ -194,7 +194,7 @@ fn moments(device: &Device) -> (Vec<Moment>, Report) {
         assert_eq!(unit.restored, Ok(()));
     }
     assert_back(&world.device(0), device, "after a whole run");
-    assert!(folder.keep().pending().is_empty());
+    assert!(files(&folder.0.join("state")).is_empty());
     let moments = std::mem::take(&mut *taken.lock().unwrap());
     (moments, report)
 }
@@ -752,7 +752,7 @@ fn a_device_that_vanishes_keeps_its_baseline_until_it_is_back() {
             world.wait(Duration::from_secs(5));
             let how = How::default();
             restore(&kept, world.link(0).as_mut(), &world, how).unwrap();
-            keep.settle(OCTO, &device.serial()).unwrap();
+            keep.end(OCTO, &device.serial(), true).unwrap();
         }
         assert!(keep.pending().is_empty());
         assert_back(&world.device(0), &device, &format!("{trouble:?}"));
@@ -780,7 +780,7 @@ fn a_restore_asks_about_changes_that_are_not_from_a_test() {
         world.wait(Duration::from_secs(2));
         let mut link = world.link(0);
         let how = How::default();
-        let (end, _) = restore(&kept, link.as_mut(), &world, how).unwrap();
+        let (end, ..) = restore(&kept, link.as_mut(), &world, how).unwrap();
         let Restored::Ask(places) = end else {
             panic!("{end:?}");
         };
@@ -794,8 +794,9 @@ fn a_restore_asks_about_changes_that_are_not_from_a_test() {
             choice: Some(choice),
             ..How::default()
         };
-        let (end, _) = restore(&kept, link.as_mut(), &world, how).unwrap();
+        let (end, _, sure) = restore(&kept, link.as_mut(), &world, how).unwrap();
         assert!(!matches!(end, Restored::Ask(_)));
+        assert_eq!(sure, choice == Choice::PutBack);
         assert_eq!(word(&world.device(0).settings, out.control + PRESET), power);
     }
 }
@@ -965,6 +966,7 @@ fn a_leakshield_gets_only_the_true_pump_speed_and_flow() {
         assert_eq!(step.answer, Answer::Ok);
         assert!((3_200..=4_800).contains(&word(packet, 1)));
     }
+    assert!(files(&folder.0.join("state")).is_empty());
 }
 
 #[test]
