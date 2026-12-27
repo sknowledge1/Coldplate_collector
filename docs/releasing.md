@@ -37,6 +37,15 @@ Only the holder of Coldplate's release key can release the collector. The
     Coldplate offers the newest release at once. Upload all four files in
     this one step, never as a draft or pre-release.
 
+## Check the downloads
+
+Publishing a stable release starts [Refresh collector downloads](../.github/workflows/collector-downloads.yml).
+It checks that GitHub’s latest release has both programs, checksums and a
+signature. It updates the two buttons and version in the README on `main`.
+Check both downloads. If a file was missing or someone edited the README
+during the run, resolve the problem and rerun the job in Actions.
+It always reads the latest release, even on a rerun.
+
 ## Afterwards, in Coldplate
 
 - When a page of the window changed, renew the three pictures in

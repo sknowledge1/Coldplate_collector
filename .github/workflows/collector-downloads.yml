@@ -1,0 +1,34 @@
+name: Refresh collector downloads
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency: collector-downloads
+
+jobs:
+  refresh:
+    if: github.repository == 'sknowledge1/Coldplate_collector' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Point both buttons at the latest stable release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" | python3 tools/refresh-downloads.py
+          if ! git diff --quiet -- README.md; then
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+              -f branch=main -f sha="$(git rev-parse HEAD:README.md)" \
+              -f message="Collector: point the download buttons at the latest release" \
+              -f content="$(base64 -w0 README.md)" --silent
+          fi
