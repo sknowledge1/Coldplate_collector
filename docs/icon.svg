@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32">
-  <title>Coldplate Device Collector</title>
-  <path fill="#D88E61" d="M8 8l3 3-4 4v6l4 4h10l4-4v-6l-4-4 3-3 6 6v10l-6 6H8l-6-6V14Z"/>
-  <path fill="#283B3D" d="M10 10l6 6 6-6 4 4v8l-4 4H10l-4-4v-8Z"/>
-  <path fill="#81B7B5" d="M6 20c6-5 14 5 20 0v2l-4 4H10l-4-4Z"/>
-  <path fill="#81B7B5" d="M13 1h6v6h4l-7 7-7-7h4Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="128" height="128">
+<title>Flow scan</title>
+<path fill="#D88E61" d="M1 11V5l4-4h6v4H6.8L5 6.8V11Zm20-10h6l4 4v6h-4V6.8L25.2 5H21ZM1 21h4v4.2L6.8 27H11v4H5l-4-4Zm26 0h4v6l-4 4h-6v-4h4.2l1.8-1.8Z"/>
+<path fill="#283B3D" d="M11 8h10l4 4v8l-4 4H11l-4-4v-8Z"/>
+<path fill="#81B7B5" d="M7 16c6-6 12 6 18 0v4l-4 4H11l-4-4Z"/>
 </svg>
