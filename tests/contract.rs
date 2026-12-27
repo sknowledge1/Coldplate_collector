@@ -2,31 +2,30 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const PASSED: &[(&str, &[&[&str]])] = &[(
-    "0.8.0",
+const WINDOW: &[&[&str]] = &[
+    &["--language", "en", "--design", "dark"],
+    &["--language", "de", "--design", "light"],
+    &["--language", "de", "--design", "dark", "--demo"],
     &[
-        &["--language", "en", "--design", "dark"],
-        &["--language", "de", "--design", "light"],
-        &["--language", "de", "--design", "dark", "--demo"],
-        &[
-            "--language",
-            "en",
-            "--design",
-            "light",
-            "--wanted",
-            "VISION, Display",
-        ],
-        &[
-            "--language",
-            "de",
-            "--design",
-            "dark",
-            "--demo",
-            "--wanted",
-            "VISION, Display",
-        ],
+        "--language",
+        "en",
+        "--design",
+        "light",
+        "--wanted",
+        "VISION, Display",
     ],
-)];
+    &[
+        "--language",
+        "de",
+        "--design",
+        "dark",
+        "--demo",
+        "--wanted",
+        "VISION, Display",
+    ],
+];
+
+const PASSED: &[(&str, &[&[&str]])] = &[("0.8.0", WINDOW), ("0.9.0", WINDOW)];
 
 const PROMISED: &[&[&str]] = &[
     &["--language", "an unknown code"],
