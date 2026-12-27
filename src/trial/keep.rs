@@ -426,14 +426,7 @@ struct Split {
 fn place(product: u16, names: bool, group: Option<Group>, at: usize) -> String {
     match group {
         Some((_, n)) if names => trf("name {0}", &[&(n + 1)]),
-        Some((0, n)) if product == super::D5_NEXT => {
-            if n == 0 {
-                tr("fan output")
-            } else {
-                tr("pump")
-            }
-        }
-        Some((0, n)) => trf("output {0}", &[&(n + 1)]),
+        Some((0, n)) => crate::ask::output(product, n),
         Some((_, n)) => trf("light controller {0}", &[&(n + 1)]),
         None => trf("setting at position {0}", &[&at]),
     }

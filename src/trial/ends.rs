@@ -123,7 +123,6 @@ impl Runner<'_> {
     }
 
     pub(super) fn calm(&mut self) {
-        self.halting = true;
         for i in 0..self.cells.len() {
             let cell = &self.cells[i];
             if cell.log.is_none() || !cell.frozen {

@@ -4,6 +4,7 @@ use coldplate_proto::{
     quadro,
 };
 
+pub(crate) use crate::ask::Output as Called;
 use crate::record::Kind;
 
 pub(crate) mod exec;
@@ -56,15 +57,6 @@ pub(crate) const BOOST: u8 = 2;
 pub(crate) const HOLD: u8 = 1;
 #[cfg(test)]
 pub(crate) const NO_SOURCE: u16 = 0xFFFF;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Called {
-    Fan,
-    Pump,
-    Shared,
-    Empty,
-    Unsure,
-}
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Out {

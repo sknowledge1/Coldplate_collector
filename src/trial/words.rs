@@ -5,8 +5,7 @@ use crate::texts::{tr, trf, trn};
 use super::facts::{Facts, Role, Why};
 use super::plan::{least, minutes, plan};
 use super::{
-    AQUAERO, AQUASTREAM_XT, Called, D5_NEXT, FARBWERK_360, HIGH_FLOW, LEAKSHIELD, OCTO, QUADRO,
-    VISION, word,
+    AQUAERO, AQUASTREAM_XT, Called, D5_NEXT, FARBWERK_360, HIGH_FLOW, LEAKSHIELD, OCTO, forms, word,
 };
 use crate::ask::output;
 
@@ -95,26 +94,12 @@ pub(crate) fn pump_stop(f: &Facts, n: usize) -> String {
     )
 }
 
-fn known(f: &Facts) -> bool {
-    matches!(
-        f.product,
-        OCTO | QUADRO
-            | D5_NEXT
-            | HIGH_FLOW
-            | AQUAERO
-            | AQUASTREAM_XT
-            | LEAKSHIELD
-            | FARBWERK_360
-            | VISION
-    )
-}
-
 pub(crate) fn left_out(f: &Facts) -> Vec<String> {
     let mut f = f.clone();
     let failed = f.net == Some(false);
     f.net = f.net.or(Some(true));
     let mut lines = Vec::new();
-    if !known(&f) {
+    if forms(f.product).is_none() {
         return vec![tr(
             "This device is only read. Coldplate knows no safe change for it.",
         )];
@@ -222,7 +207,7 @@ pub(crate) fn left_out(f: &Facts) -> Vec<String> {
         )),
         _ => {}
     }
-    if f.product == AQUAERO && f.free_sensor().is_none() {
+    if f.product == AQUAERO && !f.sensors_free() {
         lines.push(tr("Software sensors are in use, so none is tested."));
     }
     lines

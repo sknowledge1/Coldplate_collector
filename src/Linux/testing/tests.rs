@@ -1,8 +1,8 @@
 use super::*;
 use crate::ask::{Reply, Topic, questions};
 use crate::demo;
-use crate::trial::LEAKSHIELD;
 use crate::trial::readings::Turn;
+use crate::trial::{Called, LEAKSHIELD};
 
 fn answered(copies: &[Recording], choice: impl Fn(u8, Topic) -> usize) -> Answers {
     let asked = questions(copies);

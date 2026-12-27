@@ -109,7 +109,7 @@ type Go<T = ()> = Result<T, Halt>;
 #[derive(Clone, Debug, PartialEq)]
 enum Repeat {
     Lanes(Option<(u16, u16)>),
-    Sensor(usize, i16),
+    Sensor(i16),
     Truth,
 }
 
@@ -299,12 +299,10 @@ impl Runner<'_> {
                 }
                 Some(Write::Bulk(sensors.packet(&feed)))
             }
-            Repeat::Sensor(slot, value) => {
+            Repeat::Sensor(value) => {
                 let mut report = vec![7];
-                for n in 0..8 {
-                    let value = if n == *slot { *value } else { MISSING };
-                    report.extend(value.to_be_bytes());
-                }
+                let slots = [MISSING; 7].into_iter().chain([*value]);
+                report.extend(slots.flat_map(i16::to_be_bytes));
                 Some(Write::Output(report))
             }
             Repeat::Truth => {
@@ -610,9 +608,7 @@ impl Runner<'_> {
             Act::Lanes { fans, pumps } => {
                 self.repeat(i, test, Repeat::Lanes(Some((*fans, *pumps))))?;
             }
-            Act::Sensor { slot, value } => {
-                self.repeat(i, test, Repeat::Sensor(*slot, *value))?;
-            }
+            Act::Sensor(value) => self.repeat(i, test, Repeat::Sensor(*value))?,
             Act::Truth => self.repeat(i, test, Repeat::Truth)?,
             Act::Starve | Act::Quiet => {
                 self.gap(i)?;
@@ -869,10 +865,10 @@ pub(crate) fn run(
     };
     let tests = runner.all(task, keep, login);
     let refused = tests.err();
+    runner.halting = true;
     if runner.stop.is_some() {
         runner.calm();
     }
-    runner.halting = true;
     runner.progress.test = RESTORING;
     runner.progress.left = 30;
     desk.show(&runner.progress);

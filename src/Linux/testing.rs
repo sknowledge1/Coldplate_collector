@@ -9,7 +9,7 @@ use coldplate_device::hidraw;
 use coldplate_proto::devices::{self, USB_VENDOR_ID};
 
 use crate::access::{self, Access};
-use crate::ask::{self, Answers, Output, Said};
+use crate::ask::{self, Answers, Said};
 use crate::claim::{self, Claim, Spot};
 use crate::comfort::{Awake, Onlooker, Thermometer};
 use crate::folder::feature_name;
@@ -21,7 +21,7 @@ use crate::trial::keep::{Choice, Keep, Kept, Login, Restored, unfinished};
 use crate::trial::plan::{Act, Test, least, minutes, plan, pump_stop, seconds};
 use crate::trial::readings::reading;
 use crate::trial::safety::{Heat, RESTORING, Stop, together};
-use crate::trial::{Called, forms, save_by_feature, words};
+use crate::trial::{forms, save_by_feature, words};
 
 const DEMO: Duration = Duration::from_millis(250);
 
@@ -76,14 +76,7 @@ fn facts(recording: &Recording, answers: &Answers) -> Facts {
     );
     let place = recording.place;
     if let Some(device) = answers.devices.get(&place) {
-        let called = device.outputs.iter().map(|output| match output {
-            Output::Fan => Called::Fan,
-            Output::Pump => Called::Pump,
-            Output::Shared => Called::Shared,
-            Output::Empty => Called::Empty,
-            Output::Unsure => Called::Unsure,
-        });
-        facts.called = called.collect();
+        facts.called.clone_from(&device.outputs);
         facts.alarms_off = device.alarms == Said::No;
     }
     facts.aquabus = answers

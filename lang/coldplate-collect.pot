@@ -1683,10 +1683,6 @@ msgstr ""
 msgid "a steady reading of {0}"
 msgstr ""
 
-#: src/trial/keep.rs
-msgid "fan output"
-msgstr ""
-
 #: src/copy.rs
 msgid "it belongs to another part of the device"
 msgstr ""
@@ -1755,20 +1751,12 @@ msgstr ""
 msgid "other reports"
 msgstr ""
 
-#: src/trial/keep.rs
-msgid "output {0}"
-msgstr ""
-
 #: src/folder.rs
 msgid "pages of the Windows software"
 msgstr ""
 
 #: src/folder.rs
 msgid "part of the USB description"
-msgstr ""
-
-#: src/trial/keep.rs
-msgid "pump"
 msgstr ""
 
 #: src/Windows/pages.rs

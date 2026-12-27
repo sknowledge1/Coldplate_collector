@@ -55,7 +55,7 @@ fn settings_made_after_the_tests_are_asked_about_even_if_a_test_used_the_same() 
     for power in [REST, 7_500, FULL] {
         let newer = fixed(&device, power);
         let (end, now) = again(&keep, newer.clone(), by_hand(None));
-        assert_eq!(end, Restored::Ask(vec!["output 4".into()]));
+        assert_eq!(end, Restored::Ask(vec!["Output 4".into()]));
         assert_eq!(now.settings, newer.settings);
         let (end, now) = again(&keep, newer.clone(), by_hand(Some(Choice::KeepNew)));
         assert_eq!(end, Restored::Nothing);
@@ -70,7 +70,7 @@ fn a_restore_that_ended_with_a_question_never_changes_anything_at_later_logins()
     let (device, crashed, folder) = left_by_a_crash();
     let keep = folder.keep();
     let (end, now) = again(&keep, fixed(&crashed, 5_550), How::default());
-    assert_eq!(end, Restored::Ask(vec!["output 4".into()]));
+    assert_eq!(end, Restored::Ask(vec!["Output 4".into()]));
     assert!(keep.waits());
     keep.mark_asked(&keep.pending()[0]).unwrap();
     assert!(!keep.waits());
@@ -78,7 +78,7 @@ fn a_restore_that_ended_with_a_question_never_changes_anything_at_later_logins()
 
     let newer = fixed(&now, REST);
     let (end, now) = again(&keep, newer.clone(), How::default());
-    assert_eq!(end, Restored::Ask(vec!["output 4".into()]));
+    assert_eq!(end, Restored::Ask(vec!["Output 4".into()]));
     assert_eq!(now.settings, newer.settings);
     let (_, now) = again(&keep, newer, by_hand(Some(Choice::PutBack)));
     assert_back(&now, &device, "after the answer");

@@ -629,7 +629,7 @@ pub(crate) fn judge(o: &Order, write: &Write) -> Verdict {
         }
         Write::Output(r) if f.product == AQUAERO => {
             need(r.len() == 17 && r[0] == 7, "an unknown command")?;
-            need(f.free_sensor() == Some(7), "a software sensor is in use")?;
+            need(f.sensors_free(), "a software sensor is in use")?;
             need(
                 (0..7).all(|n| word(r, 1 + 2 * n) == MISSING as u16),
                 "another software sensor",
