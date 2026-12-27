@@ -194,21 +194,19 @@ Older versions of Coldplate may suggest sharing `coldplatectl probe` output. Kee
 
 ## The text report
 
-Untick the copy on the first page for a short report instead. It
-takes ten seconds, changes nothing and is never sent by itself. You can paste
-it into [issue #68](https://github.com/sknowledge1/Coldplate/issues/68).
+Untick the copy on the first page for a short report instead. It names your
+devices with their firmware, where the device tells it, their USB details and
+whether they could be read. That takes a few seconds, or longer if a device
+does not answer. It asks a device for its status only, changes nothing and is
+never sent by itself. You
+can paste it into [issue #68](https://github.com/sknowledge1/Coldplate/issues/68).
 **Ask for This Page** on a dimmed page opens it with that page's name in it.
-The report leaves out serial numbers, custom names, paths and raw USB reports.
+The report leaves out serial numbers, custom names, paths, readings and
+settings.
 
-Before **Create Report**, open **Add More Details**. You can use either option.
-
-- Tick **Listen for two minutes** to observe normal use.
-  Choose **Mark an Event Now** when something happens on its own.
-  Never trigger an alarm for it.
-- **Choose Backup…** reads an existing backup from the Windows software
-  on your computer. Only the model, versions, item types, counts and sizes
-  go into the report. **Remove Backup** leaves it out.
-  See [which backup formats need checking](https://github.com/sknowledge1/Coldplate/issues/66).
+If something happens only now and then, write below the report what happened
+and when. Never trigger an alarm for it. Two [options](docs/terminal.md#options-for-the-text-report)
+add to the report.
 
 ## Terminal
 

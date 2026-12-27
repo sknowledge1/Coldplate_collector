@@ -101,10 +101,6 @@ msgstr "Der Zugriff konnte nicht erlaubt werden: {0}"
 msgid "Account: {0}. The files go to {1} in a public pull request."
 msgstr "Konto: {0}. Die Dateien gehen in einem öffentlichen Pull Request an {1}."
 
-#: src/collector.slint
-msgid "Add More Details"
-msgstr "Weitere Details hinzufügen"
-
 #: src/Linux/testing.rs
 msgid "Alarm limits"
 msgstr "Alarmgrenzwerte"
@@ -180,7 +176,6 @@ msgstr "Automatische Regelung"
 msgid "Back"
 msgstr "Zurück"
 
-#: src/collector.slint
 #: src/gui.rs
 msgid "Backup structure included."
 msgstr "Aufbau der Gerätesicherung beigefügt."
@@ -205,10 +200,6 @@ msgstr "Geräte prüfen"
 #: src/send.rs
 msgid "Check the files, then choose “Create pull request”."
 msgstr "Prüfen Sie die Dateien und wählen Sie dann „Create pull request“."
-
-#: src/collector.slint
-msgid "Choose Backup…"
-msgstr "Gerätesicherung wählen…"
 
 #: src/send.slint
 msgid "Choose Folder…"
@@ -255,12 +246,7 @@ msgstr "Ohne Zugriff fortfahren"
 msgid "Continue Without Tests"
 msgstr "Ohne Tests fortfahren"
 
-#: src/collector.slint
-msgid "Coolant"
-msgstr "Kühlmittel"
-
 #: src/ask.rs
-#: src/collector.slint
 msgid "Coolant and fitting diameter"
 msgstr "Kühlmittel und Anschlussdurchmesser"
 
@@ -302,13 +288,11 @@ msgstr "Der Pull Request wird erstellt."
 
 #
 #: src/ask.rs
-#: src/collector.slint
 msgid "DP Ultra, over 7 mm"
 msgstr "DP Ultra, über 7 mm"
 
 #
 #: src/ask.rs
-#: src/collector.slint
 msgid "DP Ultra, up to 7 mm"
 msgstr "DP Ultra, bis 7 mm"
 
@@ -353,10 +337,6 @@ msgstr "Jeder Ausgang läuft zehn Sekunden lang mit 100 %, einer nach dem andere
 msgid "Enter"
 msgstr "Eingabetaste"
 
-#: src/collector.slint
-msgid "Event Marked"
-msgstr "Ereignis markiert"
-
 #: src/trial/words.rs
 msgid "Every output is treated like a pump, so nothing goes below 60 % and the tests that need a fan are left out."
 msgstr "Jeder Ausgang wird wie eine Pumpe behandelt, daher läuft nichts unter 60 %, und die Tests, die einen Lüfter brauchen, werden ausgelassen."
@@ -391,10 +371,6 @@ msgstr "Lüfter werden zeitweise laut. Coldplate und andere Programme können ei
 #: src/trial/words.rs
 msgid "Fans run in steps, holds and jumps between {0} and 100 %. Pumps run between {1} and 100 %."
 msgstr "Lüfter laufen in Stufen, Haltephasen und Sprüngen zwischen {0} und 100 %. Pumpen laufen zwischen {1} und 100 %."
-
-#: src/collector.slint
-msgid "Fewer Details"
-msgstr "Weniger Details"
 
 #: src/send.slint
 msgid "Files"
@@ -555,11 +531,6 @@ msgstr "Es wurde getestet."
 msgid "Its own settings"
 msgstr "Seine eigenen Einstellungen"
 
-#: src/collector.slint
-#: src/gui.rs
-msgid "I’m Not Sure"
-msgstr "Nicht sicher"
-
 #: src/tests.slint
 msgid "Keep the Present Settings"
 msgstr "Aktuelle Einstellungen beibehalten"
@@ -587,10 +558,6 @@ msgstr "Lassen Sie den Computer eingeschaltet und im Leerlauf. Am Ende oder wenn
 #: src/collector.slint
 msgid "Leave the mouse and keyboard alone until this window comes back."
 msgstr "Benutzen Sie Maus und Tastatur nicht, bis dieses Fenster wieder erscheint."
-
-#: src/collector.slint
-msgid "Leave this unticked if you’re unsure."
-msgstr "Haken Sie dies nicht an, wenn Sie unsicher sind."
 
 #: src/terminal.rs
 msgid "Leave your settings as they are. Nothing is sent without your yes."
@@ -625,10 +592,6 @@ msgstr "Linux bietet keine Möglichkeit, sie zu lesen"
 msgid "Linux refused access to the device: {0}"
 msgstr "Linux hat den Zugriff auf das Gerät verweigert: {0}"
 
-#: src/collector.slint
-msgid "Listen for two minutes to catch changes during normal use"
-msgstr "Zwei Minuten mithören, um Änderungen im normalen Betrieb zu erfassen"
-
 #: src/send/talk.rs
 msgid "Look again?"
 msgstr "Noch einmal suchen?"
@@ -641,13 +604,9 @@ msgstr "Kopie der Geräte erstellen"
 msgid "Make a copy of your devices? Reading them takes {0} minutes and changes nothing."
 msgstr "Eine Kopie Ihrer Geräte erstellen? Das Lesen dauert {0} Minuten und ändert nichts."
 
-#: src/collector.slint
-msgid "Mark an Event Now"
-msgstr "Jetzt ein Ereignis markieren"
-
-#: src/collector.slint
-msgid "My QUADRO connects to the aquaero by aquabus"
-msgstr "Der QUADRO hängt per aquabus am aquaero"
+#: src/gui.rs
+msgid "Model and USB details included."
+msgstr "Modell und USB-Angaben enthalten."
 
 #: src/Linux/testing.rs
 msgid "Names"
@@ -666,10 +625,6 @@ msgstr "Kein Zugriff auf Messwerte. Öffnen Sie den Gerätesammler erneut. Seine
 #: src/folder.rs
 msgid "No device is left to copy."
 msgstr "Es ist kein Gerät zum Kopieren mehr übrig."
-
-#: src/ask.rs
-msgid "No fan turns right now, so the speeds do not show it."
-msgstr "Im Moment dreht sich kein Lüfter, daher lässt es sich an den Drehzahlen nicht erkennen."
 
 #: src/trial/words.rs
 msgid "No output of the aquaero is a turning fan with a maximum of 60 % or more, so none is tested."
@@ -752,10 +707,6 @@ msgstr "Ein Lüfter läuft mit Übersteuerungen."
 msgid "One of your answers holds “{0}”. Take it out, then try again."
 msgstr "Eine Ihrer Antworten enthält „{0}“. Entfernen Sie das und versuchen Sie es dann erneut."
 
-#: src/collector.slint
-msgid "Only the model, versions, item types and sizes are included."
-msgstr "Enthalten sind nur das Modell, die Versionen, die Arten der Einträge und ihre Größen."
-
 #: src/send.slint
 msgid "Open GitHub"
 msgstr "GitHub öffnen"
@@ -777,11 +728,6 @@ msgstr "Öffnen Sie {0} und geben Sie innerhalb von {1} Minuten diesen Code ein:
 #: src/collector.slint
 msgid "Optional questions about displays, lights, sensors and cables"
 msgstr "Optionale Fragen zu Anzeigen, Beleuchtung, Sensoren und Kabeln"
-
-#
-#: src/collector.slint
-msgid "Optional: {}"
-msgstr "Optional: {}"
 
 #. the numbered connector a fan or pump is plugged into
 #: src/ask.rs
@@ -871,10 +817,6 @@ msgstr "Alte Einstellungen zurückholen"
 msgid "Put the old settings back"
 msgstr "Alte Einstellungen zurückholen"
 
-#: src/gui.rs
-msgid "QUADRO connected to aquaero by aquabus."
-msgstr "QUADRO hängt per aquabus an einem aquaero."
-
 #: src/collector.slint
 msgid "Questions"
 msgstr "Fragen"
@@ -920,8 +862,8 @@ msgid "Reading: {0} %"
 msgstr "Lesen: {0} %"
 
 #: src/gui.rs
-msgid "Readings and selected settings included."
-msgstr "Messwerte und ausgewählte Einstellungen enthalten."
+msgid "Readings and settings included."
+msgstr "Messwerte und Einstellungen enthalten."
 
 #: src/gui.rs
 msgid "Readings included."
@@ -930,10 +872,6 @@ msgstr "Messwerte enthalten."
 #: src/gui.rs
 msgid "Readings included. We couldn’t check the settings."
 msgstr "Messwerte enthalten. Die Einstellungen ließen sich nicht prüfen."
-
-#: src/collector.slint
-msgid "Remove Backup"
-msgstr "Gerätesicherung entfernen"
 
 #: src/collector.slint
 #: src/terminal.rs
@@ -1137,7 +1075,6 @@ msgid "Tests need your own login, which puts your settings back after a crash. S
 msgstr "Für Tests ist Ihre eigene Anmeldung am Computer nötig, die Ihre Einstellungen nach einem Absturz zurückholt. Starten Sie den Gerätesammler als normaler Benutzer, ohne sudo."
 
 #: src/collector.slint
-#: src/terminal.rs
 msgid "Tests of how your devices react need Linux."
 msgstr "Tests, wie Ihre Geräte reagieren, sind nur unter Linux möglich."
 
@@ -1361,8 +1298,8 @@ msgid "The report has another length. Nothing was changed."
 msgstr "Der Report hat eine andere Länge. Nichts wurde geändert."
 
 #: src/collector.slint
-msgid "The report includes models, firmware, sensor readings and selected settings. You choose which devices to include."
-msgstr "Der Bericht enthält Modelle, Firmware, Messwerte der Sensoren und ausgewählte Einstellungen. Sie wählen, welche Geräte er enthält."
+msgid "The report names models, firmware and USB details. You choose which devices to include."
+msgstr "Der Bericht nennt Modelle, Firmware und USB-Angaben. Sie wählen, welche Geräte er enthält."
 
 #: src/Linux/testing.rs
 msgid "The results of the earlier run are kept."
@@ -1481,10 +1418,6 @@ msgstr "Hier geht es von selbst weiter, sobald Sie den Zugriff erlaubt haben."
 msgid "This program cannot keep the computer awake. Turn off automatic sleep before you go on."
 msgstr "Dieses Programm kann den Computer nicht wach halten. Schalten Sie den automatischen Wechsel in den Energiesparzustand aus, bevor Sie fortfahren."
 
-#: src/gui.rs
-msgid "This report is too long for one comment. Select fewer devices."
-msgstr "Dieser Bericht ist zu lang für einen Kommentar. Wählen Sie weniger Geräte."
-
 #: src/Linux/access.rs
 msgid "This system cannot ask for the password in a window."
 msgstr "Dieses System kann nicht in einem Fenster nach dem Passwort fragen."
@@ -1568,25 +1501,15 @@ msgstr "Vollständigen Bericht anzeigen"
 msgid "Waiting for the Password…"
 msgstr "Warten auf das Passwort…"
 
-#: src/collector.slint
-msgid "Water"
-msgstr "Wasser"
-
 #
 #: src/ask.rs
-#: src/collector.slint
 msgid "Water, over 7 mm"
 msgstr "Wasser, über 7 mm"
 
 #
 #: src/ask.rs
-#: src/collector.slint
 msgid "Water, up to 7 mm"
 msgstr "Wasser, bis 7 mm"
-
-#: src/gui.rs
-msgid "We also removed the backup for this model."
-msgstr "Wir haben auch die Gerätesicherung für dieses Modell entfernt."
 
 #: src/gui.rs
 msgid "We couldn’t find that device again. Your original results are still here."
@@ -1616,6 +1539,10 @@ msgstr "Wir haben unter diesem Namen keine Kopie des Projekts gefunden. Prüfen 
 #: src/send/talk.rs
 msgid "We found no pull request yet."
 msgstr "Wir haben noch keinen Pull Request gefunden."
+
+#: src/collector.slint
+msgid "We’ll look for your connected Aqua Computer devices. This takes a few seconds."
+msgstr "Wir suchen Ihre angeschlossenen Geräte von Aqua Computer. Das dauert ein paar Sekunden."
 
 #: src/collector.slint
 msgid "We’ll read your connected Aqua Computer devices for about {} seconds."
@@ -1649,10 +1576,6 @@ msgstr "Welche Farben zeigt die Beleuchtung gerade?"
 #: src/ask.rs
 msgid "Which flow sensor is connected?"
 msgstr "Welcher Durchflusssensor ist angeschlossen?"
-
-#: src/collector.slint
-msgid "Which flow sensor is selected in the Windows software? If you can’t tell the devices apart, skip this."
-msgstr "Welcher Durchflusssensor ist in der Windows-Software gewählt? Wenn Sie die Geräte nicht unterscheiden können, überspringen Sie dies."
 
 #: src/ask.rs
 msgid "Which sensors are connected, and what do they measure?"
@@ -1749,10 +1672,6 @@ msgstr "Ihr GitHub-Benutzername:"
 #: src/collector.slint
 msgid "Your Report Is Ready"
 msgstr "Ihr Bericht ist fertig"
-
-#: src/gui.rs
-msgid "Your answer about aquabus is included."
-msgstr "Ihre Antwort zu aquabus ist enthalten."
 
 #: src/folder.rs
 #: src/send.slint
@@ -1999,12 +1918,6 @@ msgstr "{0} wird nicht verlangsamt, weil der zugehörige Drehzahlalarm eingescha
 #: src/send.rs
 msgid "{0} doesn’t belong in the project. Go back and prepare the files again."
 msgstr "{0} gehört nicht in das Projekt. Gehen Sie zurück und bereiten Sie die Dateien erneut vor."
-
-#: src/ask.rs
-msgid "{0} of {n} turning fan has the speed of an aquaero output from {1} to {2}."
-msgid_plural "{0} of {n} turning fans have the speed of an aquaero output from {1} to {2}."
-msgstr[0] "{0} von {n} laufenden Lüfter hat die Drehzahl eines der aquaero-Ausgänge {1} bis {2}."
-msgstr[1] "{0} von {n} laufenden Lüftern haben die Drehzahl eines der aquaero-Ausgänge {1} bis {2}."
 
 #. {0} is a fan speed in revolutions per minute
 #: src/ask.rs

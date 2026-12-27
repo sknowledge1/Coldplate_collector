@@ -293,7 +293,7 @@ mod tests {
         assert!(!waits() && makes(&session, "octo-1021-2"));
         state.invoke_answer(0, 2);
         ui.set_message("".into());
-        session.borrow_mut().preview(&ui, false);
+        session.borrow_mut().preview(&ui);
         wait();
         assert!(ui.get_message().contains("status 404"));
         assert_eq!(state.get_asks().row_data(0).unwrap().chosen, 0);

@@ -6,36 +6,30 @@ use std::sync::{
 };
 use std::time::{Duration, Instant};
 
-use crate::copy::{self, Source, Tap};
-use crate::record::{Fault, Recording};
-use crate::{Device, Interface, Sample, demo, layout, platform};
+use crate::copy::{self, LOST, Source, Tap, arrived, heard};
+use crate::folder::firmware;
+use crate::record::{Fault, Kind, Recording};
+use crate::{Device, Interface, demo, families, platform};
+
+const FETCHING: Duration = Duration::from_secs(30);
+
+pub(super) type OpenSource = Box<dyn FnOnce(bool) -> Source + Send>;
 
 pub(super) trait Reader: Send {
     fn input(&mut self) -> Result<Option<Vec<u8>>, ()>;
     fn feature(&self, id: u8, len: usize) -> Result<Vec<u8>, Fault>;
-    fn kernel(&self) -> BTreeMap<String, i32> {
-        BTreeMap::new()
-    }
 }
 
-impl Reader for Box<dyn Reader> {
-    fn input(&mut self) -> Result<Option<Vec<u8>>, ()> {
-        (**self).input()
-    }
-
-    fn feature(&self, id: u8, len: usize) -> Result<Vec<u8>, Fault> {
-        (**self).feature(id, len)
-    }
-
-    fn kernel(&self) -> BTreeMap<String, i32> {
-        (**self).kernel()
-    }
+pub(super) fn described(reports: &[(Kind, u8, u16)]) -> BTreeMap<String, usize> {
+    let line = |&(kind, id, len): &(Kind, u8, u16)| {
+        (format!("{}_{id:02x}", kind.text()), usize::from(len))
+    };
+    reports.iter().map(line).collect()
 }
 
 pub(super) struct Target {
     pub device: Device,
-    pub open: Box<dyn FnOnce() -> Result<Box<dyn Reader>, &'static str> + Send>,
-    pub copy: Option<Box<dyn FnOnce() -> Source + Send>>,
+    pub source: OpenSource,
 }
 
 pub(super) type ReadPages = fn(
@@ -47,9 +41,19 @@ pub(super) type ReadPages = fn(
 #[derive(Clone, Default)]
 pub(super) struct Plan {
     pub demo: bool,
-    pub seconds: u64,
     pub copy: bool,
+    pub seconds: Option<u64>,
     pub retry: Option<(String, u8)>,
+}
+
+impl Plan {
+    fn length(&self) -> Duration {
+        Duration::from_secs(if self.copy {
+            self.seconds.unwrap_or(0).max(copy::SECONDS)
+        } else {
+            self.seconds.unwrap_or(10)
+        })
+    }
 }
 
 enum Update {
@@ -83,14 +87,6 @@ impl Drop for Run {
 
 impl Run {
     pub fn start(plan: Plan) -> Self {
-        let plan = Plan {
-            seconds: if plan.copy {
-                plan.seconds.max(copy::SECONDS)
-            } else {
-                plan.seconds
-            },
-            ..plan
-        };
         let start = Instant::now();
         let (sender, updates) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
@@ -118,7 +114,6 @@ impl Run {
                     break;
                 }
                 let mut device = target.device;
-                device.identify(index);
                 device.result = "timeout";
                 let _ = sender.send(Update::Device(index, device.clone()));
                 let tx = sender.clone();
@@ -128,21 +123,11 @@ impl Run {
                     .retry
                     .as_ref()
                     .map_or(index as u8 + 1, |(_, place)| *place);
-                let source = target.copy.filter(|_| plan.copy);
                 std::thread::spawn(move || {
                     let seen = |recording: &Recording| {
                         let _ = tx.send(Update::Seen(index, recording.clone()));
                     };
-                    let copied = read(
-                        &mut device,
-                        target.open,
-                        source,
-                        place,
-                        start,
-                        &plan,
-                        &stop,
-                        seen,
-                    );
+                    let copied = read(&mut device, target.source, place, &plan, &stop, seen);
                     let _ = tx.send(Update::Done(index, device, copied.map(Box::new)));
                 });
             }
@@ -159,20 +144,9 @@ impl Run {
         }
     }
 
-    pub fn elapsed(&self) -> u64 {
-        if self.plan.demo {
-            return self.plan.seconds * 1000;
-        }
-        self.start.elapsed().as_millis() as u64
-    }
-
     pub fn fraction(&self) -> f32 {
-        let seconds = if self.plan.demo {
-            0.75
-        } else {
-            self.plan.seconds as f32
-        };
-        (self.start.elapsed().as_secs_f32() / seconds).min(1.)
+        let length = self.plan.length().as_secs_f32();
+        (self.start.elapsed().as_secs_f32() / length).min(1.)
     }
 
     pub fn progress(&self) -> (f32, String) {
@@ -188,6 +162,7 @@ impl Run {
         (self.fraction(), names)
     }
 
+    #[cfg(target_os = "linux")]
     pub fn found(&self) -> Option<usize> {
         self.found
     }
@@ -197,8 +172,12 @@ impl Run {
     }
 
     pub fn poll(&mut self) -> Option<Finished> {
-        let slack = if self.plan.copy { 90 } else { 15 };
-        let limit = Duration::from_secs(self.plan.seconds.max(10) + slack);
+        let limit = self.plan.length()
+            + if self.plan.copy {
+                FETCHING * 3
+            } else {
+                FETCHING / 2
+            };
         loop {
             match self.updates.try_recv() {
                 Ok(Update::Found(count)) => self.found = Some(count),
@@ -228,294 +207,266 @@ impl Run {
     }
 }
 
-type Open = Box<dyn FnOnce() -> Result<Box<dyn Reader>, &'static str> + Send>;
-
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one call, from the thread of a device"
-)]
 fn read(
     device: &mut Device,
-    open: Open,
-    source: Option<Box<dyn FnOnce() -> Source + Send>>,
+    source: impl FnOnce(bool) -> Source,
     place: u8,
-    start: Instant,
     plan: &Plan,
     stop: &AtomicBool,
     seen: impl Fn(&Recording) + Send,
 ) -> Option<Recording> {
-    let source = source.map(|source| {
-        let mut source = source();
-        source.recording.key.clone_from(&device.key);
-        source.recording.place = place;
-        source
-    });
-    let Some(Source { recording, reader }) = source else {
-        device.result = sample(device, open, start, plan.seconds, plan.demo, stop);
+    let copy = plan.copy;
+    let known = families::lookup(device.product_id, "", None).known();
+    if !known && !copy {
+        device.result = "inventory_only";
         return None;
-    };
-    let Some(reader) = reader else {
-        seen(&recording);
-        device.result = sample(device, open, start, plan.seconds, plan.demo, stop);
-        return Some(recording);
-    };
-    let mut tap = Tap::new(recording, reader, seen);
-    let length = Duration::from_secs(plan.seconds);
-    device.result = sample(
-        device,
-        || Ok(&mut tap),
-        start,
-        plan.seconds,
-        plan.demo,
-        stop,
-    );
-    while !stop.load(Ordering::Relaxed) && tap.elapsed() < length {
-        if (&mut tap).input().is_err() {
-            tap.lost();
-            break;
-        }
     }
-    (!stop.load(Ordering::Relaxed)).then(|| tap.finish(length + Duration::from_secs(30)))
-}
-
-fn sample<R: Reader>(
-    device: &mut Device,
-    open: impl FnOnce() -> Result<R, &'static str>,
-    start: Instant,
-    seconds: u64,
-    demo: bool,
-    stop: &AtomicBool,
-) -> &'static str {
-    let mut candidates = device
-        .interfaces
-        .iter()
-        .filter_map(|i| Some((i, i.status_size(device.product_id)?)));
-    let Some((interface, size)) = candidates.next() else {
-        return match device.product_id {
-            0xf003 | 0xf0b6 | 0xf0bd => "requires_request",
-            _ if device.interfaces.iter().any(|i| i.kind == "denied") => "access_denied",
-            _ => "inventory_only",
-        };
-    };
-    if candidates.next().is_some() {
-        return "ambiguous";
-    }
-    let request = layout::request(device.product_id);
-    let allowed = request
-        .filter(|(id, len)| interface.descriptor.get(&format!("feature_{id:02x}")) == Some(len));
     if stop.load(Ordering::Relaxed) {
-        return "cancelled";
+        return None;
     }
-    let mut reader = match open() {
-        Ok(reader) => reader,
-        Err(reason) => return reason,
+    let Source { recording, reader } = source(copy);
+    let mut recording = Recording {
+        key: device.key.clone(),
+        place,
+        ..recording
     };
-    let mut result = "no_status";
-    let mut next_sample = 0;
-    let mut count = 0;
-    let mut last_alarm = None;
-    while !stop.load(Ordering::Relaxed) && start.elapsed().as_secs() < seconds {
-        let bytes = match reader.input() {
-            Err(()) => return "disconnected",
-            Ok(None) => continue,
-            Ok(Some(bytes)) => bytes,
-        };
-        let Some(&id) = bytes.first() else {
-            return "unexpected_layout";
-        };
-        let key = format!("input_{id:02x}");
-        if device.observed.len() < 32 || device.observed.contains_key(&key) {
-            let len = device.observed.entry(key).or_insert(bytes.len());
-            if *len != bytes.len() {
-                return "unexpected_layout";
+    let opened = reader.is_some();
+    if let Some(reader) = reader {
+        let mut tap = Tap::new(recording, reader, seen);
+        if !copy {
+            tap = tap.status_only();
+        }
+        while !stop.load(Ordering::Relaxed)
+            && tap.elapsed() < plan.length()
+            && (copy || plan.seconds.is_some() || !tap.heard())
+        {
+            if tap.input().is_err() {
+                tap.lost();
+                break;
             }
         }
-        if id != 1 {
-            continue;
+        if stop.load(Ordering::Relaxed) {
+            return None;
         }
-        if bytes.len() != size {
-            return "unexpected_layout";
-        }
-        let Some(readings) = layout::decode(device, &bytes) else {
-            return "unknown_firmware";
-        };
-        let ms = if demo {
-            count * seconds * 300
+        recording = tap.finish(if copy {
+            plan.length() + FETCHING
         } else {
-            start.elapsed().as_millis() as u64
-        };
-        let alarm = readings.get("alarms").and_then(|v| v[0]);
-        if (ms >= next_sample || last_alarm != alarm) && device.samples.len() < 20 {
-            let kernel = reader.kernel();
-            device.samples.push(Sample {
-                ms,
-                readings,
-                kernel,
-            });
-            next_sample = ms + (seconds * 1000 / 12).max(250);
-            last_alarm = alarm;
-        }
-        if count == 0 {
-            result = match allowed {
-                None if request.is_some() => "settings_skipped",
-                None => "readings",
-                Some((id, len)) => {
-                    if stop.load(Ordering::Relaxed) {
-                        return "cancelled";
-                    }
-                    let Ok(data) = reader.feature(id, len) else {
-                        return "settings_unavailable";
-                    };
-                    device.settings_bytes = Some(data.len());
-                    if data.len() != len || data.first() != Some(&id) {
-                        return "settings_unrecognised";
-                    }
-                    let Some(settings) = layout::settings(device.product_id, &data) else {
-                        return "settings_unrecognised";
-                    };
-                    device.settings = settings;
-                    "readings_and_settings"
-                }
-            };
-        }
-        count += 1;
-        if demo && count == 3 {
-            break;
-        }
+            Duration::ZERO
+        });
+    } else {
+        seen(&recording);
     }
-    result
+    device.firmware = firmware(&recording);
+    device.result = result(&recording, known, opened, copy);
+    device.status_reports = plan.seconds.map(|seconds| arrived(&recording, seconds));
+    copy.then_some(recording)
 }
 
-struct Example {
-    product: u16,
-}
-
-impl Reader for Example {
-    fn input(&mut self) -> Result<Option<Vec<u8>>, ()> {
-        std::thread::sleep(Duration::from_millis(240));
-        let mut data = vec![0; if self.product == 0xf00d { 220 } else { 327 }];
-        data[0] = 1;
-        data[3..7].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
-        let (fw, flow, temp) = if self.product == 0xf00d {
-            (1034u16, 0x6e, 0x34)
-        } else {
-            (1021, 0x7b, 0x3d)
-        };
-        data[13..15].copy_from_slice(&fw.to_be_bytes());
-        data[flow..flow + 2].copy_from_slice(&1234u16.to_be_bytes());
-        data[temp..temp + 2].copy_from_slice(&3125u16.to_be_bytes());
-        Ok(Some(data))
-    }
-    fn feature(&self, id: u8, len: usize) -> Result<Vec<u8>, Fault> {
-        let mut data = vec![0; len];
-        data[0] = id;
-        data[2] = if self.product == 0xf00d { 3 } else { 2 };
-        data[3] = 28;
-        data[7] = 167;
-        coldplate_proto::checksum::seal_report(&mut data);
-        Ok(data)
+fn result(recording: &Recording, known: bool, opened: bool, copy: bool) -> &'static str {
+    let settings = families::of(recording).settings.filter(|_| copy);
+    let read = settings.map(|id| {
+        let name = format!("feature-{id:02x}.bin");
+        recording.files.contains_key(&name)
+    });
+    if !known {
+        "inventory_only"
+    } else if recording.missing.iter().any(|m| m.what.starts_with(LOST)) {
+        "disconnected"
+    } else if !heard(recording) {
+        if opened { "no_status" } else { "access_denied" }
+    } else {
+        match read {
+            Some(true) => "readings_and_settings",
+            Some(false) => "settings_unavailable",
+            None => "readings",
+        }
     }
 }
 
 fn examples() -> Vec<Target> {
-    [(0xf00d, 220, 961), (0xf011, 327, 1631)]
-        .into_iter()
-        .zip(demo::recordings())
-        .map(|((product, status, settings), recording)| {
-            let mut device = Device::new(product);
-            device.key = format!("demo-{product}");
-            device.interfaces.push(Interface {
-                number: Some(1),
-                kind: "vendor",
-                endpoints: vec!["interrupt_in"],
-                descriptor: BTreeMap::from([
-                    ("input_01".into(), status),
-                    ("feature_03".into(), settings),
-                ]),
-            });
-            Target {
-                device,
-                open: Box::new(move || Ok(Box::new(Example { product }))),
-                copy: Some(Box::new(move || Source {
-                    recording,
-                    reader: None,
-                })),
-            }
-        })
-        .collect()
+    let target = |recording: Recording| {
+        let mut device = Device::new(recording.product);
+        device.key.clone_from(&recording.key);
+        device.interfaces.push(Interface {
+            number: Some(recording.interface),
+            kind: "vendor",
+            endpoints: vec!["interrupt_in"],
+            descriptor: described(&recording.reports[&recording.interface]),
+        });
+        Target {
+            device,
+            source: Box::new(move |_| Source {
+                recording,
+                reader: None,
+            }),
+        }
+    };
+    demo::recordings().into_iter().map(target).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    struct Reports(Vec<u8>, Option<usize>);
+    struct Reports {
+        input: Option<Vec<u8>>,
+        copy: bool,
+        given: u16,
+    }
 
     impl Reader for Reports {
         fn input(&mut self) -> Result<Option<Vec<u8>>, ()> {
-            Ok(Some(self.0.clone()))
+            std::thread::sleep(Duration::from_millis(20));
+            self.given += 1;
+            if self.copy && self.given > 3 {
+                return Err(());
+            }
+            let report = self.input.clone().ok_or(())?;
+            Ok(Some(report).filter(|report| !report.is_empty()))
         }
 
         fn feature(&self, id: u8, len: usize) -> Result<Vec<u8>, Fault> {
-            assert_eq!((id, Some(len)), (3, self.1));
-            let mut data = vec![0; len];
-            data[0] = id;
-            data[2] = if len == 809 { 1 } else { 2 };
-            coldplate_proto::checksum::seal_report(&mut data);
-            Ok(data)
+            assert!(self.copy, "a report without a copy asked for {id}");
+            Ok([vec![id], vec![0; len - 1]].concat())
         }
     }
 
-    fn report(pid: u16, len: usize, fw: u16, settings: Option<usize>) -> Device {
-        let mut device = Device::new(pid);
-        let mut descriptor = BTreeMap::from([("input_01".into(), len)]);
-        if let Some((_, size)) = layout::request(pid) {
-            descriptor.insert("feature_03".into(), size);
-        }
-        device.interfaces.push(Interface {
-            number: Some(1),
-            kind: "vendor",
-            descriptor,
-            ..Default::default()
-        });
-        let mut status = vec![0; len];
+    fn reading(
+        product: u16,
+        input: Option<Option<Vec<u8>>>,
+        copy: bool,
+        stop: &AtomicBool,
+    ) -> (Device, Option<Recording>) {
+        let mut device = Device::new(product);
+        let source = move |whole| {
+            assert_eq!(whole, copy);
+            let listed = vec![(Kind::Input, 1, 327), (Kind::Feature, 3, 1631)];
+            Source {
+                recording: Recording {
+                    product,
+                    interface: 1,
+                    reports: BTreeMap::from([(1, listed)]),
+                    ..Recording::default()
+                },
+                reader: input.map(|input| {
+                    let given = 0;
+                    Box::new(Reports { input, copy, given }) as Box<dyn Reader>
+                }),
+            }
+        };
+        let plan = Plan {
+            copy,
+            ..Plan::default()
+        };
+        let copied = read(&mut device, source, 1, &plan, stop, |_| {});
+        (device, copied)
+    }
+
+    #[test]
+    fn a_report_says_what_became_of_each_device() {
+        let mut status = vec![0; 327];
         status[0] = 1;
-        status[13..15].copy_from_slice(&fw.to_be_bytes());
-        device.result = sample(
-            &mut device,
-            move || Ok(Reports(status, settings)),
-            Instant::now(),
-            10,
-            true,
-            &AtomicBool::new(false),
-        );
-        device
-    }
-
-    #[test]
-    fn octo_1020_includes_controller_settings() {
-        let device = report(0xf011, 327, 1020, Some(1631));
-        assert_eq!(device.result, "readings_and_settings");
-        assert_eq!(device.settings["modes"].len(), 8);
-    }
-
-    #[test]
-    fn longer_pump_and_pressure_reports_include_readings() {
-        let pump = report(0xf00e, 162, 1019, Some(809));
-        assert_eq!(pump.result, "readings_and_settings");
-        assert_eq!(pump.samples[0].readings["rpm"].len(), 2);
-        let shield = report(0xf014, 837, 1018, None);
-        assert_eq!(shield.result, "readings");
-        assert!(shield.samples[0].readings.contains_key("pressure_decimbar"));
-    }
-
-    #[test]
-    fn unfamiliar_firmware_is_reported_without_requesting_settings() {
-        for (pid, len) in [(0xf011, 327), (0xf00e, 162)] {
-            let device = report(pid, len, 1100, None);
-            assert_eq!(device.result, "unknown_firmware");
-            assert_eq!(device.firmware, Some(1100));
-            assert!(device.samples.is_empty());
+        status[13..15].copy_from_slice(&1100_u16.to_be_bytes());
+        for (product, input, result, firmware) in [
+            (0xf011, Some(Some(status)), "readings", Some(1100)),
+            (0xf011, Some(None), "disconnected", None),
+            (0xf011, Some(Some(vec![])), "no_status", None),
+            (0xf011, None, "access_denied", None),
+            (0xffff, None, "inventory_only", None),
+        ] {
+            let (device, copied) = reading(product, input, false, &AtomicBool::new(false));
+            assert_eq!((device.result, device.firmware), (result, firmware));
+            assert!(copied.is_none());
         }
+    }
+
+    #[test]
+    fn a_model_whose_status_is_not_known_yet_counts_as_read() {
+        let status = Some(Some(b"Radiator and more".to_vec()));
+        let (device, _) = reading(0xf0b0, status, false, &AtomicBool::new(false));
+        assert_eq!((device.model, device.result), ("aquaero 4", "readings"));
+        assert_eq!((device.firmware, device.status_reports), (None, None));
+    }
+
+    #[test]
+    fn a_report_listens_as_long_as_asked_and_counts_the_status_reports() {
+        let mut octo = Recording {
+            product: 0xf011,
+            stream: (0..5).map(|n| (n * 400, vec![1; 327])).collect(),
+            ..Recording::default()
+        };
+        octo.stream[1].1[0] = 2;
+        let source = |_| Source {
+            recording: octo,
+            reader: None,
+        };
+        let plan = Plan {
+            seconds: Some(1),
+            ..Plan::default()
+        };
+        let mut device = Device::new(0xf011);
+        read(
+            &mut device,
+            source,
+            1,
+            &plan,
+            &AtomicBool::new(false),
+            |_| {},
+        );
+        assert_eq!(device.status_reports, Some(2));
+        for (copy, seconds, length) in [
+            (false, None, 10),
+            (false, Some(1), 1),
+            (false, Some(600), 600),
+            (true, None, 120),
+            (true, Some(1), 120),
+            (true, Some(600), 600),
+        ] {
+            let plan = Plan {
+                copy,
+                seconds,
+                ..Plan::default()
+            };
+            assert_eq!(plan.length(), Duration::from_secs(length));
+        }
+    }
+
+    #[test]
+    fn a_copy_keeps_the_readings_of_an_unknown_model() {
+        let input = Some(Some(vec![1; 327]));
+        let (device, copied) = reading(0xffff, input, true, &AtomicBool::new(false));
+        assert_eq!(device.result, "inventory_only");
+        assert_eq!(copied.unwrap().stream.len(), 3);
+    }
+
+    #[test]
+    fn a_stopped_reading_opens_no_device() {
+        for copy in [false, true] {
+            let mut device = Device::new(0xf011);
+            let source = |_| panic!("the device was opened");
+            let stop = AtomicBool::new(true);
+            let plan = Plan {
+                copy,
+                ..Plan::default()
+            };
+            assert!(read(&mut device, source, 1, &plan, &stop, |_| {}).is_none());
+        }
+    }
+
+    #[test]
+    fn settings_are_named_only_when_the_copy_holds_them() {
+        let mut octo = Recording {
+            product: 0xf011,
+            stream: vec![(0, vec![1; 327])],
+            ..Recording::default()
+        };
+        let mut flow = octo.clone();
+        flow.product = 0xf003;
+        flow.stream[0].1[0] = 2;
+        assert_eq!(result(&flow, true, true, true), "readings");
+        assert_eq!(result(&octo, true, true, true), "settings_unavailable");
+        octo.files.insert("feature-03.bin".into(), vec![3]);
+        assert_eq!(result(&octo, true, true, true), "readings_and_settings");
+        assert_eq!(result(&octo, true, true, false), "readings");
     }
 }

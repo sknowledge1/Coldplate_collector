@@ -21,7 +21,6 @@ export struct Ask {
     choices: [string],
     chosen: int,
     typed: string,
-    optional: bool,
     first-optional: bool,
 }
 
@@ -48,21 +47,9 @@ export component Collector inherits Window {
     in property <[Entry]> entries;
     in property <string> report;
     in property <string> summary;
-    in property <bool> backup;
     in property <bool> selected;
-    in property <string> subject;
-    in property <[string]> sensors;
-    in-out property <int> sensor;
-    in-out property <int> coolant;
-    in property <bool> pair;
-    in-out property <bool> connected;
-    changed sensor => { root.coolant = 0; }
-    in-out property <bool> longer;
-    in-out property <bool> more;
     in-out property <bool> expanded;
-    in property <bool> marked;
     in property <int> seconds;
-    in property <bool> can-copy;
     in-out property <bool> copy;
     in property <bool> copied;
     in property <bool> access-missing;
@@ -87,13 +74,11 @@ export component Collector inherits Window {
     private property <[string]> pages: !root.with-copy ? [@tr("Start"), @tr("Check"), @tr("Share or Save")] : TestsState.exist ? [@tr("Start"), @tr("Questions"), @tr("Tests"), @tr("Check"), @tr("Send"), @tr("Done")] : [@tr("Start"), @tr("Questions"), @tr("Check"), @tr("Send"), @tr("Done")];
     callback begin(int);
     callback cancel();
-    callback pick-backup();
     callback include(int, bool);
-    callback preview(bool);
+    callback preview();
     callback save();
     callback share();
     callback describe();
-    callback mark();
     callback answer(int, int, string);
     callback answered(bool);
     callback repack();
@@ -147,11 +132,6 @@ export component Collector inherits Window {
             if !root.asking: Label {
                 text: root.reading-pages ? @tr("Leave the mouse and keyboard alone until this window comes back.") :
                     @tr("You can keep using your computer. Leave your settings as they are.");
-            }
-            if root.longer && !root.copied && !root.allowing && !root.asking && !root.reading-pages: Button {
-                text: root.marked ? @tr("Event Marked") : @tr("Mark an Event Now");
-                enabled: !root.marked;
-                clicked => { root.mark(); }
             }
             if !root.asking: Rectangle {}
         }
@@ -210,12 +190,12 @@ export component Collector inherits Window {
                     strong: true;
                 }
                 Card {
-                    Label { text: @tr("We’ll read your connected Aqua Computer devices for about {} seconds.", root.longer || root.copy ? 120 : root.seconds); }
-                    if !root.copy: Label { text: @tr("The report includes models, firmware, sensor readings and selected settings. You choose which devices to include."); muted: true; }
+                    Label { text: root.copy || root.seconds > 0 ? @tr("We’ll read your connected Aqua Computer devices for about {} seconds.", root.copy ? Math.max(120, root.seconds) : root.seconds) : @tr("We’ll look for your connected Aqua Computer devices. This takes a few seconds."); }
+                    if !root.copy: Label { text: @tr("The report names models, firmware and USB details. You choose which devices to include."); muted: true; }
                     if !root.copy: Label { text: @tr("No serial numbers or custom names. Nothing is changed or sent without your yes."); strong: true; }
                     if root.copy: Label { text: @tr("No serial numbers. Names you typed can remain. Nothing is changed or sent without your yes."); strong: true; }
                 }
-                if root.can-copy: Card {
+                Card {
                     CheckBox {
                         text: @tr("Make a copy of my devices");
                         checked <=> root.copy;
@@ -242,25 +222,6 @@ export component Collector inherits Window {
                     Copyable { text: root.access-help; }
                 }
                 if SendState.waiting.length > 0: Waiting {}
-                if !root.copy: HorizontalLayout {
-                    alignment: start;
-                    Button {
-                        text: root.more ? @tr("Fewer Details") : @tr("Add More Details");
-                        clicked => { root.more = !root.more; }
-                    }
-                }
-                if root.more && !root.copy: CheckBox {
-                    text: @tr("Listen for two minutes to catch changes during normal use");
-                    checked <=> root.longer;
-                }
-                if root.more && !root.copy && !root.demo: HorizontalLayout {
-                    spacing: 12px;
-                    Button {
-                        text: root.backup ? @tr("Remove Backup") : @tr("Choose Backup…");
-                        clicked => { root.pick-backup(); }
-                    }
-                    Label { text: @tr("Only the model, versions, item types and sizes are included."); muted: true; }
-                }
                 Rectangle {}
             }
         }
@@ -305,33 +266,6 @@ export component Collector inherits Window {
                 if !root.can-read-pages && root.copied && root.pages-wanted != "": Card {
                     Label { text: @tr("Pages of the Windows software"); strong: true; }
                     Label { text: root.pages-wanted; muted: true; }
-                }
-                if root.pair: Card {
-                    CheckBox {
-                        text: @tr("My QUADRO connects to the aquaero by aquabus");
-                        checked <=> root.connected;
-                    }
-                    Label { text: @tr("Leave this unticked if you’re unsure."); muted: true; }
-                }
-                if root.subject != "": Card {
-                    Label { text: @tr("Optional: {}", root.subject); strong: true; }
-                    Label { text: @tr("Which flow sensor is selected in the Windows software? If you can’t tell the devices apart, skip this."); }
-                    Choice { model: root.sensors; current-index <=> root.sensor; }
-                    if root.sensor > 0 && root.sensor <= 3: VerticalLayout {
-                        Label { text: @tr("Coolant and fitting diameter"); }
-                        Choice {
-                            model: [@tr("I’m Not Sure"), @tr("DP Ultra, over 7 mm"), @tr("DP Ultra, up to 7 mm"), @tr("Water, over 7 mm"), @tr("Water, up to 7 mm")];
-                            current-index <=> root.coolant;
-                        }
-                    }
-                    if root.sensor >= 4 && root.sensor <= 5: VerticalLayout {
-                        Label { text: @tr("Coolant"); }
-                        Choice { model: [@tr("I’m Not Sure"), "DP Ultra", @tr("Water")]; current-index <=> root.coolant; }
-                    }
-                }
-                if root.backup: HorizontalLayout {
-                    Button { text: @tr("Remove Backup"); clicked => { root.pick-backup(); } }
-                    Label { text: @tr("Backup structure included."); }
                 }
                 Rectangle {}
             }
@@ -424,15 +358,11 @@ export component Collector inherits Window {
                 enabled: !TestsState.settling;
                 clicked => { root.begin(-1); }
             }
-            if !root.busy && root.step == 1 && (root.subject != "" || root.pair): Button {
-                text: @tr("Skip All");
-                clicked => { root.preview(true); }
-            }
             if !root.busy && root.step == 1: Button {
                 text: @tr("Continue");
                 primary: true;
                 enabled: root.selected;
-                clicked => { root.preview(false); }
+                clicked => { root.preview(); }
             }
             if !root.busy && root.step == 2 && root.copied: Button {
                 text: @tr("Continue");

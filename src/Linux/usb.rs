@@ -9,7 +9,7 @@ use coldplate_device::usbfs::{self, DeviceRead, Usb};
 use coldplate_proto::devices;
 use coldplate_proto::hid_descriptor::{ReportKind, report_len};
 
-use super::{Linux, USB, chip};
+use super::{Linux, USB};
 use crate::Interface;
 use crate::copy::{Source, why};
 use crate::families::{self, Family};
@@ -192,7 +192,7 @@ impl Asked<'_> {
     }
 }
 
-pub(super) fn source(port: &str, product: u16, nodes: &[Found]) -> Source {
+pub(super) fn source(port: &str, product: u16, nodes: &[Found], copy: bool) -> Source {
     let folder = Path::new(USB).join(port);
     let text = |name: &str| {
         fs::read_to_string(folder.join(name))
@@ -277,7 +277,7 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found]) -> Source {
     if let Some((number, found)) = status {
         recording.interface = number;
         match found.node.as_ref().map(Hidraw::open_read_only) {
-            Some(Ok(raw)) => opened = Some((raw, chip(&found.hid))),
+            Some(Ok(raw)) => opened = Some(raw),
             Some(Err(error)) => miss(&mut recording, EVERY, &why(&fault(&error))),
             None => miss(
                 &mut recording,
@@ -292,10 +292,16 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found]) -> Source {
             tr_later("the device does not offer them"),
         );
     }
+    if !copy {
+        return Source {
+            recording,
+            reader: opened.map(|raw| Box::new(Linux { raw }) as _),
+        };
+    }
     match usbfs::node_of_port(port).and_then(|node| Usb::open(&node)) {
         Ok(usb) => {
             let mut asked = Asked {
-                hidraw: opened.as_ref().map(|(raw, _)| raw),
+                hidraw: opened.as_ref(),
                 recording: &mut recording,
                 usb,
             };
@@ -316,6 +322,6 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found]) -> Source {
     }
     Source {
         recording,
-        reader: opened.map(|(raw, chip)| Box::new(Linux { raw, chip }) as _),
+        reader: opened.map(|raw| Box::new(Linux { raw }) as _),
     }
 }

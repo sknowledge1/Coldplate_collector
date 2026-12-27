@@ -19,13 +19,17 @@ use github::{Account, CLIENT, Github, Net, PROJECT, Project, Taken, Token, Web, 
 
 mod demo;
 mod github;
+#[cfg(any(target_os = "linux", test))]
 mod talk;
 #[cfg(test)]
 pub(crate) mod tests;
 #[cfg(test)]
 use tests::packages;
 
-pub(crate) use talk::{by_hand_in_terminal, save_as, terminal};
+#[cfg(target_os = "linux")]
+pub(crate) use talk::save_as;
+#[cfg(any(target_os = "linux", test))]
+pub(crate) use talk::{by_hand_in_terminal, terminal};
 
 const MAIL: &str = "https://github.com/settings/emails";
 const NOTE: &str = "package.json";
@@ -272,6 +276,7 @@ impl Sending {
         }
     }
 
+    #[cfg(any(target_os = "linux", test))]
     pub fn wait(&self) -> Option<Stage> {
         self.stages.recv().ok()
     }

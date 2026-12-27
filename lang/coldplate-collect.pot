@@ -99,10 +99,6 @@ msgstr ""
 msgid "Account: {0}. The files go to {1} in a public pull request."
 msgstr ""
 
-#: src/collector.slint
-msgid "Add More Details"
-msgstr ""
-
 #: src/Linux/testing.rs
 msgid "Alarm limits"
 msgstr ""
@@ -178,7 +174,6 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: src/collector.slint
 #: src/gui.rs
 msgid "Backup structure included."
 msgstr ""
@@ -202,10 +197,6 @@ msgstr ""
 
 #: src/send.rs
 msgid "Check the files, then choose “Create pull request”."
-msgstr ""
-
-#: src/collector.slint
-msgid "Choose Backup…"
 msgstr ""
 
 #: src/send.slint
@@ -253,12 +244,7 @@ msgstr ""
 msgid "Continue Without Tests"
 msgstr ""
 
-#: src/collector.slint
-msgid "Coolant"
-msgstr ""
-
 #: src/ask.rs
-#: src/collector.slint
 msgid "Coolant and fitting diameter"
 msgstr ""
 
@@ -299,12 +285,10 @@ msgid "Creating the pull request."
 msgstr ""
 
 #: src/ask.rs
-#: src/collector.slint
 msgid "DP Ultra, over 7 mm"
 msgstr ""
 
 #: src/ask.rs
-#: src/collector.slint
 msgid "DP Ultra, up to 7 mm"
 msgstr ""
 
@@ -349,10 +333,6 @@ msgstr ""
 msgid "Enter"
 msgstr ""
 
-#: src/collector.slint
-msgid "Event Marked"
-msgstr ""
-
 #: src/trial/words.rs
 msgid "Every output is treated like a pump, so nothing goes below 60 % and the tests that need a fan are left out."
 msgstr ""
@@ -386,10 +366,6 @@ msgstr ""
 #. {0} is the lowest power of the fans in percent, {1} that of the pumps
 #: src/trial/words.rs
 msgid "Fans run in steps, holds and jumps between {0} and 100 %. Pumps run between {1} and 100 %."
-msgstr ""
-
-#: src/collector.slint
-msgid "Fewer Details"
 msgstr ""
 
 #: src/send.slint
@@ -551,11 +527,6 @@ msgstr ""
 msgid "Its own settings"
 msgstr ""
 
-#: src/collector.slint
-#: src/gui.rs
-msgid "I’m Not Sure"
-msgstr ""
-
 #: src/tests.slint
 msgid "Keep the Present Settings"
 msgstr ""
@@ -582,10 +553,6 @@ msgstr ""
 
 #: src/collector.slint
 msgid "Leave the mouse and keyboard alone until this window comes back."
-msgstr ""
-
-#: src/collector.slint
-msgid "Leave this unticked if you’re unsure."
 msgstr ""
 
 #: src/terminal.rs
@@ -621,10 +588,6 @@ msgstr ""
 msgid "Linux refused access to the device: {0}"
 msgstr ""
 
-#: src/collector.slint
-msgid "Listen for two minutes to catch changes during normal use"
-msgstr ""
-
 #: src/send/talk.rs
 msgid "Look again?"
 msgstr ""
@@ -637,12 +600,8 @@ msgstr ""
 msgid "Make a copy of your devices? Reading them takes {0} minutes and changes nothing."
 msgstr ""
 
-#: src/collector.slint
-msgid "Mark an Event Now"
-msgstr ""
-
-#: src/collector.slint
-msgid "My QUADRO connects to the aquaero by aquabus"
+#: src/gui.rs
+msgid "Model and USB details included."
 msgstr ""
 
 #: src/Linux/testing.rs
@@ -661,10 +620,6 @@ msgstr ""
 
 #: src/folder.rs
 msgid "No device is left to copy."
-msgstr ""
-
-#: src/ask.rs
-msgid "No fan turns right now, so the speeds do not show it."
 msgstr ""
 
 #: src/trial/words.rs
@@ -746,10 +701,6 @@ msgstr ""
 msgid "One of your answers holds “{0}”. Take it out, then try again."
 msgstr ""
 
-#: src/collector.slint
-msgid "Only the model, versions, item types and sizes are included."
-msgstr ""
-
 #: src/send.slint
 msgid "Open GitHub"
 msgstr ""
@@ -770,10 +721,6 @@ msgstr ""
 
 #: src/collector.slint
 msgid "Optional questions about displays, lights, sensors and cables"
-msgstr ""
-
-#: src/collector.slint
-msgid "Optional: {}"
 msgstr ""
 
 #. the numbered connector a fan or pump is plugged into
@@ -864,10 +811,6 @@ msgstr ""
 msgid "Put the old settings back"
 msgstr ""
 
-#: src/gui.rs
-msgid "QUADRO connected to aquaero by aquabus."
-msgstr ""
-
 #: src/collector.slint
 msgid "Questions"
 msgstr ""
@@ -912,7 +855,7 @@ msgid "Reading: {0} %"
 msgstr ""
 
 #: src/gui.rs
-msgid "Readings and selected settings included."
+msgid "Readings and settings included."
 msgstr ""
 
 #: src/gui.rs
@@ -921,10 +864,6 @@ msgstr ""
 
 #: src/gui.rs
 msgid "Readings included. We couldn’t check the settings."
-msgstr ""
-
-#: src/collector.slint
-msgid "Remove Backup"
 msgstr ""
 
 #: src/collector.slint
@@ -1127,7 +1066,6 @@ msgid "Tests need your own login, which puts your settings back after a crash. S
 msgstr ""
 
 #: src/collector.slint
-#: src/terminal.rs
 msgid "Tests of how your devices react need Linux."
 msgstr ""
 
@@ -1351,7 +1289,7 @@ msgid "The report has another length. Nothing was changed."
 msgstr ""
 
 #: src/collector.slint
-msgid "The report includes models, firmware, sensor readings and selected settings. You choose which devices to include."
+msgid "The report names models, firmware and USB details. You choose which devices to include."
 msgstr ""
 
 #: src/Linux/testing.rs
@@ -1471,10 +1409,6 @@ msgstr ""
 msgid "This program cannot keep the computer awake. Turn off automatic sleep before you go on."
 msgstr ""
 
-#: src/gui.rs
-msgid "This report is too long for one comment. Select fewer devices."
-msgstr ""
-
 #: src/Linux/access.rs
 msgid "This system cannot ask for the password in a window."
 msgstr ""
@@ -1558,22 +1492,12 @@ msgstr ""
 msgid "Waiting for the Password…"
 msgstr ""
 
-#: src/collector.slint
-msgid "Water"
-msgstr ""
-
 #: src/ask.rs
-#: src/collector.slint
 msgid "Water, over 7 mm"
 msgstr ""
 
 #: src/ask.rs
-#: src/collector.slint
 msgid "Water, up to 7 mm"
-msgstr ""
-
-#: src/gui.rs
-msgid "We also removed the backup for this model."
 msgstr ""
 
 #: src/gui.rs
@@ -1603,6 +1527,10 @@ msgstr ""
 #: src/gui/send.rs
 #: src/send/talk.rs
 msgid "We found no pull request yet."
+msgstr ""
+
+#: src/collector.slint
+msgid "We’ll look for your connected Aqua Computer devices. This takes a few seconds."
 msgstr ""
 
 #: src/collector.slint
@@ -1636,10 +1564,6 @@ msgstr ""
 
 #: src/ask.rs
 msgid "Which flow sensor is connected?"
-msgstr ""
-
-#: src/collector.slint
-msgid "Which flow sensor is selected in the Windows software? If you can’t tell the devices apart, skip this."
 msgstr ""
 
 #: src/ask.rs
@@ -1736,10 +1660,6 @@ msgstr ""
 
 #: src/collector.slint
 msgid "Your Report Is Ready"
-msgstr ""
-
-#: src/gui.rs
-msgid "Your answer about aquabus is included."
 msgstr ""
 
 #: src/folder.rs
@@ -1986,12 +1906,6 @@ msgstr ""
 #: src/send.rs
 msgid "{0} doesn’t belong in the project. Go back and prepare the files again."
 msgstr ""
-
-#: src/ask.rs
-msgid "{0} of {n} turning fan has the speed of an aquaero output from {1} to {2}."
-msgid_plural "{0} of {n} turning fans have the speed of an aquaero output from {1} to {2}."
-msgstr[0] ""
-msgstr[1] ""
 
 #. {0} is a fan speed in revolutions per minute
 #: src/ask.rs

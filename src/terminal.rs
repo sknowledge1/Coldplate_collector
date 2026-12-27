@@ -15,13 +15,13 @@ use crate::folder::{
 use crate::mask::Words;
 use crate::record::{Package, Recording};
 use crate::send::{self, Saved, Sending};
-use crate::{Options, Report};
+use crate::{Options, backup::Outline};
 
 mod same;
-#[cfg(target_os = "linux")]
 mod testing;
 
 const TICK: Duration = Duration::from_millis(50);
+const ENOUGH: Duration = Duration::from_secs(5);
 
 type Done<T> = Result<T, Box<dyn Error>>;
 
@@ -400,23 +400,22 @@ impl<I: BufRead, O: Write> Talk<I, O> {
     pub fn run(
         &mut self,
         options: Options,
-        mut report: Report,
+        backup: Option<Outline>,
         mut printed: impl Write,
     ) -> Done<()> {
         if !options.demo {
-            #[cfg(target_os = "linux")]
             self.earlier()?;
             if self.waiting()? {
                 return Ok(());
             }
             self.access()?;
         }
-        if report.backup.is_none() {
+        if backup.is_none() {
             self.say(&tr(
                 "For a copy, the collector asks GitHub which recordings exist already and sends nothing about your devices.",
             ))?;
         }
-        let copy = report.backup.is_none()
+        let copy = backup.is_none()
             && self.agree(
                 &trf(
                     "Make a copy of your devices? Reading them takes {0} minutes and changes nothing.",
@@ -427,8 +426,8 @@ impl<I: BufRead, O: Write> Talk<I, O> {
         let existing = copy.then(|| send::existing(options.demo));
         let mut run = Run::start(Plan {
             demo: options.demo,
-            seconds: options.seconds.unwrap_or(10),
             copy,
+            seconds: options.seconds,
             retry: None,
         });
         self.say(&tr(
@@ -447,26 +446,15 @@ impl<I: BufRead, O: Write> Talk<I, O> {
         if finished.is_none() {
             finished = self.wait(&mut run, |_| false)?;
         }
-        #[cfg_attr(
-            not(target_os = "linux"),
-            expect(unused_mut, reason = "only Linux runs tests")
-        )]
         let mut finished = finished.ok_or("The reading stopped.")?;
-        report.elapsed_ms = run.elapsed();
         let publish = Publish {
             example: options.demo,
-            existing: existing.and_then(|found| found.try_recv().ok()),
+            existing: existing.and_then(|found| found.recv_timeout(ENOUGH).ok()),
             ..Publish::today()
         };
-        #[cfg(not(target_os = "linux"))]
-        if !finished.copies.is_empty() {
-            self.say(&tr("Tests of how your devices react need Linux."))?;
-        }
-        #[cfg(target_os = "linux")]
         if !finished.copies.is_empty() && !self.tests(&mut finished.copies, &answers, &publish)? {
             return Ok(());
         }
-        report.devices = finished.devices;
         if let Some(wanted) = pages_wanted(&without_pages(&finished.copies, &publish)) {
             self.say("")?;
             self.say(&wanted)?;
@@ -476,7 +464,7 @@ impl<I: BufRead, O: Write> Talk<I, O> {
         {
             return Ok(self.store(&package, &finished.copies, options.demo)?);
         }
-        crate::print(&mut report, &mut printed)
+        crate::print(options, backup, finished.devices, &mut printed)
     }
 }
 
@@ -486,25 +474,19 @@ mod tests {
 
     use super::*;
     use crate::demo;
-    #[cfg(target_os = "linux")]
     use crate::send::tests::save_in;
     use crate::send::tests::{
         server::{Pretend, opened},
         tested,
     };
 
-    const ALARMS: &str = if cfg!(target_os = "linux") { "2\n" } else { "" };
-    const NO_TESTS: &str = if cfg!(target_os = "linux") {
-        "\n\n"
-    } else {
-        ""
-    };
+    const ALARMS: &str = "2\n";
+    const NO_TESTS: &str = "\n\n";
 
     fn talk(said: &str, options: Options) -> (String, String) {
         let mut talk = Talk::new(said.as_bytes(), Vec::new());
         let mut printed = Vec::new();
-        let report = Report::new(options.demo);
-        talk.run(options, report, &mut printed).unwrap();
+        talk.run(options, None, &mut printed).unwrap();
         (
             String::from_utf8(talk.output).unwrap(),
             String::from_utf8(printed).unwrap(),
@@ -559,7 +541,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
     fn a_demo_run_tests_only_what_was_agreed_and_the_pump_last() {
         let outputs = "1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n2\n";
         let (said, _) = demo_folder("tested", &format!("y\n{outputs}2\nn\n\ny\ny\ny\n"));
@@ -709,7 +690,6 @@ mod tests {
         assert_eq!(said.matches("Is one of them from this device?").count(), 1);
     }
 
-    #[cfg(target_os = "linux")]
     fn round(output: impl Write, copies: &mut [Recording], existing: &[&str]) -> io::Result<bool> {
         let (mut tests, running) = crate::testing::tests::started(copies);
         let running = std::cell::RefCell::new(Some(running));
@@ -725,7 +705,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
     fn a_tested_run_is_saved_before_the_next_question() {
         let parent = save_in("tested-run");
         let mut copies = demo::recordings();
@@ -775,10 +754,8 @@ mod tests {
         std::fs::remove_dir_all(parent).unwrap();
     }
 
-    #[cfg(target_os = "linux")]
     struct Closing(usize);
 
-    #[cfg(target_os = "linux")]
     impl Write for Closing {
         fn write(&mut self, text: &[u8]) -> io::Result<usize> {
             self.0 = self.0.checked_sub(1).ok_or(io::ErrorKind::BrokenPipe)?;
@@ -791,7 +768,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
     fn a_terminal_closed_during_the_tests_loses_no_result() {
         let parent = save_in("closed-terminal");
         let mut copies = demo::recordings();
@@ -804,7 +780,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
     fn a_refused_copy_leaves_the_full_recording_and_says_where() {
         let parent = save_in("refused");
         let mut copies = demo::recordings();

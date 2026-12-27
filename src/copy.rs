@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use crate::texts::tr_later;
@@ -13,6 +13,7 @@ const POLL: Duration = Duration::from_secs(1);
 const QUIET: Duration = Duration::from_millis(1500);
 const ENOUGH_TO_ASK: Duration = Duration::from_secs(8);
 const TRIES: u8 = 3;
+pub(super) const LOST: &str = "status after";
 
 pub(super) struct Source {
     pub recording: Recording,
@@ -30,6 +31,23 @@ pub(super) fn why(fault: &Fault) -> String {
 
 pub(super) fn playable(recording: &Recording) -> bool {
     families::of(recording).known() && !recording.stream.is_empty()
+}
+
+fn statuses(recording: &Recording) -> impl Iterator<Item = u64> {
+    let status = families::of(recording).status.map(|(_, id)| id);
+    let is_status = move |report: &[u8]| status.is_none() || report.first() == status.as_ref();
+    let reports = recording.stream.iter();
+    reports.filter_map(move |(ms, report)| is_status(report).then_some(*ms))
+}
+
+pub(super) fn heard(recording: &Recording) -> bool {
+    statuses(recording).next().is_some()
+}
+
+pub(super) fn arrived(recording: &Recording, seconds: u64) -> usize {
+    statuses(recording)
+        .filter(|ms| *ms < seconds * 1000)
+        .count()
 }
 
 fn file(id: u8) -> String {
@@ -100,8 +118,41 @@ impl<'a> Tap<'a> {
         }
     }
 
+    pub fn status_only(mut self) -> Self {
+        self.wanted.clear();
+        self
+    }
+
     pub fn elapsed(&self) -> Duration {
         self.start.elapsed()
+    }
+
+    pub fn heard(&self) -> bool {
+        heard(&self.recording)
+    }
+
+    pub fn input(&mut self) -> Result<(), ()> {
+        let status = self.family.status;
+        let mut arrived = false;
+        if let Some((Kind::Feature, id)) = status
+            && Instant::now() >= self.next_poll
+        {
+            self.poll(id);
+            arrived = true;
+        }
+        let report = self.reader.input()?;
+        if let Some(report) = &report
+            && let Some(&id) = report.first()
+            && status != Some((Kind::Feature, id))
+        {
+            self.store(report);
+            arrived |= status == Some((Kind::Input, id));
+        }
+        if arrived || self.last.elapsed() > QUIET {
+            self.fetch();
+        }
+        self.tell();
+        Ok(())
     }
 
     fn store(&mut self, report: &[u8]) {
@@ -188,13 +239,7 @@ impl<'a> Tap<'a> {
                 });
             }
         }
-        let status = self.family.status.map_or(1, |(_, id)| id);
-        if !self
-            .recording
-            .stream
-            .iter()
-            .any(|(_, r)| r.first() == Some(&status))
-        {
+        if !self.heard() {
             self.recording.missing.push(Missing {
                 what: "status".into(),
                 why: tr_later("none arrived").into(),
@@ -210,47 +255,10 @@ impl<'a> Tap<'a> {
     pub fn lost(&mut self) {
         let seconds = self.start.elapsed().as_secs();
         self.recording.missing.push(Missing {
-            what: format!("status after {seconds} seconds"),
+            what: format!("{LOST} {seconds} seconds"),
             why: why(&Fault::Gone),
         });
         self.wanted.clear();
-    }
-}
-
-impl Reader for &mut Tap<'_> {
-    fn input(&mut self) -> Result<Option<Vec<u8>>, ()> {
-        let status = self.family.status;
-        let mut arrived = false;
-        if let Some((Kind::Feature, id)) = status
-            && Instant::now() >= self.next_poll
-        {
-            self.poll(id);
-            arrived = true;
-        }
-        let report = self.reader.input()?;
-        if let Some(report) = &report
-            && let Some(&id) = report.first()
-            && status != Some((Kind::Feature, id))
-        {
-            self.store(report);
-            arrived |= status == Some((Kind::Input, id));
-        }
-        if arrived || self.last.elapsed() > QUIET {
-            self.fetch();
-        }
-        self.tell();
-        Ok(report)
-    }
-
-    fn feature(&self, id: u8, len: usize) -> Result<Vec<u8>, Fault> {
-        match self.recording.files.get(&file(id)) {
-            Some(report) => Ok(report.clone()),
-            None => self.reader.feature(id, len),
-        }
-    }
-
-    fn kernel(&self) -> BTreeMap<String, i32> {
-        self.reader.kernel()
     }
 }
 
@@ -275,6 +283,7 @@ pub(crate) fn compared(recording: &Recording) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
     use std::sync::{Arc, Mutex};
 
     use super::*;
@@ -319,7 +328,7 @@ mod tests {
         let mut seen = None;
         let mut tap = Tap::new(recording, Box::new(fake), |r| seen = Some(r.clone()));
         for _ in 0..20 {
-            (&mut tap).input().unwrap();
+            tap.input().unwrap();
         }
         let recording = tap.finish(Duration::from_secs(5));
         assert!(seen.is_some_and(|seen| !seen.stream.is_empty()));

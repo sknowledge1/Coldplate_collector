@@ -1,15 +1,11 @@
-use std::{
-    collections::BTreeMap,
-    fs,
-    path::{Path, PathBuf},
-    time::Duration,
-};
+use std::{collections::BTreeMap, fs, path::Path, time::Duration};
 
 use coldplate_device::{
     hidraw::{self, Hidraw},
     usbfs,
 };
 use coldplate_proto::devices::USB_VENDOR_ID;
+use coldplate_proto::hid_descriptor::{ReportKind, applications, report_len};
 
 use crate::{
     Device, Interface,
@@ -20,9 +16,42 @@ use crate::{
 #[path = "usb.rs"]
 mod usb;
 
-pub(super) const COPIES: bool = true;
 pub(super) const PAGES: Option<ReadPages> = None;
 const USB: &str = "/sys/bus/usb/devices";
+
+impl Interface {
+    pub fn describe(number: Option<u8>, descriptor: &[u8]) -> Self {
+        let (apps, incomplete) = applications(descriptor);
+        let kind = if incomplete.is_some() || apps.is_empty() {
+            "unknown"
+        } else if apps.iter().all(|&(page, _)| page >= 0xff00) {
+            "vendor"
+        } else {
+            "excluded"
+        };
+        let mut info = Self {
+            number,
+            kind,
+            ..Default::default()
+        };
+        for (name, kind) in [
+            ("input", ReportKind::Input),
+            ("feature", ReportKind::Feature),
+            ("output", ReportKind::Output),
+        ] {
+            for id in 1..=255 {
+                if let Some(len @ 1..=65535) = report_len(descriptor, kind, id) {
+                    if info.descriptor.len() >= 32 {
+                        info.kind = "unknown";
+                        return info;
+                    }
+                    info.descriptor.insert(format!("{name}_{id:02x}"), len);
+                }
+            }
+        }
+        info
+    }
+}
 
 pub(super) fn discover() -> Vec<Target> {
     let nodes = hidraw::nodes(USB_VENDOR_ID).unwrap_or_default();
@@ -41,15 +70,6 @@ pub(super) fn discover() -> Vec<Target> {
             let mut device = Device::new(pid);
             device.key = format!("{port}-{pid}");
             let base = Path::new(USB).join(&port);
-            device.power_before_open = match fs::read_to_string(base.join("power/runtime_status"))
-                .unwrap_or_default()
-                .trim()
-            {
-                "active" => Some("active"),
-                "suspended" => Some("suspended"),
-                _ => None,
-            };
-            let mut candidate = None;
             let mut interfaces: Vec<_> = fs::read_dir(&base)
                 .into_iter()
                 .flatten()
@@ -77,9 +97,6 @@ pub(super) fn discover() -> Vec<Target> {
                 }) {
                     if let Ok(bytes) = hidraw::report_descriptor(node) {
                         interface = Interface::describe(number, &bytes);
-                        if interface.status_size(pid).is_some() {
-                            candidate = Some((node.clone(), bytes));
-                        }
                     } else {
                         interface.kind = "denied";
                     }
@@ -111,38 +128,14 @@ pub(super) fn discover() -> Vec<Target> {
                 .collect();
             Target {
                 device,
-                copy: Some(Box::new(move || usb::source(&port, pid, &own))),
-                open: Box::new(move || {
-                    let (found, expected) = candidate.ok_or("access_denied")?;
-                    let raw = Hidraw::open_read_only(found.node.ok_or("access_denied")?)
-                        .map_err(|_| "access_denied")?;
-                    if raw.report_descriptor().ok().as_ref() != Some(&expected) {
-                        return Err("disconnected");
-                    }
-                    Ok(Box::new(Linux {
-                        raw,
-                        chip: chip(&found.hid),
-                    }))
-                }),
+                source: Box::new(move |copy| usb::source(&port, pid, &own, copy)),
             }
         })
         .collect()
 }
 
-fn chip(hid: &Path) -> Option<PathBuf> {
-    let hid = fs::canonicalize(hid).ok()?;
-    fs::read_dir("/sys/class/hwmon")
-        .ok()?
-        .flatten()
-        .find_map(|entry| {
-            let path = entry.path();
-            (fs::canonicalize(path.join("device")).ok()? == hid).then_some(path)
-        })
-}
-
 struct Linux {
     raw: Hidraw,
-    chip: Option<PathBuf>,
 }
 
 impl Reader for Linux {
@@ -155,22 +148,5 @@ impl Reader for Linux {
         self.raw
             .get_feature_report(id, len)
             .map_err(|error| usb::fault(&error))
-    }
-    fn kernel(&self) -> BTreeMap<String, i32> {
-        let mut values = BTreeMap::new();
-        if let Some(chip) = &self.chip {
-            for (prefix, max) in [("temp", 4), ("fan", 8), ("power", 2)] {
-                for index in 1..=max {
-                    let key = format!("{prefix}{index}_input");
-                    if let Some(value) = fs::read_to_string(chip.join(&key))
-                        .ok()
-                        .and_then(|s| s.trim().parse().ok())
-                    {
-                        values.insert(key, value);
-                    }
-                }
-            }
-        }
-        values
     }
 }

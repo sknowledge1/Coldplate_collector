@@ -433,7 +433,7 @@ mod saved {
         session.refresh(&ui);
         assert!(!holds(&saved(), "fixtures/quadro-1034/"));
         session.include[0] = true;
-        session.preview(&ui, false);
+        session.preview(&ui);
         let last = saved();
         assert!(holds(&last, "fixtures/quadro-1034/"));
 
@@ -525,7 +525,7 @@ mod saved {
         };
         told(&ui.get_message());
         assert!(!state.get_stored() && state.get_on_this_computer());
-        session.preview(&ui, false);
+        session.preview(&ui);
         assert_eq!((ui.get_step(), ui.get_message().as_str()), (2, ""));
         told(&ui.get_problem());
         session.include[1] = false;

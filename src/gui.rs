@@ -2,11 +2,10 @@ use std::sync::{atomic::Ordering, mpsc};
 use std::{cell::RefCell, path::PathBuf, rc::Rc, time::Duration};
 
 use crate::texts::{tr, trf};
-use coldplate_proto::octo::FlowSensorType;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::access::{self, Access};
-use crate::ask::{self, Answers, Form, Question, Reply, Said, about_outputs, questions};
+use crate::ask::{self, Answers, Form, Question, Reply, about_outputs, questions};
 use crate::collect::{Plan, Run};
 use crate::copy::playable;
 use crate::folder::{Publish, holds, private, public, typed};
@@ -26,7 +25,6 @@ struct Session {
     report: Report,
     include: Vec<bool>,
     run: Option<(Run, Option<usize>)>,
-    flow: Option<usize>,
     allowing: Option<mpsc::Receiver<Result<(), String>>>,
     asked: Vec<Question>,
     replies: Vec<Reply>,
@@ -51,29 +49,17 @@ fn lines(lines: &[String]) -> ModelRc<SharedString> {
     lines.as_slice().into()
 }
 
-const SENSORS: [&str; 5] = [
-    "high_flow_2",
-    "high_flow_lt",
-    "high_flow",
-    "digmesa_56",
-    "digmesa_33",
-];
-
-fn detail(d: &Device) -> String {
+fn detail(d: &Device, copied: bool) -> String {
     match d.result {
-        "readings_and_settings" => tr("Readings and selected settings included."),
-        "readings" => tr("Readings included."),
+        "readings_and_settings" => tr("Readings and settings included."),
+        "readings" if copied => tr("Readings included."),
+        "readings" => tr("Model and USB details included."),
         "access_denied" if cfg!(target_os = "linux") => tr(
             "No access to readings. Open the collector again. Its first page helps you allow access.",
         ),
         "access_denied" => tr("Windows denied access. You can still include the basic details."),
-        "settings_skipped" | "settings_unrecognised" | "settings_unavailable" => {
-            tr("Readings included. We couldn’t check the settings.")
-        }
-        "inventory_only" | "requires_request" | "unknown_firmware" | "ambiguous"
-        | "unexpected_layout" => {
-            tr("We don’t recognise this layout. The basic details still help.")
-        }
+        "settings_unavailable" => tr("Readings included. We couldn’t check the settings."),
+        "inventory_only" => tr("We don’t recognise this layout. The basic details still help."),
         _ => tr("We couldn’t finish reading this device. You can keep the partial report."),
     }
 }
@@ -84,7 +70,6 @@ impl Session {
             report,
             include: vec![],
             run: None,
-            flow: None,
             allowing: None,
             asked: vec![],
             replies: vec![],
@@ -122,16 +107,10 @@ impl Session {
         if copy && retry.is_none() {
             self.found = Some(crate::send::existing(ui.get_demo()));
         }
-        self.report.event_ms = None;
-        let seconds = if ui.get_longer() {
-            120
-        } else {
-            ui.get_seconds() as u64
-        };
         let plan = Plan {
             demo: ui.get_demo(),
-            seconds,
             copy,
+            seconds: self.report.seconds,
             retry: key,
         };
         self.run = Some((Run::start(plan), retry));
@@ -173,7 +152,6 @@ impl Session {
                     choices: choices.as_slice().into(),
                     chosen: 0,
                     typed: "".into(),
-                    optional,
                     first_optional,
                 }
             })
@@ -281,36 +259,6 @@ impl Session {
         self.copies.iter().any(|copy| !copy.reactions.is_empty())
     }
 
-    fn said(&self, output: &mut Report, answers: &Answers) {
-        let kept: Vec<usize> = (0..self.include.len())
-            .filter(|&i| self.include[i])
-            .collect();
-        for (device, &i) in output.devices.iter_mut().zip(&kept) {
-            let Some(answer) = answers.devices.get(&place(i)) else {
-                continue;
-            };
-            if let Some(sensor) = answer.flow.and_then(|n| SENSORS.get(n)) {
-                device.owner.insert("source", "owner_answer");
-                device.owner.insert("sensor", sensor);
-            }
-            if let Some(n) = answer.coolant {
-                let coolant = if n < 2 { "dp_ultra" } else { "water" };
-                let fittings = ["over_7_mm", "up_to_7_mm"][n % 2];
-                device.owner.insert("source", "owner_answer");
-                device.owner.insert("coolant", coolant);
-                device.owner.insert("fittings", fittings);
-            }
-        }
-        output.owner_aquabus = answers.aquabus.iter().find_map(|(&(from, to), said)| {
-            let id = |wanted: u8| {
-                let n = kept.iter().position(|&i| place(i) == wanted)?;
-                Some(output.devices.get(n)?.id)
-            };
-            (*said == Said::Yes).then_some(())?;
-            Some([id(from)?, id(to)?])
-        });
-    }
-
     fn name(&self, index: usize) -> String {
         if let Some(copy) = self.copies.iter().find(|copy| copy.place == place(index)) {
             return ask::label(&self.copies, copy);
@@ -329,23 +277,6 @@ impl Session {
         }
     }
 
-    fn pair(&self) -> Option<[usize; 2]> {
-        if !self.copies.is_empty() {
-            return None;
-        }
-        let unique = |pid| {
-            let mut matches = self
-                .report
-                .devices
-                .iter()
-                .enumerate()
-                .filter(|(_, d)| d.product_id == pid);
-            let (i, _) = matches.next()?;
-            (matches.next().is_none() && self.include[i]).then_some(i)
-        };
-        Some([unique(0xf00d)?, unique(0xf001)?])
-    }
-
     fn copied(&self) -> bool {
         self.copies
             .iter()
@@ -356,27 +287,12 @@ impl Session {
         if !ui.get_asking() {
             ui.set_copied(self.copied());
         }
-        ui.set_pair(self.pair().is_some());
-        if !ui.get_pair() {
-            ui.set_connected(false);
-        }
+        let copied = self.copied();
         let mut entries = Vec::new();
-        let flow = self
-            .report
-            .devices
-            .iter()
-            .enumerate()
-            .filter(|(i, d)| {
-                self.copies.is_empty()
-                    && self.include[*i]
-                    && d.settings.contains_key("pulses_per_litre")
-            })
-            .min_by_key(|(_, d)| d.product_id != 0xf00d)
-            .map(|(i, _)| i);
         for (index, d) in self.report.devices.iter().enumerate() {
             entries.push(Entry {
                 name: self.label(index).into(),
-                detail: detail(d).into(),
+                detail: detail(d, copied).into(),
                 include: self.include[index],
                 retry: matches!(
                     d.result,
@@ -388,103 +304,42 @@ impl Session {
                 ),
             });
         }
-        if self.flow != flow {
-            ui.set_sensor(0);
-            ui.set_coolant(0);
-            self.flow = flow;
-        }
-        ui.set_subject(flow.map_or_else(SharedString::new, |i| self.label(i).into()));
         ui.set_entries(entries.as_slice().into());
         let read = self.copies.iter().filter(|copy| copy.pages.is_some());
         ui.set_pages_read(self.names(read).into());
         ui.set_pages_left(self.kept_copies().any(|copy| copy.pages.is_none()));
         self.ask_for_pages(ui);
         ui.set_selected(self.include.contains(&true) || self.report.backup.is_some());
-        ui.set_backup(self.report.backup.is_some());
-        !self.tested() || !self.copied() || ui.get_asking() || self.pack(ui)
+        !self.tested() || !copied || ui.get_asking() || self.pack(ui)
     }
 
-    fn preview(&mut self, ui: &Collector, skip: bool) {
+    fn preview(&mut self, ui: &Collector) {
+        ui.set_message("".into());
+        ui.set_step(2);
+        ui.set_expanded(false);
         if self.copied() {
-            ui.set_message("".into());
             self.pack(ui);
-            ui.set_step(2);
-            ui.set_expanded(false);
             return;
         }
         let mut output = Report::new(self.report.example);
-        output.elapsed_ms = self.report.elapsed_ms;
-        output.event_ms = self.report.event_ms;
         output.wanted.clone_from(&self.report.wanted);
+        output.seconds = self.report.seconds;
         output.backup.clone_from(&self.report.backup);
-        let mut summary = Vec::new();
-        if let Some(page) = &output.wanted {
-            summary.push(trf("Page you ask for: {0}", &[page]));
-        }
+        let page = output.wanted.iter();
+        let mut summary: Vec<_> = page
+            .map(|page| trf("Page you ask for: {0}", &[page]))
+            .collect();
         for (i, d) in self.report.devices.iter().enumerate() {
-            if !self.include[i] {
-                continue;
-            }
-            let mut d = d.clone();
-            d.identify(output.devices.len());
-            if !skip
-                && self.flow == Some(i)
-                && let 1..=5 = ui.get_sensor()
-            {
-                let sensor = SENSORS[ui.get_sensor() as usize - 1];
-                d.owner.insert("source", "windows_selection");
-                d.owner.insert("sensor", sensor);
-                let c = ui.get_coolant();
-                if ui.get_sensor() <= 3 && (1..=4).contains(&c) {
-                    d.owner
-                        .insert("coolant", if c <= 2 { "dp_ultra" } else { "water" });
-                    d.owner.insert(
-                        "fittings",
-                        if c % 2 == 1 {
-                            "over_7_mm"
-                        } else {
-                            "up_to_7_mm"
-                        },
-                    );
-                } else if ui.get_sensor() > 3 && (1..=2).contains(&c) {
-                    d.owner
-                        .insert("coolant", if c == 1 { "dp_ultra" } else { "water" });
-                }
-            }
-            summary.push(format!("{}\n{}", self.label(i), detail(&d)));
-            output.devices.push(d);
-        }
-        if !skip
-            && ui.get_connected()
-            && let Some(pair) = self.pair()
-        {
-            output.owner_aquabus = Some(pair.map(|i| {
-                let index = self.include[..i].iter().filter(|&&keep| keep).count();
-                output.devices[index].id
-            }));
-            summary.push(tr("QUADRO connected to aquaero by aquabus."));
-        }
-        if !self.copies.is_empty() {
-            self.said(&mut output, &self.answers());
-            if output.owner_aquabus.is_some() {
-                summary.push(tr("Your answer about aquabus is included."));
+            if self.include[i] {
+                summary.push(format!("{}\n{}", self.label(i), detail(d, false)));
+                output.devices.push(d.clone());
             }
         }
         if output.backup.is_some() {
             summary.push(tr("Backup structure included."));
         }
-        match output.render() {
-            Ok(text) => {
-                ui.set_report(text.into());
-                ui.set_summary(summary.join("\n\n").into());
-                ui.set_step(2);
-                ui.set_expanded(false);
-                ui.set_message("".into());
-            }
-            Err(_) => ui.set_message(
-                tr("This report is too long for one comment. Select fewer devices.").into(),
-            ),
-        }
+        ui.set_report(output.render().into());
+        ui.set_summary(summary.join("\n\n").into());
     }
 
     fn names<'a>(&self, copies: impl Iterator<Item = &'a Recording>) -> String {
@@ -534,23 +389,17 @@ impl Session {
         {
             self.ask(ui, &seen);
         }
-        let Some((run, retry)) = &mut self.run else {
+        let Some((_, retry)) = &self.run else {
             return;
         };
         let Some(finished) = finished else {
             return;
         };
         let mut devices = finished.devices;
-        let elapsed = run.elapsed();
         let again = retry.is_some();
         if let Some(i) = *retry {
-            if let Some(mut d) = devices.pop() {
-                d.id = self.report.devices[i].id;
+            if let Some(d) = devices.pop() {
                 self.report.devices[i] = d;
-                self.report.elapsed_ms = self.report.elapsed_ms.max(elapsed);
-                self.flow = None;
-                ui.set_connected(false);
-                self.report.event_ms = None;
                 for mut copy in finished.copies {
                     if let Some(old) = self.copies.iter_mut().find(|c| c.place == copy.place) {
                         copy.reactions = std::mem::take(&mut old.reactions);
@@ -566,7 +415,6 @@ impl Session {
             }
         } else {
             self.report.devices = devices;
-            self.report.elapsed_ms = elapsed;
             self.include = vec![true; self.report.devices.len()];
             self.copies = finished.copies;
         }
@@ -600,9 +448,8 @@ pub fn window(
     }
     ui.set_demo(options.demo);
     ui.set_link(ISSUE.into());
-    ui.set_seconds(options.seconds.unwrap_or(10) as i32);
-    ui.set_can_copy(platform::COPIES);
-    ui.set_copy(platform::COPIES && options.wanted.is_none() && options.backup.is_none());
+    ui.set_copy(options.wanted.is_none() && options.backup.is_none());
+    ui.set_seconds(options.seconds.unwrap_or_default() as i32);
     ui.set_can_read_pages(platform::PAGES.is_some());
     if !options.demo {
         match access::check() {
@@ -611,19 +458,15 @@ pub fn window(
             Access::Elsewhere(help) => ui.set_access_help(help.into()),
         }
     }
-    let mut sensors: Vec<SharedString> = vec![tr("I’m Not Sure").into()];
-    sensors.extend(FlowSensorType::ALL.map(|s| SharedString::from(s.name())));
-    ui.set_sensors(sensors.as_slice().into());
     let mut report = Report::new(options.demo);
     ui.set_wanted(options.wanted.as_deref().unwrap_or_default().into());
     report.wanted = options.wanted;
+    report.seconds = options.seconds;
     if let Some(path) = options.backup {
         report.backup = backup::read(&path).ok();
         if report.backup.is_none() {
             ui.set_message(tr("Could not read this backup. You can continue without it.").into());
         }
-        ui.set_backup(report.backup.is_some());
-        ui.set_more(true);
     }
     let state = Rc::new(RefCell::new(Session::new(report)));
     #[cfg(target_os = "linux")]
@@ -656,7 +499,6 @@ pub fn window(
         ui.set_activity("".into());
         ui.set_progress(0.);
         ui.set_busy(true);
-        ui.set_marked(false);
         let retry = usize::try_from(index).ok();
         if ui.get_access_missing() {
             ui.set_access_missing(access::check() == Access::Missing);
@@ -671,16 +513,6 @@ pub fn window(
             return;
         }
         session.begin(&ui, retry);
-    });
-    let weak = ui.as_weak();
-    let shared = state.clone();
-    ui.on_mark(move || {
-        let Some(ui) = weak.upgrade() else {
-            return;
-        };
-        let mut s = shared.borrow_mut();
-        s.report.event_ms = s.run.as_ref().map(|(run, _)| run.elapsed());
-        ui.set_marked(true);
     });
     let weak = ui.as_weak();
     let shared = state.clone();
@@ -702,31 +534,6 @@ pub fn window(
     });
     let weak = ui.as_weak();
     let shared = state.clone();
-    ui.on_pick_backup(move || {
-        let Some(ui) = weak.upgrade() else {
-            return;
-        };
-        ui.set_message("".into());
-        let outline = if ui.get_backup() {
-            None
-        } else {
-            let Some(path) = rfd::FileDialog::new().pick_file() else {
-                return;
-            };
-            let data = backup::read(&path).ok();
-            if data.is_none() {
-                ui.set_message(
-                    tr("Could not read this backup. You can continue without it.").into(),
-                );
-            }
-            data
-        };
-        let mut s = shared.borrow_mut();
-        s.report.backup = outline;
-        s.refresh(&ui);
-    });
-    let weak = ui.as_weak();
-    let shared = state.clone();
     ui.on_include(move |index, include| {
         let Some(ui) = weak.upgrade() else {
             return;
@@ -734,22 +541,9 @@ pub fn window(
         let mut s = shared.borrow_mut();
         let index = index as usize;
         s.include[index] = include;
-        let remove_backup = !include
-            && s.report
-                .backup
-                .as_ref()
-                .is_some_and(|b| b.product_id == s.report.devices[index].product_id);
-        if remove_backup {
-            s.report.backup = None;
-        }
-        s.report.event_ms = None;
         ui.set_report("".into());
         ui.set_summary("".into());
-        ui.set_message(if remove_backup {
-            tr("We also removed the backup for this model.").into()
-        } else {
-            "".into()
-        });
+        ui.set_message("".into());
         s.refresh(&ui);
     });
     let shared = state.clone();
@@ -806,9 +600,9 @@ pub fn window(
         session.read_pages(&ui);
     });
     let weak = ui.as_weak();
-    ui.on_preview(move |skip| {
+    ui.on_preview(move || {
         if let Some(ui) = weak.upgrade() {
-            state.borrow_mut().preview(&ui, skip);
+            state.borrow_mut().preview(&ui);
         }
     });
     let weak = ui.as_weak();
@@ -892,7 +686,7 @@ pub fn window(
                 }
                 if page.as_deref() == Some("report") {
                     match ui.get_step() {
-                        1 => return ui.invoke_preview(false),
+                        1 => return ui.invoke_preview(),
                         2 if ui.get_copied() => {
                             return ui.global::<SendState>().invoke_open();
                         }
