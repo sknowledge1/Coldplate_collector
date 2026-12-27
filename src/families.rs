@@ -51,7 +51,7 @@ pub(crate) struct Layout {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Names {
     pub report: u8,
-    pub outputs: Option<usize>,
+    pub outputs: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -86,20 +86,6 @@ pub(crate) fn name(slot: &[u8]) -> String {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Counter {
-    pub at: usize,
-    pub size: usize,
-    pub step_ms: u64,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Packet {
-    pub kind: &'static str,
-    pub id: u8,
-    pub length: usize,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Withheld {
     pub kind: Kind,
     pub id: u8,
@@ -120,8 +106,6 @@ pub(crate) struct Family {
     pub names: Option<Names>,
     pub save: Option<(Kind, &'static [u8])>,
     pub commands: &'static [u8],
-    pub counters: &'static [Counter],
-    pub packets: &'static [Packet],
     pub withheld: &'static [Withheld],
     pub outputs: usize,
     pub rpm: Option<Field>,
@@ -129,19 +113,14 @@ pub(crate) struct Family {
 }
 
 const SAVE: &[u8] = &[2, 0, 0, 0, 2, 0, 0, 0, 0, 0x34, 0xc6];
-const UPTIME: Counter = Counter {
-    at: 0x14,
-    size: 4,
-    step_ms: 100,
-};
 const STRUCTURE: Field = field(1, 2);
 
 const NAMES: Names = Names {
     report: 8,
-    outputs: None,
+    outputs: false,
 };
 const OUTPUT_NAMES: Names = Names {
-    outputs: Some(0),
+    outputs: true,
     ..NAMES
 };
 
@@ -158,8 +137,6 @@ const BASE: Family = Family {
     names: Some(NAMES),
     save: None,
     commands: &[2],
-    counters: &[UPTIME],
-    packets: &[],
     withheld: &[],
     outputs: 0,
     rpm: None,
@@ -184,14 +161,6 @@ const fn feature(id: u8, fields: &'static [Field]) -> Layout {
     }
 }
 
-const fn bulk(id: u8, length: usize) -> Packet {
-    Packet {
-        kind: "bulk",
-        id,
-        length,
-    }
-}
-
 const fn picture(id: u8) -> Withheld {
     Withheld {
         kind: Kind::Feature,
@@ -208,28 +177,6 @@ const AQUAERO: Family = Family {
     settings: Some(0x0B),
     names: None,
     commands: &[],
-    counters: &[
-        Counter {
-            at: 0x01,
-            size: 4,
-            step_ms: 1000,
-        },
-        Counter {
-            at: 0x11,
-            size: 4,
-            step_ms: 1000,
-        },
-        Counter {
-            at: 0x15,
-            size: 4,
-            step_ms: 1000,
-        },
-    ],
-    packets: &[Packet {
-        kind: "output",
-        id: 7,
-        length: 17,
-    }],
     withheld: &[
         Withheld {
             kind: Kind::Input,
@@ -294,7 +241,6 @@ const FLOW_USB: Family = Family {
     key_place: Some((2, 0x0B, 6)),
     names: None,
     commands: &[],
-    counters: &[],
     explained: &[feature(
         2,
         &[
@@ -316,7 +262,6 @@ const fn named(key: &'static str, product: u16) -> Family {
         status: None,
         firmware: None,
         serial: None,
-        counters: &[],
         ..BASE
     }
 }
@@ -328,7 +273,6 @@ pub(crate) static FAMILIES: &[Family] = &[
         settings: Some(3),
         names: Some(OUTPUT_NAMES),
         save: Some((Kind::Output, SAVE)),
-        packets: &[bulk(4, 51), bulk(0x0A, 51), bulk(0x0B, 364), bulk(0x0C, 63)],
         outputs: 8,
         rpm: Some(each(0x7D + 8, 2, 13, 8)),
         explained: &[
@@ -387,7 +331,6 @@ pub(crate) static FAMILIES: &[Family] = &[
         settings: Some(3),
         names: Some(OUTPUT_NAMES),
         save: Some((Kind::Feature, SAVE)),
-        packets: &[bulk(4, 67)],
         outputs: 4,
         rpm: Some(each(0x70 + 8, 2, 13, 4)),
         explained: &[
@@ -479,14 +422,6 @@ pub(crate) static FAMILIES: &[Family] = &[
         product: 0xf012,
         settings: Some(3),
         save: Some((Kind::Output, SAVE)),
-        counters: &[
-            UPTIME,
-            Counter {
-                at: 0x6D,
-                size: 4,
-                step_ms: 1000,
-            },
-        ],
         withheld: &[picture(0x0C)],
         explained: &[
             status(
@@ -553,7 +488,6 @@ pub(crate) static FAMILIES: &[Family] = &[
     Family {
         key: "leakshield",
         product: 0xf014,
-        packets: &[bulk(4, 51)],
         withheld: &[picture(5)],
         explained: &[status(
             &[],
@@ -622,7 +556,6 @@ pub(crate) static FAMILIES: &[Family] = &[
         key: "farbwerk_usb",
         product: 0xf00a,
         firmware: Some(0x15),
-        counters: &[],
         explained: &[status(
             &[],
             &[
@@ -667,7 +600,6 @@ pub(crate) static FAMILIES: &[Family] = &[
         names: None,
         settings: Some(6),
         save: Some((Kind::Feature, &[2, 5, 0, 0])),
-        counters: &[],
         outputs: 1,
         explained: &[
             feature(
@@ -707,7 +639,6 @@ pub(crate) static FAMILIES: &[Family] = &[
         names: None,
         settings: Some(4),
         commands: &[1],
-        counters: &[],
         outputs: 1,
         rpm: Some(each(0x0B, 2, 0, 1)),
         explained: &[
@@ -733,7 +664,6 @@ pub(crate) static FAMILIES: &[Family] = &[
         key: "ampinel",
         product: 0xf015,
         firmware: None,
-        counters: &[],
         explained: &[status(
             &[],
             &[

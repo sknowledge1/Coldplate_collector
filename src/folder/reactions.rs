@@ -4,7 +4,7 @@ use crate::texts::tr_later;
 use coldplate_proto::checksum::{report_checksum_is_valid, seal_report};
 use serde_json::{Value, json};
 
-use super::write::{bytes, hex, runs, spans, status_report};
+use super::write::{hex, runs, spans};
 use super::{Files, VERSION, feature_name};
 use crate::families;
 use crate::mask::{Mask, Place, What, Why};
@@ -176,77 +176,10 @@ pub(super) fn lines(steps: &[Step], own: &Files, recorded: &str) -> String {
     text
 }
 
-fn patched(old: &[u8], runs: &Value) -> Option<Vec<u8>> {
-    let mut report = old.to_vec();
-    for run in runs.as_array()? {
-        let at = usize::try_from(run[0].as_u64()?).ok()?;
-        let (was, new) = (bytes(run[1].as_str()?)?, bytes(run[2].as_str()?)?);
-        let place = report.get_mut(at..at + new.len())?;
-        if *place != was[..] {
-            return None;
-        }
-        place.copy_from_slice(&new);
-    }
-    if report_checksum_is_valid(old) {
-        seal_report(&mut report);
-    }
-    Some(report)
-}
-
-pub(super) struct Line {
-    about: Value,
-    pub write: Vec<u8>,
-    pub read: Option<Vec<u8>>,
-    pub status: Vec<(u64, Vec<u8>)>,
-}
-
-impl Line {
-    pub fn reports(&self) -> impl Iterator<Item = &Vec<u8>> {
-        let status = self.status.iter().map(|(_, report)| report);
-        [&self.write].into_iter().chain(&self.read).chain(status)
-    }
-
-    pub fn is(&self, step: &Step) -> bool {
-        let said = &self.about;
-        said["test"] == step.test
-            && said["at"] == step.at
-            && said["write"]["kind"] == kind(&step.write).0
-            && said["answer"] == answer(step.answer)
-            && said["took"] == step.took
-    }
-}
-
-pub(super) fn read(text: &str, own: &Files) -> Option<Vec<Line>> {
-    let mut last = None;
-    let mut line = |line: &str| {
-        let about: Value = serde_json::from_str(line).ok()?;
-        let sent = &about["write"];
-        let write = match sent["data"].as_str() {
-            Some(data) => bytes(data)?,
-            None => {
-                let id = u8::try_from(sent["id"].as_u64()?).ok()?;
-                patched(own.get(&feature_name(id))?, &sent["runs"])?
-            }
-        };
-        let read = match about["read"].as_str() {
-            Some("same") => Some(write.clone()),
-            Some(_) => None,
-            None => Some(patched(&write, &about["read"])?),
-        };
-        let mut status = Vec::new();
-        for pair in about["status"].as_array()? {
-            let report = status_report(last.as_ref(), &pair[1])?;
-            last = Some(report.clone());
-            status.push((pair[0].as_u64()?, report));
-        }
-        Some(Line {
-            about,
-            write,
-            read,
-            status,
-        })
-    };
-    text.lines().skip(1).map(&mut line).collect()
+pub(super) fn reports(step: &Step) -> impl Iterator<Item = &[u8]> {
+    let status = step.status.iter().map(|(_, report)| &report[..]);
+    let read = step.read.iter().map(|report| &report[..]);
+    [kind(&step.write).1].into_iter().chain(read).chain(status)
 }
 
 pub(super) fn tests<'a>(names: impl Iterator<Item = &'a str>) -> usize {
@@ -258,6 +191,7 @@ pub(super) fn tests<'a>(names: impl Iterator<Item = &'a str>) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use super::super::write::bytes;
     use super::*;
 
     fn step(row: &Value) -> Step {
@@ -309,12 +243,5 @@ mod tests {
         let mut wanted = parsed(include_str!("../testdata/reactions/reactions.jsonl"));
         wanted[0]["collector"] = json!(VERSION);
         assert_eq!(parsed(&text), wanted);
-        let found = read(&text, &own).unwrap();
-        assert_eq!(found.len(), steps.len());
-        for (line, step) in found.iter().zip(&steps) {
-            assert!(line.is(step));
-            assert_eq!(line.write, kind(&step.write).1);
-            assert_eq!((&line.read, &line.status), (&step.read, &step.status));
-        }
     }
 }

@@ -5,7 +5,7 @@ use crate::texts::tr_later;
 
 use crate::collect::Reader;
 use crate::families::{self, Family};
-use crate::folder::UNSTEADY;
+use crate::folder::{UNSTEADY, feature_name};
 use crate::record::{Fault, Kind, Missing, Recording};
 
 pub(super) const SECONDS: u64 = 120;
@@ -48,10 +48,6 @@ pub(super) fn arrived(recording: &Recording, seconds: u64) -> usize {
     statuses(recording)
         .filter(|ms| *ms < seconds * 1000)
         .count()
-}
-
-fn file(id: u8) -> String {
-    format!("feature-{id:02x}.bin")
 }
 
 struct Wanted {
@@ -181,7 +177,7 @@ impl<'a> Tap<'a> {
             return;
         };
         self.last = Instant::now();
-        let name = file(wanted.id);
+        let name = feature_name(wanted.id);
         let picture = self
             .family
             .withheld
@@ -203,7 +199,7 @@ impl<'a> Tap<'a> {
             self.wanted.push_back(wanted);
         } else {
             let what = format!("feature 0x{:02x}", wanted.id);
-            let kept = self.recording.files.contains_key(&file(wanted.id));
+            let kept = self.recording.files.contains_key(&feature_name(wanted.id));
             self.recording.missing.push(Missing {
                 what: if kept {
                     format!("{UNSTEADY}{what}")
@@ -232,7 +228,7 @@ impl<'a> Tap<'a> {
             self.fetch();
         }
         for wanted in std::mem::take(&mut self.wanted) {
-            if !self.recording.files.contains_key(&file(wanted.id)) {
+            if !self.recording.files.contains_key(&feature_name(wanted.id)) {
                 self.recording.missing.push(Missing {
                     what: format!("feature 0x{:02x}", wanted.id),
                     why: tr_later("the time ran out").into(),

@@ -1,10 +1,8 @@
-use std::fmt::Write as _;
 use std::fs;
 
 use coldplate_proto::checksum::{report_checksum_is_valid, seal_report};
 use serde_json::{Value, json};
 
-use super::check::rebuild;
 use super::write::read_status;
 use super::*;
 use crate::ask::{Form, Reply, Said, questions};
@@ -94,10 +92,7 @@ fn a_copy_holds_neither_serial_numbers_nor_names() {
     );
     assert_eq!(quadro["save"]["kind"], "feature");
     assert_eq!(quadro["checksum"], "crc16_usb");
-    assert_eq!(
-        quadro["counters"],
-        json!([{"offset": 0x14, "size": 4, "step_ms": 100}])
-    );
+    assert!(quadro["counters"].is_null() && quadro["packets"].is_null());
     assert_eq!(quadro["statuses"], 119);
     assert_eq!(about(&package, "octo-1021-7")["save"]["kind"], "output");
     let names = file(&package, "fixtures/octo-1021-7/feature-08.bin");
@@ -152,44 +147,6 @@ fn every_typed_answer_is_shown_as_it_goes_out() {
     said.sort();
     assert_eq!(shown, said);
     assert_eq!(said.len(), 13);
-}
-
-#[test]
-fn a_change_that_nothing_explains_stops_the_packing() {
-    let recording = &demo::recordings()[0];
-    let package = public(
-        std::slice::from_ref(recording),
-        &Answers::default(),
-        &options(),
-    )
-    .unwrap();
-    let files: BTreeMap<String, Vec<u8>> = package
-        .files
-        .iter()
-        .filter_map(|(path, data)| {
-            Some((
-                path.strip_prefix("fixtures/quadro-1034-7/")?.into(),
-                data.clone(),
-            ))
-        })
-        .collect();
-    assert_eq!(rebuild(&files, &files, recording), Ok(()));
-    let mut other = files.clone();
-    let settings = other.get_mut("feature-03.bin").unwrap();
-    settings[7] ^= 1;
-    seal_report(settings);
-    assert!(rebuild(&other, &other, recording).is_err());
-    let mut short = files.clone();
-    let text = String::from_utf8(short["status.jsonl"].clone()).unwrap();
-    let mut kept = String::new();
-    for line in text.lines().take(118) {
-        writeln!(kept, "{line}").unwrap();
-    }
-    short.insert("status.jsonl".into(), kept.into());
-    assert!(rebuild(&short, &short, recording).is_err());
-    let mut gone = files;
-    gone.remove("feature-08.bin");
-    assert!(rebuild(&gone, &gone, recording).is_err());
 }
 
 #[test]
@@ -615,6 +572,49 @@ fn a_private_word_in_an_answer_or_report_stops_the_packing() {
 }
 
 #[test]
+fn a_private_word_in_a_test_or_status_stops_the_packing() {
+    let mut octo = crate::send::tests::tested().remove(1);
+    let mut settings = octo.files["feature-03.bin"].clone();
+    settings[0x0A..0x0F].copy_from_slice(b"\0ben\0");
+    seal_report(&mut settings);
+    let mut status = octo.stream[0].1.clone();
+    status[0x14..0x19].copy_from_slice(b"\0ben\0");
+    let mut step = octo.reactions.remove(0);
+    step.status.push(step.status[0].clone());
+    octo.reactions = vec![step; 3];
+    let open = Publish {
+        unexplained: true,
+        ..options()
+    };
+    assert!(public(std::slice::from_ref(&octo), &Answers::default(), &open).is_ok());
+    type Change<'a> = (&'a str, &'a dyn Fn(&mut Recording));
+    let changes: [Change; 5] = [
+        ("status.jsonl", &|r| r.stream[9].1.clone_from(&status)),
+        ("reactions.jsonl", &|r| {
+            r.reactions[1].write = Write::Feature(settings.clone());
+        }),
+        ("reactions.jsonl", &|r| {
+            r.reactions[2].write = Write::Bulk(b"\x04\0ben\0".to_vec());
+        }),
+        ("reactions.jsonl", &|r| {
+            r.reactions[2].read = Some(settings.clone());
+        }),
+        ("reactions.jsonl", &|r| {
+            r.reactions[2].status[1].1.clone_from(&status);
+        }),
+    ];
+    for (file, change) in changes {
+        let mut recording = octo.clone();
+        change(&mut recording);
+        let refused = public(&[recording], &Answers::default(), &open).unwrap_err();
+        assert!(
+            refused.contains(file) && refused.contains("ben"),
+            "{refused}"
+        );
+    }
+}
+
+#[test]
 fn only_typed_answers_are_searched_for_private_words() {
     let recordings = demo::recordings();
     let asked = questions(&recordings);
@@ -772,6 +772,9 @@ fn the_serial_and_names_an_aquaero_4_reports_never_reach_the_copy() {
             }
         }
         let mut files = package.files.iter();
+        let page = files.clone().find(|(name, _)| name.ends_with("README.md"));
+        let page = String::from_utf8_lossy(&page.unwrap().1);
+        assert!(page.contains("the names are zero in every status report here"));
         let (_, status) = files
             .find(|(name, _)| name.ends_with("/status.jsonl"))
             .unwrap();

@@ -10,9 +10,10 @@ use coldplate_proto::devices::{self, USB_VENDOR_ID};
 
 use crate::access::{self, Access};
 use crate::ask::{self, Answers, Output, Said};
-use crate::claim::{self, Claim, Clock, Spot};
+use crate::claim::{self, Claim, Spot};
 use crate::comfort::{Awake, Onlooker, Thermometer};
-use crate::record::{Answer, Link, Recording, Step, Write};
+use crate::folder::feature_name;
+use crate::record::{Answer, Clock, Link, Recording, Step, Write};
 use crate::signals::Signals;
 use crate::trial::exec::{self, Desk, Outcome, Progress, PumpTest, Report, Task, Unit};
 use crate::trial::facts::Facts;
@@ -59,7 +60,7 @@ pub(crate) struct Offer {
 fn facts(recording: &Recording, answers: &Answers) -> Facts {
     let forms = forms(recording.product);
     let file = |form: Option<(u8, usize)>| {
-        form.and_then(|(id, _)| recording.files.get(&format!("feature-{id:02x}.bin")))
+        form.and_then(|(id, _)| recording.files.get(&feature_name(id)))
             .map_or(&[][..], Vec::as_slice)
     };
     let status = recording

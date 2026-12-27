@@ -21,7 +21,9 @@ mod same;
 pub(crate) mod tests;
 mod write;
 
-pub(crate) use disk::{keep, save};
+#[cfg(not(test))]
+pub(crate) use disk::state;
+pub(crate) use disk::{create, keep, save};
 #[cfg(any(windows, test))]
 pub(crate) use pages::is_reading;
 use reactions::{Hidden, LEFT_OUT};
@@ -99,7 +101,7 @@ fn feature_id(name: &str) -> Option<u8> {
     u8::from_str_radix(name.strip_prefix("feature-")?.strip_suffix(".bin")?, 16).ok()
 }
 
-fn feature_name(id: u8) -> String {
+pub(crate) fn feature_name(id: u8) -> String {
     format!("feature-{id:02x}.bin")
 }
 
@@ -635,10 +637,9 @@ pub(crate) fn public(
         );
         files.insert(
             "README.md".into(),
-            readme(recording, &about, &packed, options).into(),
+            readme(recording, &about, options).into(),
         );
-        check::private(&files, own, recording, &mask, options)?;
-        check::rebuild(&files, own, recording)?;
+        check::private(&files, &packed, recording, &mask, options)?;
         let mut blanks = packed.missing.iter().any(|m| m.why == UNEXPLAINED)
             || packed.changed.iter().any(|c| c.4 == Why::Unexplained);
         let mut unexplained = options.unexplained;

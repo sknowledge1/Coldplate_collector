@@ -6,8 +6,9 @@ use super::exec::{Desk, Progress, PumpTest, Report, Task, Unit, run};
 use super::keep::Keep;
 use super::safety::Heat;
 use super::{AQUAERO, AQUASTREAM_XT, Called, D5_NEXT, OCTO, QUADRO, save_by_feature};
-use crate::claim::{Claim, Clock, Spot, login_start, started_for_restore};
+use crate::claim::{Claim, Spot, login_start, started_for_restore};
 use crate::comfort::{Awake, Thermometer};
+use crate::record::Clock;
 use crate::signals::Signals;
 
 const ARGUMENTS: [&str; 4] = [
