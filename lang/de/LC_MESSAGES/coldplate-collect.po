@@ -1213,8 +1213,8 @@ msgid "The flow was too low when the pumps ran slower, so they then kept at leas
 msgstr "Der Durchfluss war zu gering, als die Pumpen langsamer liefen. Danach behielten sie mindestens {0} %."
 
 #: src/send.rs
-msgid "The full recording with your serial numbers and names stays in {0}. Do not share it."
-msgstr "Die vollständige Aufzeichnung mit Ihren Seriennummern und Namen bleibt in {0}. Geben Sie sie nicht weiter."
+msgid "The full recording with your serial numbers and names stays in {0}. Do not share it. You can delete this folder once your copy is sent or you no longer need it."
+msgstr "Die vollständige Aufzeichnung mit Ihren Seriennummern und Namen bleibt in {0}. Geben Sie sie nicht weiter. Sie können diesen Ordner löschen, sobald Ihre Kopie gesendet ist oder Sie ihn nicht mehr brauchen."
 
 #: src/Linux/claim.rs
 msgid "The helper for a crash did not start: {0}"
@@ -1949,11 +1949,6 @@ msgstr "{0}: Nichts zu ergänzen. Der Ordner enthält bereits Testergebnisse."
 #: src/folder.rs
 msgid "{0}: small pictures behind the names are zero."
 msgstr "{0}: Kleine Bilder hinter den Namen sind auf null gesetzt."
-
-#. {0} is a device, {1} a file or report
-#: src/folder/check.rs
-msgid "{0}: the copy of {1} differs from what was read, so no copy was made."
-msgstr "{0}: Die Kopie von {1} weicht von dem ab, was gelesen wurde, daher wurde keine Kopie erstellt."
 
 #: src/folder.rs
 msgid "{0}: the device key is zero."

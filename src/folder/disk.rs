@@ -58,31 +58,30 @@ pub(crate) fn save(package: &Package, parent: &Path) -> io::Result<PathBuf> {
 }
 
 #[cfg(test)]
-fn state() -> Option<PathBuf> {
-    crate::send::tests::packages()
-}
+use crate::send::tests::packages as state;
 
 #[cfg(not(test))]
-fn state() -> Option<PathBuf> {
+pub(crate) fn state() -> Option<PathBuf> {
     let folder = |name: &str| {
         std::env::var_os(name)
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
     };
-    folder("XDG_STATE_HOME")
-        .or_else(|| folder("LOCALAPPDATA"))
-        .or_else(|| Some(folder("HOME")?.join(".local/state")))
+    let state = if cfg!(windows) {
+        folder("LOCALAPPDATA")
+    } else {
+        folder("XDG_STATE_HOME").or_else(|| Some(std::env::home_dir()?.join(".local/state")))
+    };
+    Some(state?.join("coldplate-collect"))
+}
+
+pub(crate) fn create(folder: &Path) -> io::Result<()> {
+    builder(true).recursive(true).create(folder)
 }
 
 pub(crate) fn keep(recordings: &[Recording]) -> io::Result<PathBuf> {
-    let parent = state()
-        .ok_or(io::ErrorKind::NotFound)?
-        .join("coldplate-collect");
-    fs::create_dir_all(parent.parent().unwrap_or(&parent))?;
-    match builder(true).create(&parent) {
-        Err(error) if error.kind() != io::ErrorKind::AlreadyExists => return Err(error),
-        _ => {}
-    }
+    let parent = state().ok_or(io::ErrorKind::NotFound)?;
+    create(&parent)?;
     let folder = fresh(&parent, &today(), true)?;
     for recording in recordings {
         let name = format!("{}-{:04x}", recording.place, recording.product);

@@ -1204,7 +1204,7 @@ msgid "The flow was too low when the pumps ran slower, so they then kept at leas
 msgstr ""
 
 #: src/send.rs
-msgid "The full recording with your serial numbers and names stays in {0}. Do not share it."
+msgid "The full recording with your serial numbers and names stays in {0}. Do not share it. You can delete this folder once your copy is sent or you no longer need it."
 msgstr ""
 
 #: src/Linux/claim.rs
@@ -1936,11 +1936,6 @@ msgstr ""
 
 #: src/folder.rs
 msgid "{0}: small pictures behind the names are zero."
-msgstr ""
-
-#. {0} is a device, {1} a file or report
-#: src/folder/check.rs
-msgid "{0}: the copy of {1} differs from what was read, so no copy was made."
 msgstr ""
 
 #: src/folder.rs

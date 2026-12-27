@@ -134,8 +134,9 @@ The full recording holds your serial numbers and names. Do not share it. It
 stays in `~/.local/state/coldplate-collect/` on Linux and
 `%LOCALAPPDATA%\coldplate-collect\` on Windows, even if no copy could be made.
 During the tests, the way back to your settings is there too. Delete the
-folder only after a finished run. Its folder `packages` holds the copies you
-have not sent. Delete one there if you do not want to send it.
+folder only after a finished run. The end page names the recording of your
+run, which you can delete by itself. The folder `packages` holds the copies
+you have not sent. Delete one there if you do not want to send it.
 
 ## Sending
 

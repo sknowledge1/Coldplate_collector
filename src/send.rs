@@ -7,13 +7,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::task::Poll;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::texts::{tr, trf, trn};
 use serde::{Deserialize, Serialize};
 
 use crate::folder;
-use crate::record::{Package, Recording, Time};
+use crate::record::{Clock, Package, Recording, Time};
 use demo::Demo;
 pub(crate) use github::SIGN_IN;
 use github::{Account, CLIENT, Github, Net, PROJECT, Project, Taken, Token, Web};
@@ -178,18 +178,6 @@ struct Kit {
     pace: Duration,
 }
 
-struct Clock(Instant);
-
-impl Time for Clock {
-    fn now(&self) -> Duration {
-        self.0.elapsed()
-    }
-
-    fn wait(&self, time: Duration) {
-        thread::sleep(time);
-    }
-}
-
 impl Kit {
     fn new(demo: bool) -> Self {
         #[cfg(test)]
@@ -202,7 +190,7 @@ impl Kit {
             } else {
                 Box::new(Web::new())
             },
-            time: Box::new(Clock(Instant::now())),
+            time: Box::new(Clock::default()),
             pace: Duration::from_millis(if demo { 50 } else { 1000 }),
         }
     }
@@ -632,7 +620,7 @@ pub(crate) fn waiting() -> Vec<Saved> {
 
 pub(crate) fn kept(folder: &Path) -> String {
     trf(
-        "The full recording with your serial numbers and names stays in {0}. Do not share it.",
+        "The full recording with your serial numbers and names stays in {0}. Do not share it. You can delete this folder once your copy is sent or you no longer need it.",
         &[&folder.display()],
     )
 }
@@ -654,22 +642,7 @@ pub(crate) fn not_saved(error: &io::Error) -> String {
 
 #[cfg(not(test))]
 fn packages() -> Option<PathBuf> {
-    let state = if cfg!(windows) {
-        std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
-    } else {
-        std::env::var_os("XDG_STATE_HOME")
-            .map(PathBuf::from)
-            .filter(|path| path.is_absolute())
-            .or_else(|| Some(std::env::home_dir()?.join(".local/state")))
-    };
-    Some(state?.join("coldplate-collect").join("packages"))
-}
-
-fn create(folder: &Path) -> io::Result<()> {
-    let mut builder = fs::DirBuilder::new();
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-    builder.recursive(true).create(folder)
+    Some(folder::state()?.join("packages"))
 }
 
 fn read_note(folder: &Path) -> io::Result<Note> {
@@ -744,7 +717,7 @@ impl Saved {
         for (path, content) in &package.files {
             let file = folder.join(UPLOAD).join(path);
             if let Some(parent) = file.parent() {
-                create(parent)?;
+                folder::create(parent)?;
             }
             fs::write(file, content)?;
         }

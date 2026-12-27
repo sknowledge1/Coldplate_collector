@@ -7,7 +7,7 @@ use std::sync::{
 use std::time::{Duration, Instant};
 
 use crate::copy::{self, LOST, Source, Tap, arrived, heard};
-use crate::folder::firmware;
+use crate::folder::{feature_name, firmware};
 use crate::record::{Fault, Kind, Recording};
 use crate::{Device, Interface, demo, families, platform};
 
@@ -264,10 +264,7 @@ fn read(
 
 fn result(recording: &Recording, known: bool, opened: bool, copy: bool) -> &'static str {
     let settings = families::of(recording).settings.filter(|_| copy);
-    let read = settings.map(|id| {
-        let name = format!("feature-{id:02x}.bin");
-        recording.files.contains_key(&name)
-    });
+    let read = settings.map(|id| recording.files.contains_key(&feature_name(id)));
     if !known {
         "inventory_only"
     } else if recording.missing.iter().any(|m| m.what.starts_with(LOST)) {

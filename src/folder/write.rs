@@ -4,9 +4,9 @@ use std::ops::Range;
 use coldplate_proto::checksum::report_checksum_is_valid;
 use serde_json::{Value, json};
 
-use super::{About, Packed, Publish, VERSION, feature_name, reactions};
+use super::{AQUAERO_4, About, Packed, Publish, VERSION, feature_name};
 use crate::ask::Answers;
-use crate::families::{self, Counter};
+use crate::families;
 use crate::mask::Mask;
 use crate::record::{Kind, Recording};
 
@@ -57,9 +57,9 @@ pub(super) fn status_lines(lines: &[(u64, u8, Vec<u8>)], status: u8) -> String {
     text
 }
 
-pub(super) type Line = (u64, Option<u8>, Vec<u8>);
+type Line = (u64, Option<u8>, Vec<u8>);
 
-pub(super) fn status_report(last: Option<&Vec<u8>>, what: &Value) -> Option<Vec<u8>> {
+fn status_report(last: Option<&Vec<u8>>, what: &Value) -> Option<Vec<u8>> {
     if let Value::String(whole) = what {
         return bytes(whole);
     }
@@ -103,34 +103,6 @@ fn period(lines: &[(u64, u8, Vec<u8>)], status: u8) -> u64 {
         _ => (gaps[middle - 1] + gaps[middle]).div_ceil(2),
     }
     .max(1)
-}
-
-fn counts(counter: &Counter, little: bool, lines: &[(u64, u8, Vec<u8>)], status: u8) -> bool {
-    let read = |report: &[u8]| {
-        let field = report.get(counter.at..counter.at + counter.size)?;
-        let add = |value: u64, byte: &u8| value << 8 | u64::from(*byte);
-        Some(if little {
-            field.iter().rev().fold(0, add)
-        } else {
-            field.iter().fold(0, add)
-        })
-    };
-    let values: Option<Vec<(u64, u64)>> = lines
-        .iter()
-        .filter(|(_, id, _)| *id == status)
-        .map(|(at, _, report)| Some((*at, read(report)?)))
-        .collect();
-    let Some(values) = values else {
-        return false;
-    };
-    let (Some(first), Some(last)) = (values.first(), values.last()) else {
-        return false;
-    };
-    if values.windows(2).any(|pair| pair[1].1 < pair[0].1) || last.1 == first.1 {
-        return false;
-    }
-    let (time, counted) = (last.0 - first.0, (last.1 - first.1) * counter.step_ms);
-    counted.abs_diff(time) <= time / 50 + 2 * counter.step_ms + 600
 }
 
 fn save_kind(recording: &Recording, kind: Kind, len: usize) -> Kind {
@@ -189,17 +161,6 @@ pub(super) fn device_json(
             (number.to_string(), all.collect())
         })
         .collect();
-    let counters: Vec<Value> = family
-        .counters
-        .iter()
-        .filter(|counter| counts(counter, family.little, &packed.lines, status))
-        .map(|c| json!({"offset": c.at, "size": c.size, "step_ms": c.step_ms}))
-        .collect();
-    let packets: Vec<Value> = family
-        .packets
-        .iter()
-        .map(|p| json!({"kind": p.kind, "id": p.id, "length": p.length}))
-        .collect();
     let changed: Vec<Value> = packed
         .changed
         .iter()
@@ -252,8 +213,6 @@ pub(super) fn device_json(
             json!(kind_text(save.map_or(Kind::Output, |(kind, _)| kind))),
         ),
         ("checksum", json!(if sealed { "crc16_usb" } else { "none" })),
-        ("counters", Value::Array(counters)),
-        ("packets", Value::Array(packets)),
         ("changed", Value::Array(changed)),
         ("missing", Value::Array(missing)),
         ("software", json!(recording.software)),
@@ -280,106 +239,32 @@ pub(super) fn device_json(
     text
 }
 
-fn joined(mut words: Vec<String>) -> String {
-    words.dedup();
-    if words.is_empty() {
-        "none".into()
+pub(super) fn readme(recording: &Recording, about: &About, options: &Publish) -> String {
+    let firmware = match about.firmware {
+        0 => String::from("firmware unknown"),
+        firmware => format!("firmware {firmware}"),
+    };
+    let seen = if options.example {
+        "**Made up** by `--demo`, not a real device,"
     } else {
-        words.join(", ")
-    }
-}
-
-pub(super) fn readme(
-    recording: &Recording,
-    about: &About,
-    packed: &Packed,
-    options: &Publish,
-) -> String {
-    let statuses = packed.lines.len();
-    let seconds = packed.lines.last().map_or(0, |(at, _, _)| at / 1000);
-    let mut why: BTreeMap<&str, usize> = BTreeMap::new();
-    for (_, _, _, len, reason) in &packed.changed {
-        *why.entry(reason.text()).or_default() += len;
-    }
-    let changed = joined(
-        why.iter()
-            .map(|(why, len)| format!("{why} ({len} bytes)"))
-            .collect(),
-    );
-    let missing = joined(
-        packed
-            .missing
-            .iter()
-            .map(|m| format!("{} ({})", m.what, m.why))
-            .collect(),
-    );
+        "**Seen** on a real device"
+    };
     let unexplained = if options.unexplained {
         "Bytes nobody can explain yet are published as read, because the owner agreed to that."
     } else {
-        "Bytes nobody can explain yet are zero. `changed` in `device.json` lists each place."
+        "Bytes nobody can explain yet are zero, or their whole report is left out. `changed` and `missing` in `device.json` list them."
     };
-    let firmware = if about.firmware == 0 {
-        String::from("firmware unknown")
+    let stored = if recording.product == AQUAERO_4 {
+        "The serial number and the names are zero in every status report here. `changed` does not list them.\n"
     } else {
-        format!("firmware {}", about.firmware)
-    };
-    let pages = if recording.pages.is_some() {
-        format!(
-            "| `pages.jsonl` | Pages of the Windows software {}. A line `{{\"page\": …}}` starts a page, \
-             `of` is the entry chosen in its list. Then one line per thing: kind, text, x, y, width, height, state. \
-             Some texts are replaced by `Text1`, `Text2` and so on |\n",
-            recording.software
-        )
-    } else {
-        String::new()
-    };
-    let reactions = if about.tests > 0 {
-        format!(
-            "| `{}` | Tests: {}, writes: {}. Each write with the answer, what a read gave back and the status reports that followed |\n",
-            reactions::FILE,
-            about.tests,
-            packed.reactions.len(),
-        )
-    } else {
-        String::new()
-    };
-    let writes = if about.tests > 0 {
-        "The owner agreed to tests that write. How the device reacts to any other write is **open**."
-    } else {
-        "The collector only read. How the device reacts to writes is **open**."
+        ""
     };
     format!(
-        "# {name}, {firmware}
-
-{seen} on {date}, read with Coldplate's device collector {VERSION} on {system}.
-The serial number is replaced. Names read from the device are replaced by `Name1`, `Name2` and so on.
-A name shown on a page of the Windows software can remain.
-{unexplained}
-
-| File | What it holds |
-|---|---|
-| `device.json` | Model, firmware, report sizes, and what was replaced or left out |
-| `usb-descriptors.bin`, `hid-report-descriptor-*.bin`, `string*.bin`, `bos.bin`, `msos20.bin` | What the device told the USB host |
-| `feature-*.bin` | Its settings, names and other reports, with the replacements listed below |
-| `status.jsonl` | {statuses} reports in {seconds} seconds: the first whole, then the bytes that changed |
-{reactions}{pages}
-Replaced or blanked: {changed}.
-Not in this folder: {missing}.
-
-{writes}
-",
-        name = recording.product_name,
-        seen = if options.example {
-            "**Made up** by `--demo`, not a real device,"
-        } else {
-            "**Seen** on a real device"
-        },
-        date = options.recorded,
-        system = match std::env::consts::OS {
-            "linux" => "Linux",
-            "windows" => "Windows",
-            other => other,
-        },
+        "# {}, {firmware}\n\n\
+         {seen} on {}, read with Coldplate's device collector {VERSION}.\n\
+         The collector replaced the serial numbers and names it found in the reports.\n{stored}\
+         A name shown on a page of the Windows software can remain.\n{unexplained}\n",
+        recording.product_name, options.recorded,
     )
 }
 

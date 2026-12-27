@@ -5,6 +5,7 @@ use coldplate_proto::octo::FlowSensorType;
 use coldplate_proto::{aquastream, aquastream_xt, d5next};
 
 use crate::families::{self, Family, NAME, name_slots};
+use crate::folder::feature_name;
 use crate::record::Recording;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -318,19 +319,17 @@ fn wording(topic: Topic) -> (String, String, Form) {
 }
 
 pub(crate) fn names(recording: &Recording, family: &Family) -> Vec<String> {
-    let Some((names, first)) = family.names.and_then(|n| Some((n, n.outputs?))) else {
-        return Vec::new();
-    };
-    let Some(report) = recording
-        .files
-        .get(&format!("feature-{:02x}.bin", names.report))
+    let Some(report) = family
+        .names
+        .filter(|names| names.outputs)
+        .and_then(|names| recording.files.get(&feature_name(names.report)))
     else {
         return Vec::new();
     };
     let Some(slots) = name_slots(report.len()) else {
         return Vec::new();
     };
-    (first..first + family.outputs)
+    (0..family.outputs)
         .map(|slot| {
             let at = slots.first + slot * NAME;
             families::name(&report[at..at + NAME])

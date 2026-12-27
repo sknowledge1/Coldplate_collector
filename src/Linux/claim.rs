@@ -15,7 +15,7 @@ use crate::texts::{tr, trf};
 use coldplate_proto::devices::USB_VENDOR_ID;
 use serde::{Deserialize, Serialize};
 
-use crate::record::{Fault, Link, Time};
+use crate::record::{Clock, Fault, Link, Time};
 use crate::trial::keep::{
     Choice, GAP, How, Keep, Kept, Login, Program, RESTORE, Restored, restore, standing, stem,
     unfinished,
@@ -900,23 +900,6 @@ pub(crate) fn started_for_restore() -> Option<bool> {
         return None;
     };
     Some(done)
-}
-
-pub(crate) struct Clock(Instant);
-
-impl Default for Clock {
-    fn default() -> Self {
-        Self(Instant::now())
-    }
-}
-
-impl Time for Clock {
-    fn now(&self) -> Duration {
-        self.0.elapsed()
-    }
-    fn wait(&self, time: Duration) {
-        std::thread::sleep(time);
-    }
 }
 
 #[cfg(test)]

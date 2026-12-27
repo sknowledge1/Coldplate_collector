@@ -464,7 +464,7 @@ fn a_browser_upload_is_not_sent_again() {
 fn cancelling_stops_before_anything_is_created() {
     let github = Pretend::new();
     let mut kit = stand_in();
-    kit.time = Box::new(Clock(Instant::now()));
+    kit.time = Box::new(Clock::default());
     let sending = Sending::with(kit, &package(), None);
     assert!(matches!(sending.wait(), Some(Stage::Code { .. })));
     sending.cancel();
