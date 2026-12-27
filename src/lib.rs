@@ -295,6 +295,43 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_real_report_names_both_devices_and_nothing_private() {
+        let mut run = collect::Run::start(collect::Plan {
+            demo: true,
+            ..Default::default()
+        });
+        let mut devices = loop {
+            if let Some(done) = run.poll() {
+                break done.devices;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        };
+        for device in &mut devices {
+            device.key = String::from("/home/ben/dev/hidraw3");
+        }
+        let mut out = Vec::new();
+        print(Options::default(), None, devices, &mut out).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        assert!(
+            text.contains(", QUADRO, firmware 1034, readings\n"),
+            "{text}"
+        );
+        assert!(text.contains(", OCTO, firmware 1021, readings\n"), "{text}");
+        assert!(text.contains("\"example\": false"));
+        assert!(!text.contains("example only"));
+        let mut private = ["/home", "hidraw", "Radiator", "Front fan"]
+            .map(String::from)
+            .to_vec();
+        for recording in demo::recordings() {
+            private.extend(recording.serial.split('-').map(String::from));
+        }
+        assert_eq!(private.len(), 8);
+        for word in private {
+            assert!(!text.contains(&word), "{word}: {text}");
+        }
+    }
+
+    #[test]
     fn a_report_holds_the_structure_of_a_backup_but_not_its_contents() {
         let path = std::env::temp_dir().join(format!("coldplate-outline-{}", std::process::id()));
         let xml = "<DeviceBackup><DeviceType>octo</DeviceType><Software>1021</Software>\

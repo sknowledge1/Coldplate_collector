@@ -377,6 +377,44 @@ mod tests {
         }
     }
 
+    struct StatusOnly(Option<(Kind, u8)>);
+
+    impl Reader for StatusOnly {
+        fn input(&mut self) -> Result<Option<Vec<u8>>, ()> {
+            Ok(match self.0 {
+                Some((Kind::Feature, _)) => None,
+                Some((_, id)) => Some(vec![id; 64]),
+                None => Some(vec![1; 64]),
+            })
+        }
+
+        fn feature(&self, id: u8, len: usize) -> Result<Vec<u8>, Fault> {
+            assert_eq!(self.0, Some((Kind::Feature, id)), "not the status");
+            Ok(vec![id; len])
+        }
+    }
+
+    #[test]
+    fn a_report_asks_every_model_for_its_status_and_nothing_else() {
+        for family in families::FAMILIES {
+            let listed = (0..=12).map(|id| (Kind::Feature, id, 64)).collect();
+            let source = |_| Source {
+                recording: Recording {
+                    product: family.product,
+                    product_name: family.key.into(),
+                    interface: 1,
+                    reports: BTreeMap::from([(1, listed)]),
+                    ..Recording::default()
+                },
+                reader: Some(Box::new(StatusOnly(family.status))),
+            };
+            let mut device = Device::new(family.product);
+            let stop = AtomicBool::new(false);
+            read(&mut device, source, 1, &Plan::default(), &stop, |_| {});
+            assert_eq!(device.result, "readings", "{}", family.key);
+        }
+    }
+
     #[test]
     fn a_model_whose_status_is_not_known_yet_counts_as_read() {
         let status = Some(Some(b"Radiator and more".to_vec()));
