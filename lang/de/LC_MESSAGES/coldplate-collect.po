@@ -469,8 +469,8 @@ msgid "GitHub no longer accepts this version of the collector. Download the late
 msgstr "GitHub akzeptiert diese Version des Gerätesammlers nicht mehr. Laden Sie die neueste herunter oder laden Sie die Dateien im Browser hoch."
 
 #: src/send.rs
-msgid "GitHub will ask you to give the collector write access to all your public repositories. There is no smaller choice for this kind of sign-in. The collector uses the access once and keeps no password or key. The files go through a public copy of the project that GitHub makes in your account."
-msgstr "GitHub wird Sie bitten, dem Gerätesammler Schreibzugriff auf alle Ihre öffentlichen Repositorys zu geben. Eine engere Auswahl gibt es bei dieser Art der Anmeldung nicht. Der Gerätesammler nutzt den Zugriff einmal und behält weder Passwort noch Schlüssel. Die Dateien gehen über eine öffentliche Kopie des Projekts, die GitHub in Ihrem Konto anlegt."
+msgid "GitHub will ask you to give the collector write access to all your public repositories. There is no smaller choice for this kind of sign-in. The collector uses the access once and keeps no password or key. Unless you own the project, the files go through a public copy of it that GitHub makes in your account."
+msgstr "GitHub wird Sie bitten, dem Gerätesammler Schreibzugriff auf alle Ihre öffentlichen Repositorys zu geben. Eine engere Auswahl gibt es bei dieser Art der Anmeldung nicht. Der Gerätesammler nutzt den Zugriff einmal und behält weder Passwort noch Schlüssel. Wenn das Projekt nicht Ihnen gehört, gehen die Dateien über eine öffentliche Kopie davon, die GitHub in Ihrem Konto anlegt."
 
 #. {0} and {1} are numbers of files
 #: src/send.rs

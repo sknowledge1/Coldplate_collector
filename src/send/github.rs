@@ -592,7 +592,6 @@ impl<'a> Github<'a> {
         token: &Token,
         account: &Account,
     ) -> Result<Project, Problem> {
-        (self.tell)(Doing::Copy);
         let mut owner = project.name.split('/');
         if owner
             .next()
@@ -600,6 +599,7 @@ impl<'a> Github<'a> {
         {
             return Ok(project.clone());
         }
+        (self.tell)(Doing::Copy);
         let path = format!("/repos/{}/forks", project.name);
         self.write(path, token, &json!({"default_branch_only": true}))
             .map_err(|problem| match problem {
@@ -708,20 +708,21 @@ impl<'a> Github<'a> {
         let git = |what: &str| format!("/repos/{fork}/git/{what}");
         let base: Commit = self.read(git(&format!("commits/{start}")), Some(token))?;
         let mut blobs: BTreeMap<&[u8], String> = BTreeMap::new();
-        let binary: BTreeSet<&[u8]> = package
-            .files
-            .iter()
-            .map(|(_, content)| content.as_slice())
-            .filter(|content| text_of(content).is_none())
-            .collect();
-        let of = binary.len();
-        for (done, content) in binary.into_iter().enumerate() {
-            (self.tell)(Doing::Files { done, of });
-            let body = json!({"content": STANDARD.encode(content), "encoding": "base64"});
-            let blob: Object = self.write(git("blobs"), token, &body)?;
-            blobs.insert(content, blob.sha);
+        let of = package.files.len();
+        let mut done = 0;
+        for (_, content) in &package.files {
+            if text_of(content).is_some() {
+                continue;
+            }
+            if !blobs.contains_key(content.as_slice()) {
+                (self.tell)(Doing::Files { done, of });
+                let body = json!({"content": STANDARD.encode(content), "encoding": "base64"});
+                let blob: Object = self.write(git("blobs"), token, &body)?;
+                blobs.insert(content, blob.sha);
+            }
+            done += 1;
         }
-        (self.tell)(Doing::Files { done: of, of });
+        (self.tell)(Doing::Files { done, of });
         let entries: Vec<Value> = package
             .files
             .iter()
@@ -739,6 +740,7 @@ impl<'a> Github<'a> {
             token,
             &json!({"base_tree": base.tree.sha, "tree": entries}),
         )?;
+        (self.tell)(Doing::Files { done: of, of });
         let person = json!({
             "name": account.login,
             "email": format!("{}+{}@users.noreply.github.com", account.id, account.login),

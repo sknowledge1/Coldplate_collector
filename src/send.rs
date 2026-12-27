@@ -387,7 +387,7 @@ impl Worker {
 
 pub(crate) fn rights() -> String {
     tr(
-        "GitHub will ask you to give the collector write access to all your public repositories. There is no smaller choice for this kind of sign-in. The collector uses the access once and keeps no password or key. The files go through a public copy of the project that GitHub makes in your account.",
+        "GitHub will ask you to give the collector write access to all your public repositories. There is no smaller choice for this kind of sign-in. The collector uses the access once and keeps no password or key. Unless you own the project, the files go through a public copy of it that GitHub makes in your account.",
     )
 }
 
