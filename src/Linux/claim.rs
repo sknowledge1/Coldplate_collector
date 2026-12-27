@@ -713,12 +713,12 @@ fn put_back(kept: &Kept, link: &mut dyn Link, keep: &Keep, how: How) -> Result<R
         _ = link.set_feature(&base.safe);
         clock.wait(GAP);
     }
-    let (end, _) = restore(kept, link, &clock, how)?;
+    let (end, _, sure) = restore(kept, link, &clock, how)?;
     match end {
         Restored::Standing => {}
         Restored::Ask(_) if how.by_hand => {}
         Restored::Ask(_) => keep.mark_asked(kept)?,
-        _ => keep.settle(base.product, &base.serial)?,
+        _ => keep.end(base.product, &base.serial, sure)?,
     }
     Ok(end)
 }
@@ -772,7 +772,7 @@ pub(crate) fn give_back(kept: &Kept) {
 }
 
 pub(crate) fn discard(kept: &Kept, keep: &Keep) -> Result<(), String> {
-    keep.settle(kept.baseline.product, &kept.baseline.serial)?;
+    keep.set_aside(kept.baseline.product, &kept.baseline.serial)?;
     if !keep.waits() {
         login(&config(), None).remove();
     }

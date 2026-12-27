@@ -550,7 +550,7 @@ impl Runner<'_> {
         } else {
             Write::Output(report)
         };
-        self.send(i, test, write, &[], None)?;
+        let answer = self.send(i, test, write, &[], None)?;
         self.wait(EACH)?;
         let settings = self.read(i, false)?;
         let names = self.read(i, true)?;
@@ -559,8 +559,8 @@ impl Runner<'_> {
             return Err(Halt::Unit(tr("The device stored something else.")));
         }
         match &mut cell.log {
-            Some(log) => log.add(What::Saved, &[]).map_err(Halt::Unit),
-            None => Ok(()),
+            Some(log) if answer == Answer::Ok => log.add(What::Saved, &[]).map_err(Halt::Unit),
+            _ => Ok(()),
         }
     }
 

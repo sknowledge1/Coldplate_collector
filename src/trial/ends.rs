@@ -155,7 +155,7 @@ impl Runner<'_> {
             held: true,
             ..How::default()
         };
-        let (end, steps) = keep::restore(&kept, cell.unit.link.as_mut(), self.time, how)?;
+        let (end, steps, sure) = keep::restore(&kept, cell.unit.link.as_mut(), self.time, how)?;
         cell.steps.extend(steps.into_iter().map(|mut step| {
             step.at += since;
             step
@@ -166,7 +166,7 @@ impl Runner<'_> {
             self.warn();
             return Err(standing());
         }
-        keep.settle(cell.unit.product, &cell.unit.serial)
+        keep.end(cell.unit.product, &cell.unit.serial, sure)
     }
 
     pub(super) fn leave(&mut self, i: usize, keep: &Keep) {
