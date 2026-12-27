@@ -1038,7 +1038,7 @@ The GNU General Public License does not permit incorporating your program into p
 Used by, under each copyright line:
 
 - Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>
-  - coldplate-collect 0.7.0, https://github.com/sknowledge1/Coldplate_collector
+  - coldplate-collect 0.8.0, https://github.com/sknowledge1/Coldplate_collector
 - Copyright © 2007 Free Software Foundation, Inc. <https://fsf.org/>
   - coldplate-device 0.9.0, https://github.com/sknowledge1/Coldplate
   - coldplate-i18n 0.9.0, https://github.com/sknowledge1/Coldplate
@@ -1594,9 +1594,9 @@ Used by, under each copyright line:
   - rustix 1.1.6, https://github.com/bytecodealliance/rustix
   - rustversion 1.0.23, https://github.com/dtolnay/rustversion
   - semver 1.0.28, https://github.com/dtolnay/semver
-  - serde 1.0.229, https://github.com/serde-rs/serde
-  - serde_core 1.0.229, https://github.com/serde-rs/serde
-  - serde_derive 1.0.229, https://github.com/serde-rs/serde
+  - serde 1.0.230, https://github.com/serde-rs/serde
+  - serde_core 1.0.230, https://github.com/serde-rs/serde
+  - serde_derive 1.0.230, https://github.com/serde-rs/serde
   - serde_json 1.0.157, https://github.com/serde-rs/json
   - serde_repr 0.1.21, https://github.com/dtolnay/serde-repr
   - siphasher 1.0.4, https://github.com/jedisct1/rust-siphash

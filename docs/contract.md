@@ -48,8 +48,8 @@ AppImage's temporary mount, which is gone after a restart.
 | `COLDPLATE_COLLECT_RESTORE=1` | The login start sets it. The collector restores settings and exits, whatever its other options. With `--status` it only answers |
 | `COLDPLATE_COLLECT_GUARD` | Set by the collector for its own second process |
 
-Coldplate 0.8.0 writes its login start with the first variable, in one of
-three forms:
+Coldplate 0.8.0 and 0.9.0 write their login start with the first variable,
+in one of three forms:
 
 | Tests started from | The login start runs |
 |---|---|
