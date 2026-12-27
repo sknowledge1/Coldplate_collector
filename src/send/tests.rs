@@ -107,6 +107,23 @@ fn done(sending: &Sending) -> (String, bool) {
     }
 }
 
+fn told(sending: &Sending) -> Vec<Doing> {
+    let mut told = vec![];
+    loop {
+        match sending.wait().expect("the run goes on") {
+            Stage::Check { .. } => sending.agree(),
+            Stage::Working(doing) => told.push(doing),
+            Stage::Done { .. } | Stage::Failed(_) => return told,
+            Stage::Code { .. } => {}
+        }
+    }
+}
+
+fn counts(done: &[usize]) -> Vec<Doing> {
+    let of = package().files.len();
+    done.iter().map(|&done| Doing::Files { done, of }).collect()
+}
+
 fn folder(name: &str) -> PathBuf {
     let folder =
         std::env::temp_dir().join(format!("coldplate-collect-{name}-{}", std::process::id()));
@@ -179,7 +196,7 @@ fn a_package_becomes_one_pull_request() {
     );
     assert_eq!(told.first(), Some(&Doing::Copy));
     assert_eq!(told.last(), Some(&Doing::Request));
-    assert!(told.contains(&Doing::Files { done: 2, of: 2 }));
+    assert_eq!(told[1..told.len() - 1], counts(&[0, 1, 3, 6]));
     assert!(sending.wait().is_none());
 
     let world = github.world();
@@ -317,10 +334,20 @@ fn the_projects_owner_needs_no_copy() {
     let github = Pretend::new();
     github.world().login = "sknowledge1";
     github.world().branches.insert("main".into(), BASE.into());
-    assert!(!done(&github.send(&package())).1);
+    let told = told(&github.send(&package()));
+    assert!(!told.contains(&Doing::Copy), "{told:?}");
+    assert_eq!(told.last(), Some(&Doing::Request));
     let world = github.world();
     assert_eq!(world.asked(&format!("{UP}/forks")), 0);
     assert_eq!((world.pulls.len(), world.branches.len()), (1, 2));
+}
+
+#[test]
+fn the_count_is_full_only_when_the_text_files_are_there() {
+    let github = Pretend::new();
+    github.fail("/git/trees", 422, "", json!({"message": "Made up"}));
+    let told = told(&github.send(&package()));
+    assert_eq!(told[1..], counts(&[0, 1, 3]));
 }
 
 #[test]

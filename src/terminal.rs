@@ -600,7 +600,7 @@ mod tests {
         talk.share(Saved::unsaved(&package), false).unwrap();
         assert_eq!(opened(), ["https://github.com/login/device"; 2]);
         let said = String::from_utf8(talk.output).unwrap();
-        assert!(said.contains("public copy of the project"), "{said}");
+        assert!(said.contains("Unless you own the project"), "{said}");
         assert!(said.contains("Nothing was sent."), "{said}");
         assert!(said.contains("Your pull request: https://github.com/sknowledge1"));
         let world = github.world();
