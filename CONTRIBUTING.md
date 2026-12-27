@@ -10,11 +10,26 @@ To share a copy of your devices, you need no code. Follow the
   real devices, and looks, words and keys.
 - Keep [the contract with Coldplate](docs/contract.md). Options are only added.
 
+## Build from source
+
+You need Linux, Podman and [Coldplate's development container](https://github.com/sknowledge1/Coldplate#build-from-source).
+Both builds write to `dist/`.
+
+- On Linux, run `packaging/linux/build.sh`.
+- For Windows, the container needs `mingw64-gcc` and `mingw64-binutils`.
+  Run `tools/dev rustup target add x86_64-pc-windows-gnu`, then
+  `packaging/windows/build.sh`. Keep `dist/coldplate-collect-licenses/`
+  with the executable.
+
+The [window and report code](src) shares Coldplate's protocol libraries.
+Cargo downloads them at the commit [Cargo.toml](Cargo.toml) names. The
+[Linux](src/Linux) and [Windows](src/Windows) folders hold the device readers.
+
 ## Check a change
 
 [Coldplate's container](https://github.com/sknowledge1/Coldplate#build-from-source)
 has all the tools, apart from the Windows ones under
-[Build from source](README.md#build-from-source). `tools/dev` runs a command
+[Build from source](#build-from-source). `tools/dev` runs a command
 in it.
 
 ```sh
@@ -64,7 +79,7 @@ After dependencies change, run `tools/third-party-notices.sh`.
 [about.toml](about.toml) and [deny.toml](deny.toml) hold the allowed licences.
 The Boost Software License 1.0 is allowed only for `clipboard-win` and
 `error-code` on Windows. Keep the [notices](THIRD-PARTY-NOTICES.txt) with the
-programs.
+programs. See the [font licence](ui/fonts/LICENSE-NotoSans.txt).
 
 The collector is under the GNU General Public License, version 3 or later,
 and so is your contribution.
