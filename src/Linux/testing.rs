@@ -391,9 +391,8 @@ impl Tests {
     }
 
     pub fn told(&self) -> Vec<(String, Vec<String>)> {
-        let tested = |offer: &&Offer| offer.done.is_some();
         let mut told = Vec::new();
-        for offer in self.offers.iter().filter(tested) {
+        for offer in &self.offers {
             let Some(done) = &offer.done else { continue };
             let mut lines = vec![if done.kept {
                 tr("The results of the earlier run are kept.")
