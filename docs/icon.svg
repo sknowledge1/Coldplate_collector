@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32">
+  <title>Coldplate Device Collector</title>
+  <path fill="#D88E61" d="M8 8l3 3-4 4v6l4 4h10l4-4v-6l-4-4 3-3 6 6v10l-6 6H8l-6-6V14Z"/>
+  <path fill="#283B3D" d="M10 10l6 6 6-6 4 4v8l-4 4H10l-4-4v-8Z"/>
+  <path fill="#81B7B5" d="M6 20c6-5 14 5 20 0v2l-4 4H10l-4-4Z"/>
+  <path fill="#81B7B5" d="M13 1h6v6h4l-7 7-7-7h4Z"/>
+</svg>
