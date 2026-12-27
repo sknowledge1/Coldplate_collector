@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 use serde_json::{Map, Number, Value, json};
 
@@ -380,7 +380,7 @@ impl View {
 
 #[derive(Default)]
 pub(crate) struct Sheet {
-    ghosts: BTreeMap<usize, usize>,
+    ghosts: BTreeSet<usize>,
     size: usize,
 }
 
@@ -390,9 +390,9 @@ impl Sheet {
             self.ghosts.clear();
             self.size = rows.len();
         }
-        for at in 0..rows.len() {
-            if view.ghost(&rows[at]) {
-                self.ghosts.insert(at, below(rows, at).len());
+        for (at, row) in rows.iter().enumerate() {
+            if view.ghost(row) {
+                self.ghosts.insert(at);
             }
         }
     }
@@ -406,7 +406,7 @@ impl Sheet {
             if let Some(area) = &mut row.area {
                 area.y += view.scrolled;
             }
-            if self.ghosts.contains_key(&at) || row.area.is_some_and(|area| area.y >= end) {
+            if self.ghosts.contains(&at) || row.area.is_some_and(|area| area.y >= end) {
                 at += 1 + below(rows, at).len();
                 continue;
             }

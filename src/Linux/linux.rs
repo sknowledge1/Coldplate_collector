@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, fs, path::Path, time::Duration};
+use std::{fs, path::Path, time::Duration};
 
 use coldplate_device::{
     hidraw::{self, Hidraw},
@@ -55,18 +55,11 @@ impl Interface {
 
 pub(super) fn discover() -> Vec<Target> {
     let nodes = hidraw::nodes(USB_VENDOR_ID).unwrap_or_default();
-    let mut found = BTreeMap::new();
-    for device in usbfs::usb_devices(USB_VENDOR_ID).unwrap_or_default() {
-        found.insert(device.port, device.product_id);
-    }
-    for node in &nodes {
-        if !node.usb_device().is_empty() {
-            found.insert(node.usb_device().into(), node.product_id);
-        }
-    }
+    let found = usbfs::usb_devices(USB_VENDOR_ID).unwrap_or_default();
     found
         .into_iter()
-        .map(|(port, pid)| {
+        .map(|seen| {
+            let (port, pid) = (seen.port, seen.product_id);
             let mut device = Device::new(pid);
             device.key = format!("{port}-{pid}");
             let base = Path::new(USB).join(&port);

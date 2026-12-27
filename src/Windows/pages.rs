@@ -5,7 +5,7 @@ use std::thread::sleep;
 use std::time::Duration;
 
 use crate::texts::{tr, tr_later, trf};
-use serde_json::{Map, Value};
+use serde_json::{Value, json};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
@@ -784,12 +784,11 @@ impl<'a> Software<'a> {
 }
 
 fn head(page: &str, of: &str) -> Value {
-    let mut head = Map::new();
-    head.insert("page".into(), page.into());
+    let mut head = json!({"page": page});
     if !of.is_empty() {
-        head.insert("of".into(), of.into());
+        head["of"] = of.into();
     }
-    Value::Object(head)
+    head
 }
 
 fn entries(shot: &Shot, list: &str) -> Vec<(usize, bool)> {

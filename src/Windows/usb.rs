@@ -218,17 +218,7 @@ fn raw(handle: &OwnedHandle) -> HANDLE {
     HANDLE(handle.as_raw_handle())
 }
 
-#[derive(Clone, Copy)]
-enum Request {
-    Descriptor,
-    Feature,
-}
-
-fn request(handle: &OwnedHandle, what: Request, data: &mut [u8]) -> windows::core::Result<usize> {
-    let code = match what {
-        Request::Descriptor => IOCTL_USB_GET_DESCRIPTOR_FROM_NODE_CONNECTION,
-        Request::Feature => GET_FEATURE,
-    };
+fn request(handle: &OwnedHandle, code: u32, data: &mut [u8]) -> windows::core::Result<usize> {
     let mut got = 0;
     let size = data.len() as u32;
     let data: *mut c_void = data.as_mut_ptr().cast();
@@ -331,7 +321,8 @@ impl Hub {
         data[6..8].copy_from_slice(&[index, kind]);
         data[8..10].copy_from_slice(&language.to_le_bytes());
         data[10..12].copy_from_slice(&length.to_le_bytes());
-        let got = request(&self.handle, Request::Descriptor, &mut data).ok()?;
+        let code = IOCTL_USB_GET_DESCRIPTOR_FROM_NODE_CONNECTION;
+        let got = request(&self.handle, code, &mut data).ok()?;
         data.truncate(got);
         let answer = data.split_off(HEAD.min(got));
         (answer.len() >= 2 && answer[1] == kind).then_some(answer)
@@ -461,7 +452,7 @@ impl Hid {
     pub fn feature(&self, id: u8) -> Result<Vec<u8>, Fault> {
         let mut data = vec![0u8; self.longest_feature.max(1)];
         data[0] = id;
-        let got = request(&self.control, Request::Feature, &mut data).map_err(|e| fault(&e))?;
+        let got = request(&self.control, GET_FEATURE, &mut data).map_err(|e| fault(&e))?;
         data.truncate(got);
         Ok(data)
     }

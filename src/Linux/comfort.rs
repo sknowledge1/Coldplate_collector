@@ -1,10 +1,11 @@
+use std::cell::Cell;
 use std::fs;
 use std::io::Read;
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::texts::tr;
@@ -15,17 +16,12 @@ use crate::trial::safety::Heat;
 
 const AGAIN: Duration = Duration::from_secs(2);
 
-struct Asked {
-    at: Instant,
-    heat: Heat,
-}
-
 pub(crate) struct Thermometer {
     processors: Vec<PathBuf>,
     graphics: Vec<PathBuf>,
     nvidia: Arc<AtomicI32>,
     stop: Arc<AtomicBool>,
-    last: Mutex<Option<Asked>>,
+    last: Cell<Option<(Instant, Heat)>>,
 }
 
 impl Thermometer {
@@ -35,7 +31,7 @@ impl Thermometer {
             graphics: Vec::new(),
             nvidia: Arc::default(),
             stop: Arc::default(),
-            last: Mutex::new(None),
+            last: Cell::default(),
         };
         for chip in fs::read_dir("/sys/class/hwmon")
             .into_iter()
@@ -75,11 +71,10 @@ impl Thermometer {
     }
 
     pub fn read(&self) -> Heat {
-        let Ok(mut last) = self.last.lock() else {
-            return Heat::default();
-        };
-        if let Some(asked) = last.as_ref().filter(|asked| asked.at.elapsed() < AGAIN) {
-            return asked.heat;
+        if let Some((at, heat)) = self.last.get()
+            && at.elapsed() < AGAIN
+        {
+            return heat;
         }
         let highest = |files: &[PathBuf]| {
             files
@@ -93,10 +88,7 @@ impl Thermometer {
             processor: highest(&self.processors),
             graphics: highest(&self.graphics).max(nvidia),
         };
-        *last = Some(Asked {
-            at: Instant::now(),
-            heat,
-        });
+        self.last.set(Some((Instant::now(), heat)));
         heat
     }
 }
