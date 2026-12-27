@@ -2038,6 +2038,11 @@ msgstr "{0}: Bytes, die noch niemand erklären kann, sind auf null gesetzt."
 msgid "{0}: left out {1}, {2}."
 msgstr "{0}: {1} ausgelassen, {2}."
 
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: left out, because this program does not know the model yet. Make a text report instead of a copy to tell us about it."
+msgstr "{0}: ausgelassen, weil dieses Programm das Modell noch nicht kennt. Erstellen Sie statt der Kopie einen Textbericht, um uns davon zu berichten."
+
 #. {0} is a device, {1} the names that were replaced; keep Name1
 #: src/folder.rs
 msgid "{0}: neutral names such as Name1 stand in for: {1}"

@@ -182,6 +182,9 @@ Pages**. Pages that were already read stay in your copy.
 
 ## If a device is missing
 
+A copy leaves out a model the collector does not know yet and names it.
+Make [a text report](#the-text-report) of it instead.
+
 A copy of some of your devices helps too. Choose **Try Again** or check
 [Linux USB access](https://github.com/sknowledge1/Coldplate#install). You can also
 [describe your device on #68](https://github.com/sknowledge1/Coldplate/issues/68).

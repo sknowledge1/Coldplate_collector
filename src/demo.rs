@@ -32,7 +32,7 @@ const MODELS: [Model; 2] = [
     Model {
         product: 0xf00d,
         name: "QUADRO",
-        serial: (4660, 22136),
+        serial: (12345, 6789),
         firmware: 1034,
         save: Kind::Feature,
         settings: 961,
@@ -48,7 +48,7 @@ const MODELS: [Model; 2] = [
     Model {
         product: 0xf011,
         name: "OCTO",
-        serial: (4660, 22137),
+        serial: (12345, 6790),
         firmware: 1021,
         save: Kind::Output,
         settings: 1631,

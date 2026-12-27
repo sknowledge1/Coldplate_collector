@@ -74,11 +74,11 @@ fn a_copy_holds_neither_serial_numbers_nor_names() {
     let asked = questions(&recordings);
     answers.expect(&asked);
     let light = asked.iter().find(|q| q.help.contains("pulsing")).unwrap();
-    answers.give(light, &Reply::Text("blue, serial 04660-22136".into()));
+    answers.give(light, &Reply::Text("blue, serial 12345-06789".into()));
     let package = public(&recordings, &answers, &options()).unwrap();
     for (path, data) in &package.files {
         let text = String::from_utf8_lossy(data);
-        for word in ["04660", "4660-", "22136", "Front", "Radiator", "12345678"] {
+        for word in ["12345", "06789", "-6789", "Front", "Radiator", "30391a85"] {
             assert!(!text.contains(word), "{path} holds {word}");
         }
     }
@@ -485,6 +485,30 @@ fn a_second_unit_gets_the_next_number_and_a_left_out_device_stays_masked() {
 }
 
 #[test]
+fn a_model_nobody_knows_yet_is_left_out_of_the_copy_and_named() {
+    let mut recordings = demo::recordings();
+    recordings[0].product = 0x1234;
+    recordings[0].product_name = "Something new".into();
+    let quadro = recordings[0].stream[0].1[3..7].to_vec();
+    for (_, report) in &mut recordings[1].stream {
+        report[0x45..0x49].copy_from_slice(&quadro);
+    }
+    let package = public(&recordings, &Answers::default(), &options()).unwrap();
+    let left_out = |line: &&String| line.starts_with("Something new: left out");
+    assert_eq!(package.changes.iter().filter(left_out).count(), 1);
+    let all = package.files.iter().map(|(name, _)| name);
+    assert!(all.clone().any(|name| name.starts_with("fixtures/octo-")));
+    assert!(!all.clone().any(|name| name.contains("something")));
+    let text = String::from_utf8(file(&package, "fixtures/octo-1021/status.jsonl").to_vec());
+    let lines = read_status(&text.unwrap()).unwrap();
+    assert!(lines.iter().all(|line| line.2[0x45..0x49] != quadro[..]));
+    let serial = recordings[0].serial.as_bytes();
+    let shows = |data: &[u8]| data.windows(serial.len()).any(|part| part == serial);
+    assert!(!package.files.iter().any(|(_, data)| shows(data)));
+    assert!(public(&recordings[..1], &Answers::default(), &options()).is_err());
+}
+
+#[test]
 fn a_unit_with_a_folder_gets_no_second_copy() {
     let mut options = Publish {
         existing: Some(vec!["fixtures/octo-1021/device.json".into()]),
@@ -624,7 +648,7 @@ fn pages_hold_no_names_serials_or_private_words() {
         json!(["text", "Service/Computer/Radiator left", 1, 2, 3, 4]),
         json!(["text", "Runs on WORKBENCH", 1, 2, 3, 4]),
         json!({"page": "System"}),
-        json!(["text", "04660-22137", 1, 2, 3, 4]),
+        json!(["text", "12345-06790", 1, 2, 3, 4]),
         json!(["text", "Device description", 1, 2, 3, 4, {"value": "Kim’s desk"}]),
     ];
     let octo = recordings.iter_mut().find(|r| r.product == 0xf011).unwrap();
