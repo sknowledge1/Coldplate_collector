@@ -361,6 +361,12 @@ impl Login {
         unit.parent().map_or(Ok(()), sync)
     }
 
+    pub fn remove_unless(&self, waits: bool) {
+        if !waits {
+            self.remove();
+        }
+    }
+
     pub fn remove(&self) {
         for path in [self.wanted(), self.unit(), self.entry()] {
             _ = fs::remove_file(path);
