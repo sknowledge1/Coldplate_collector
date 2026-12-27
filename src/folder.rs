@@ -122,26 +122,6 @@ fn unit(model: &str, firmware: u16, taken: &BTreeSet<String>, mut unit: u32) -> 
     }
 }
 
-fn model(recording: &Recording, family: &Family) -> String {
-    if family.known() {
-        return family.key.into();
-    }
-    let mut key = String::new();
-    for c in recording.product_name.to_lowercase().chars() {
-        if c.is_ascii_alphanumeric() {
-            key.push(c);
-        } else if !key.is_empty() && !key.ends_with('_') {
-            key.push('_');
-        }
-    }
-    let key = key.trim_end_matches('_');
-    if key.is_empty() {
-        format!("device_{:04x}", recording.product)
-    } else {
-        key.into()
-    }
-}
-
 fn firmware(recording: &Recording) -> u16 {
     let family = families::of(recording);
     let first = family.status.and_then(|(_, id)| {
@@ -604,7 +584,16 @@ pub(crate) fn public(
         if options.leave_out.contains(&recording.place) {
             continue;
         }
+        let name = ask::label(recordings, recording);
         let family = families::of(recording);
+        if !family.known() {
+            // i18n: {0} is a device
+            package.changes.push(trf(
+                "{0}: left out, because this program does not know the model yet. Make a text report instead of a copy to tell us about it.",
+                &[&name],
+            ));
+            continue;
+        }
         let known = options.same_unit.get(&recording.place);
         let published = known.map(|folder| -> Files {
             let own = |path: &str| Some(path.strip_prefix(&format!("fixtures/{folder}/"))?.into());
@@ -613,7 +602,7 @@ pub(crate) fn public(
                 .collect()
         });
         let mut packed = pack(recording, &mask, options.unexplained, published.as_ref());
-        let model = model(recording, family);
+        let model = family.key.to_owned();
         let firmware = firmware(recording);
         let (unit, folder) = known.map_or_else(
             || unit(&model, firmware, &taken, first),
@@ -621,7 +610,7 @@ pub(crate) fn public(
         );
         taken.insert(folder.clone());
         let mut about = About {
-            name: ask::label(recordings, recording),
+            name,
             folder,
             new: known.is_none(),
             unit,

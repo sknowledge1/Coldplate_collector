@@ -163,7 +163,6 @@ pub(super) fn device_json(
         present(family.settings),
         present(family.names.map(|n| n.report)),
     );
-    let settings = settings.or_else(|| present((!family.known()).then_some(3)));
     let save = family
         .save
         .map(|(kind, data)| (save_kind(recording, kind, data.len()), data));

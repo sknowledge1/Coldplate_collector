@@ -1,6 +1,6 @@
 use crate::texts::{tr, trf};
 
-use super::{Publish, feature_id, firmware, model, reactions};
+use super::{Publish, feature_id, firmware, reactions};
 use crate::copy::playable;
 use crate::record::Recording;
 use crate::{ask, families};
@@ -52,7 +52,7 @@ pub(crate) fn known(recordings: &[Recording], options: &Publish) -> Vec<Known> {
         .iter()
         .filter(|recording| !options.leave_out.contains(&recording.place))
         .filter_map(|recording| {
-            let model = model(recording, families::of(recording));
+            let model = families::of(recording).key;
             let first = format!("{model}-{}", firmware(recording));
             let same = |folder: &String| {
                 let unit = folder.strip_prefix(&first);
@@ -95,7 +95,7 @@ pub(crate) fn without_pages(recordings: &[Recording], options: &Publish) -> Vec<
         return Vec::new();
     }
     let has_pages = |recording: &Recording| {
-        let start = format!("fixtures/{}-", model(recording, families::of(recording)));
+        let start = format!("fixtures/{}-", families::of(recording).key);
         let mut paths = options.there().iter();
         paths.any(|path| path.starts_with(&start) && path.ends_with("/pages.jsonl"))
     };

@@ -2025,6 +2025,11 @@ msgstr ""
 msgid "{0}: left out {1}, {2}."
 msgstr ""
 
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: left out, because this program does not know the model yet. Make a text report instead of a copy to tell us about it."
+msgstr ""
+
 #. {0} is a device, {1} the names that were replaced; keep Name1
 #: src/folder.rs
 msgid "{0}: neutral names such as Name1 stand in for: {1}"
