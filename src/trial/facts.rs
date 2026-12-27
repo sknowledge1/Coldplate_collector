@@ -47,7 +47,6 @@ pub(crate) struct Lane {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Facts {
     pub product: u16,
-    pub firmware: u16,
     pub settings: Vec<u8>,
     pub names: Vec<u8>,
     pub status: Vec<u8>,
@@ -88,8 +87,7 @@ impl Facts {
     pub fn heard(&mut self, report: &[u8]) {
         self.status = report.to_vec();
         self.start = reading(self.product, report).unwrap_or_default();
-        self.firmware = self.start.firmware;
-        if self.product == OCTO && self.firmware >= 1017 {
+        if self.product == OCTO && self.start.firmware >= 1017 {
             self.overrides = OctoStatus::parse(report).ok().map(|s| s.overrides());
         }
     }

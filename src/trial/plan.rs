@@ -23,7 +23,7 @@ pub(crate) enum Act {
     Overrides([Override; OVERRIDE_CHANNELS]),
     Lanes { fans: u16, pumps: u16 },
     Starve,
-    Sensor { slot: usize, value: i16 },
+    Sensor(i16),
     Truth,
     Quiet,
 }
@@ -223,7 +223,7 @@ impl Facts {
         let board = self.board();
         let place = self
             .spare()
-            .or_else(|| self.fan().filter(|&n| !self.pump(n)))
+            .or_else(|| self.fan())
             .and_then(|n| Some(board.as_ref()?.outs[n]));
         if let Some(out) = place {
             let gains: Vec<u8> = [40_000u16; 3]
@@ -404,11 +404,11 @@ impl Facts {
     }
 
     fn sensor_control(&self) -> Option<Test> {
-        let n = self.fan().filter(|&n| !self.pump(n))?;
+        let n = self.fan()?;
         if !self.low() {
             return None;
         }
-        let known = self.firmware == 1021 && self.product == OCTO;
+        let known = self.start.firmware == 1021 && self.product == OCTO;
         let feed = |fans, seconds| go(Act::Lanes { fans, pumps: FULL }, seconds);
         let floor = self.lanes()[n].floor;
         let (at, mut record) = self.follow_sensor(n, floor)?;
@@ -471,7 +471,7 @@ impl Facts {
                 FULL,
             ));
         }
-        if self.fan() == Some(0) && !self.pump(0) {
+        if self.fan() == Some(0) {
             let slow = self.regulated(0, [1_400, 1_200, 0], warm - 100)?;
             moves.push(set(slow, 30));
         }
@@ -481,7 +481,7 @@ impl Facts {
 
     fn over(&self) -> Option<Test> {
         self.overrides?;
-        let n = self.fan().filter(|&n| !self.pump(n))?;
+        let n = self.fan()?;
         if self.net != Some(true) || self.overridden() {
             return None;
         }
@@ -613,23 +613,18 @@ impl Facts {
     }
 
     pub fn free_preset(&self) -> Option<usize> {
-        let controls = aquaero::Settings::from_report(&self.settings)
+        aquaero::Settings::from_report(&self.settings)
             .ok()?
             .controls()?;
-        let in_slot = |id: u16| {
-            controls.outputs.iter().any(|o| o.id == id)
-                || (0..12).any(|n| word(&self.settings, 0x20C + 20 * n + 0x10) == id)
-        };
         let named = |id: u16| {
             let id = id.to_be_bytes();
             let table = 0x55C..0x59C;
             (7..self.settings.len() - 1)
                 .any(|at| !table.contains(&at) && self.settings[at..at + 2] == id)
         };
-        (0..32).rev().find(|&n| {
-            let id = aquaero::CONTROLLER_PRESET + n as u16;
-            !in_slot(id) && !named(id)
-        })
+        (0..32)
+            .rev()
+            .find(|&n| !named(aquaero::CONTROLLER_PRESET + n as u16))
     }
 
     pub fn aquaero_fan(&self) -> Option<usize> {
@@ -645,10 +640,11 @@ impl Facts {
         })
     }
 
-    pub fn free_sensor(&self) -> Option<usize> {
-        let controls = aquaero::Settings::from_report(&self.settings)
-            .ok()?
-            .controls()?;
+    pub fn sensors_free(&self) -> bool {
+        let settings = aquaero::Settings::from_report(&self.settings).ok();
+        let Some(controls) = settings.and_then(|settings| settings.controls()) else {
+            return false;
+        };
         let users = controls.software_users();
         let unused = |u: &aquaero::SoftwareUsers| {
             !u.unclear
@@ -656,7 +652,7 @@ impl Facts {
                 && u.controllers.is_empty()
                 && u.virtual_sensors.is_empty()
         };
-        users.iter().all(unused).then_some(7)
+        users.iter().all(unused)
     }
 
     fn aquaero(&self) -> Vec<Test> {
@@ -686,13 +682,10 @@ impl Facts {
                 tests.push(test("steps", moves));
             }
         }
-        if let Some(slot) = self.free_sensor() {
+        if self.sensors_free() {
             tests.push(test(
                 "sensor",
-                vec![
-                    go(Act::Sensor { slot, value: 3_000 }, 30),
-                    go(Act::Quiet, 330),
-                ],
+                vec![go(Act::Sensor(3_000), 30), go(Act::Quiet, 330)],
             ));
         }
         tests
@@ -748,7 +741,7 @@ pub(crate) fn plan(f: &Facts) -> Vec<Test> {
             whole(vec![
                 f.drives(),
                 f.expiry(),
-                f.board().and_then(|_| f.store()),
+                f.store(),
                 f.range(),
                 steps,
                 holds,

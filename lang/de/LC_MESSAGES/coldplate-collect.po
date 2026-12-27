@@ -1694,11 +1694,6 @@ msgstr "eine Einstellung hat sich geändert, während sie gelesen wurden"
 msgid "a steady reading of {0}"
 msgstr "ein gleichbleibendes Leseergebnis ({0})"
 
-#
-#: src/trial/keep.rs
-msgid "fan output"
-msgstr "Lüfterausgang"
-
 #: src/copy.rs
 msgid "it belongs to another part of the device"
 msgstr "der Report gehört zu einem anderen Teil des Geräts"
@@ -1767,10 +1762,6 @@ msgstr "das Öffnen könnte eine Einstellung ändern"
 msgid "other reports"
 msgstr "weitere Reports"
 
-#: src/trial/keep.rs
-msgid "output {0}"
-msgstr "Ausgang {0}"
-
 #: src/folder.rs
 msgid "pages of the Windows software"
 msgstr "Seiten der Windows-Software"
@@ -1778,10 +1769,6 @@ msgstr "Seiten der Windows-Software"
 #: src/folder.rs
 msgid "part of the USB description"
 msgstr "Teil der USB-Beschreibung"
-
-#: src/trial/keep.rs
-msgid "pump"
-msgstr "Pumpe"
 
 #: src/Windows/pages.rs
 msgid "reading them was stopped"
