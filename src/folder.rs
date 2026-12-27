@@ -122,16 +122,15 @@ fn unit(model: &str, firmware: u16, taken: &BTreeSet<String>, mut unit: u32) -> 
     }
 }
 
-fn firmware(recording: &Recording) -> u16 {
+pub(crate) fn firmware(recording: &Recording) -> Option<u16> {
     let family = families::of(recording);
-    let first = family.status.and_then(|(_, id)| {
+    family.status.and_then(|(_, id)| {
         let (_, report) = recording
             .stream
             .iter()
             .find(|(_, r)| r.first() == Some(&id))?;
         family.word(report, family.firmware?)
-    });
-    first.unwrap_or(0)
+    })
 }
 
 fn serials(recording: &Recording) -> Vec<Serial> {
@@ -603,7 +602,7 @@ pub(crate) fn public(
         });
         let mut packed = pack(recording, &mask, options.unexplained, published.as_ref());
         let model = family.key.to_owned();
-        let firmware = firmware(recording);
+        let firmware = firmware(recording).unwrap_or(0);
         let (unit, folder) = known.map_or_else(
             || unit(&model, firmware, &taken, first),
             |folder| (1, folder.clone()),
@@ -844,6 +843,7 @@ fn setup_in(package: &Package) -> Option<Value> {
     serde_json::from_slice(text).ok()
 }
 
+#[cfg(any(target_os = "linux", test))]
 pub(crate) fn as_typed() -> String {
     tr("Your answers become public as you typed them:")
 }

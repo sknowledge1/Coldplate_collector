@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crate::texts::{fill, tr, trc, trf, trn};
+use crate::texts::{fill, tr, trc, trf};
 use coldplate_proto::octo::FlowSensorType;
 use coldplate_proto::{aquastream, aquastream_xt, d5next};
 
@@ -351,49 +351,6 @@ fn speeds(recording: &Recording, family: &Family) -> Vec<Option<u16>> {
         .map_or_else(Vec::new, |(_, report)| family.speeds(report))
 }
 
-#[derive(Debug, PartialEq, Eq)]
-struct Match {
-    first: usize,
-    same: usize,
-    turning: usize,
-}
-
-fn compare(outputs: &[Option<u16>], slots: &[Option<u16>], first: &[usize]) -> Option<Match> {
-    let near = |a: u16, b: u16| a.abs_diff(b) <= (a.max(b) / 100).max(10);
-    let turning = outputs
-        .iter()
-        .filter(|rpm| rpm.is_some_and(|rpm| rpm > 0))
-        .count();
-    first
-        .iter()
-        .filter_map(|&first| {
-            let slots = slots.get(first..first + outputs.len())?;
-            let same = outputs
-                .iter()
-                .zip(slots)
-                .filter(|pair| matches!(pair, (Some(a), Some(b)) if *a > 0 && near(*a, *b)))
-                .count();
-            Some(Match {
-                first,
-                same,
-                turning,
-            })
-        })
-        .max_by_key(|found| (found.same, std::cmp::Reverse(found.first)))
-}
-
-fn comparison(found: Option<&Match>, outputs: usize) -> String {
-    match found {
-        Some(found) if found.turning > 0 => trn(
-            "{0} of {n} turning fan has the speed of an aquaero output from {1} to {2}.",
-            "{0} of {n} turning fans have the speed of an aquaero output from {1} to {2}.",
-            found.turning,
-            &[&found.same, &(found.first + 1), &(found.first + outputs)],
-        ),
-        _ => tr("No fan turns right now, so the speeds do not show it."),
-    }
-}
-
 pub(crate) fn output(product: u16, n: usize) -> String {
     match (product, n) {
         (
@@ -478,17 +435,14 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
         }
     }
     for (hub, hub_family) in recordings.iter().zip(&families) {
-        let starts: &[usize] = match hub_family.key {
-            "quadro" => &[4, 8],
-            "octo" => &[4],
-            _ => continue,
-        };
+        if !matches!(hub_family.key, "quadro" | "octo") {
+            continue;
+        }
         for (aquaero, family) in recordings.iter().zip(&families) {
             if !matches!(family.key, "aquaero5" | "aquaero6") {
                 continue;
             }
-            let found = compare(&speeds(hub, hub_family), &speeds(aquaero, family), starts);
-            let (_, _, form) = wording(Topic::Aquabus(aquaero.place));
+            let (_, help, form) = wording(Topic::Aquabus(aquaero.place));
             needed.push(Question {
                 place: hub.place,
                 topic: Topic::Aquabus(aquaero.place),
@@ -498,7 +452,7 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
                     "Does an aquabus cable connect it to the {0}?",
                     &[&label(aquaero)],
                 ),
-                help: comparison(found.as_ref(), hub_family.outputs),
+                help,
                 form,
             });
         }
@@ -528,22 +482,6 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
 mod tests {
     use super::*;
     use crate::demo;
-
-    fn aquaero(speeds: &[(usize, u16)]) -> Recording {
-        let mut status = vec![0; 903];
-        status[0] = 1;
-        for &(slot, rpm) in speeds {
-            let at = 0x167 + slot * 12;
-            status[at..at + 2].copy_from_slice(&rpm.to_be_bytes());
-        }
-        Recording {
-            place: 3,
-            product: 0xf001,
-            product_name: "aquaero 6".into(),
-            stream: vec![(0, status)],
-            ..Recording::default()
-        }
-    }
 
     #[test]
     fn every_output_is_asked_with_its_name_and_speed_and_defaults_to_unsure() {
@@ -583,43 +521,25 @@ mod tests {
     }
 
     #[test]
-    fn aquabus_is_asked_only_with_an_aquaero_and_the_speeds_help() {
+    fn aquabus_is_asked_only_with_an_aquaero() {
         let mut recordings = demo::recordings();
-        assert!(
-            !questions(&recordings)
-                .iter()
-                .any(|q| matches!(q.topic, Topic::Aquabus(_)))
-        );
-        let quadro = families::of(&recordings[0]);
-        let speeds = speeds(&recordings[0], quadro);
-        assert_eq!(speeds.len(), 4);
-        let slots: Vec<_> = speeds
-            .iter()
-            .flatten()
-            .zip(8..)
-            .map(|(&rpm, slot)| (slot, rpm + 6))
-            .collect();
-        recordings.push(aquaero(&slots));
+        let bus = |asked: &[Question]| -> Vec<Question> {
+            let bus = |q: &&Question| matches!(q.topic, Topic::Aquabus(_));
+            asked.iter().filter(bus).cloned().collect()
+        };
+        assert!(bus(&questions(&recordings)).is_empty());
+        recordings.push(Recording {
+            place: 3,
+            product: 0xf001,
+            ..Recording::default()
+        });
         let asked = questions(&recordings);
-        let bus: Vec<_> = asked
-            .iter()
-            .filter(|q| matches!(q.topic, Topic::Aquabus(3)))
-            .collect();
+        let bus = bus(&asked);
         assert_eq!(bus.len(), 2);
-        let turning = speeds
-            .iter()
-            .filter(|rpm| rpm.is_some_and(|rpm| rpm > 0))
-            .count();
-        assert!(
-            bus[0].help.contains(&format!("{turning} of {turning}")),
-            "{}",
-            bus[0].help
-        );
-        assert!(bus[0].help.contains("9 to 12"), "{}", bus[0].help);
         let mut answers = Answers::default();
         answers.expect(&asked);
         assert_eq!(answers.aquabus[&(1, 3)], Said::Unsure);
-        answers.give(bus[0], &Reply::Choice(1));
+        answers.give(&bus[0], &Reply::Choice(1));
         assert_eq!(answers.aquabus[&(1, 3)], Said::Yes);
     }
 

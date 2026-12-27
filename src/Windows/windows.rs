@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use crate::texts::tr_later;
 
-use crate::collect::{ReadPages, Reader, Target};
+use crate::collect::{ReadPages, Reader, Target, described};
 use crate::copy::Source;
 use crate::folder::EVERY;
 use crate::rebuild::{configuration, descriptor_set, lengths, platform, report_descriptor};
@@ -16,7 +16,6 @@ mod usb;
 
 use usb::{Collection, Hid, Hub, Unit, connected};
 
-pub(super) const COPIES: bool = true;
 pub(super) const PAGES: Option<ReadPages> = Some(pages::read);
 const APART: Duration = Duration::from_millis(500);
 const LISTEN: Duration = Duration::from_millis(150);
@@ -35,42 +34,23 @@ pub(super) fn discover() -> Vec<Target> {
         .map(|unit| {
             let mut device = Device::new(unit.product);
             device.key.clone_from(&unit.key);
-            let mut candidate = None;
             for collection in unit.collections.iter().filter(|c| is_vendor(c)) {
-                let mut interface = Interface {
+                device.interfaces.push(Interface {
                     number: Some(collection.interface),
                     kind: "vendor",
-                    descriptor: reports(collection)
-                        .into_iter()
-                        .map(|(kind, id, length)| {
-                            (format!("{}_{id:02x}", kind.text()), usize::from(length))
-                        })
-                        .collect(),
+                    descriptor: described(&reports(collection)),
                     ..Default::default()
-                };
-                if interface.status_size(unit.product).is_some() {
-                    if let Some(hid) = Hid::open(collection) {
-                        candidate = Some(Vendor(hid));
-                    } else {
-                        interface.kind = "denied";
-                    }
-                }
-                device.interfaces.push(interface);
+                });
             }
             Target {
                 device,
-                copy: Some(Box::new(move || source(&unit))),
-                open: Box::new(move || {
-                    candidate
-                        .map(|reader| Box::new(reader) as Box<dyn Reader>)
-                        .ok_or("access_denied")
-                }),
+                source: Box::new(move |copy| source(&unit, copy)),
             }
         })
         .collect()
 }
 
-fn source(unit: &Unit) -> Source {
+fn source(unit: &Unit, copy: bool) -> Source {
     let mut recording = Recording {
         key: unit.key.clone(),
         product: unit.product,
@@ -82,7 +62,7 @@ fn source(unit: &Unit) -> Source {
         let own = recording.reports.entry(collection.interface).or_default();
         own.extend(reports(collection));
     }
-    if Hub::of(unit).is_none_or(|hub| told(&hub, unit, &mut recording).is_none()) {
+    if copy && Hub::of(unit).is_none_or(|hub| told(&hub, unit, &mut recording).is_none()) {
         left(&mut recording, "usb-descriptors.bin", HIDDEN);
     }
     let reader = best(unit).and_then(Hid::open);

@@ -26,6 +26,13 @@ account. It touches no device and sends nothing. Keep reports marked
 `--language de` and `--design dark` choose the language and the design.
 `--help` lists every option.
 
+## Options for the text report
+
+| Option | What it does |
+|---|---|
+| `--seconds N` | Listens to all devices together for 1 to 600 seconds and says how many status reports each one sent. A copy listens for 120 seconds, or longer with a higher number |
+| `--backup FILE` | Reads an existing backup from the Windows software on your computer. Only the model, versions, item types, counts and sizes go into the report. See [which backup formats need checking](https://github.com/sknowledge1/Coldplate/issues/66) |
+
 ## Check a download
 
 Each release has a list of checksums, signed with

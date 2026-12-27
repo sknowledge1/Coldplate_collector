@@ -53,7 +53,7 @@ pub(crate) fn known(recordings: &[Recording], options: &Publish) -> Vec<Known> {
         .filter(|recording| !options.leave_out.contains(&recording.place))
         .filter_map(|recording| {
             let model = families::of(recording).key;
-            let first = format!("{model}-{}", firmware(recording));
+            let first = format!("{model}-{}", firmware(recording).unwrap_or(0));
             let same = |folder: &String| {
                 let unit = folder.strip_prefix(&first);
                 let unit = unit.and_then(|rest| rest.strip_prefix('-'));
