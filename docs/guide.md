@@ -1,6 +1,6 @@
 # Using the collector
 
-![Coldplate logo beside the words Device Collector](collector.png)
+![Coldplate Device Collector](collector.png)
 
 Follow the [quick start](../README.md#quick-start) to make a copy.
 To see what individual controls change in a Windows VM, use the

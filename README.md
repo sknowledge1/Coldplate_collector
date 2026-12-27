@@ -1,4 +1,6 @@
-# Coldplate Device Collector
+<a name="coldplate-device-collector"></a>
+
+# ![Coldplate Device Collector](docs/collector.png)
 
 Make a virtual copy of your Aqua Computer devices in about two minutes.
 It helps [Coldplate](https://github.com/sknowledge1/Coldplate) developers
