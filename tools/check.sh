@@ -33,6 +33,7 @@ check python3 -B tools/lint-comments.py
 check python3 -B tools/lint-size.py --self-test
 check python3 -B tools/lint-size.py
 check python3 -B tools/lint-docs.py
+check python3 -B tools/refresh-downloads.py --self-test
 check python3 -B tools/lint-changelog.py
 check tools/dev cargo fmt --check
 check tools/dev shellcheck tools/dev tools/*.sh packaging/*/build.sh

@@ -2,27 +2,36 @@
 
 # ![Coldplate Device Collector](docs/collector.png)
 
-Make a virtual copy of your Aqua Computer devices in about two minutes.
-It helps [Coldplate](https://github.com/sknowledge1/Coldplate) developers
-test fan and pump controls without owning your hardware.
+Make a virtual copy of your Aqua Computer devices in **about two minutes**.
+Share it to help [Coldplate](https://github.com/sknowledge1/Coldplate)
+developers test fan and pump controls without owning your hardware.
 
-**[Download for Linux or Windows](https://github.com/sknowledge1/Coldplate_collector/releases/latest)**
-and [check the download](docs/terminal.md#check-a-download).
-You can save a copy without installing Coldplate or signing in to GitHub.
+<p align="center">
+  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/download/v0.8.0/Coldplate-Collect-0.8.0-x86_64.AppImage"><img src="docs/download-linux.svg" alt="Download for Linux (AppImage, x86-64)"></a>
+  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/download/v0.8.0/coldplate-collect-0.8.0.exe"><img src="docs/download-windows.svg" alt="Download for Windows (EXE, x64)"></a>
+  <br>
+  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.8.0">v0.8.0</a> ·
+  <a href="docs/terminal.md#check-a-download">Verify download</a> ·
+  <a href="https://github.com/sknowledge1/Coldplate_collector/releases">All releases</a>
+</p>
 
 ## Quick start
 
-1. **Open the collector.** On Linux x86-64, allow the AppImage to run in
-   its file properties, then open it outside Flatpak. On Windows, double-click
-   the `.exe`.
-2. Choose **Create Copy** and say what's connected to each output.
-   Choose **Pump and fans** if they share one. **Not sure** counts as a pump.
-3. For a read-only copy on Linux, choose **Continue Without Tests** if
-   offered. Windows is always read-only.
-4. Untick any devices you want to leave out. Review your answers and
-   choose **Save Only…** to keep the copy on your computer.
+You can save a copy without installing Coldplate or signing in to GitHub.
 
-[See the steps with pictures](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm).
+1. **Open the collector.** On Linux, open the AppImage’s properties, allow it
+   to run as a program and launch it outside Flatpak. On Windows, double-click
+   the `.exe` file.
+2. Choose **Create Copy** and say what’s connected to each output. Choose
+   **Pump and fans** if they share one. **Not sure** counts as a pump.
+3. For a **read-only copy** on Linux, choose **Continue Without Tests** if
+   offered. Windows is always read-only.
+4. **Review and save.** Untick any devices you want to leave out.
+   Check your answers and choose **Save Only…** to keep the copy on your computer.
+
+[Picture guide](https://github.com/sknowledge1/Coldplate/blob/main/CONTRIBUTING.md#without-a-windows-vm) ·
+[Privacy](#what-becomes-public) ·
+[Get help](#help-and-problems)
 
 ## Tests
 
