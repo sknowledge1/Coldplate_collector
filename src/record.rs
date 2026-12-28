@@ -120,5 +120,6 @@ pub(crate) struct Package {
     pub files: Vec<(String, Vec<u8>)>,
     pub names: BTreeMap<String, String>,
     pub changes: Vec<String>,
+    pub gaps: Vec<String>,
     pub blanks: bool,
 }

@@ -67,6 +67,7 @@ export component Collector inherits Window {
     in property <[string]> changes;
     in property <string> problem;
     in property <bool> blanks;
+    in property <[string]> gaps;
     in-out property <bool> unexplained;
     private property <bool> with-copy: root.step > 2 || (root.step == 0 && !root.busy && !root.asking ? root.copy : root.copied);
     private property <int> tests: TestsState.exist ? 1 : 0;
@@ -298,9 +299,11 @@ export component Collector inherits Window {
                             toggled => { root.repack(); }
                         }
                         if root.blanks || root.unexplained: Label {
-                            text: @tr("They could hold something private that we cannot recognise.");
+                            text: @tr("They can help us copy your device more exactly. They could hold something private that we cannot recognise. A copy without them helps too.");
                             muted: true;
                         }
+                        if root.gaps.length > 0: Label { text: @tr("With them, your copy can also hold:"); muted: true; }
+                        for line in root.gaps: Label { text: line; muted: true; }
                     }
                     if !root.copied: Card { Label { text: root.summary; } }
                     Rectangle {}

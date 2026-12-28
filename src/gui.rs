@@ -197,6 +197,7 @@ impl Session {
         ui.set_holds(ModelRc::default());
         state.set_typed(ModelRc::default());
         ui.set_changes(ModelRc::default());
+        ui.set_gaps(ModelRc::default());
         ui.set_problem("".into());
         let mut options = Publish {
             existing: self.existing.clone(),
@@ -235,6 +236,7 @@ impl Session {
                 } else if keep {
                     safe = self.sharing.store(ui, &package, &self.copies);
                 }
+                ui.set_gaps(lines(&package.gaps));
                 ui.set_blanks(options.unexplained || package.blanks);
                 self.package = Some(package);
             }

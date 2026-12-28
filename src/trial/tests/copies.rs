@@ -195,6 +195,9 @@ fn check_every_model(unexplained: bool) {
         let blank = line.starts_with("VISION") && !unexplained;
         assert_eq!(line.contains("test results"), !blank, "{line}");
     }
+    let gap =
+        |line: &&String| line.starts_with("VISION: settings") && line.ends_with("test results");
+    assert_eq!(package.gaps.iter().any(|line| gap(&line)), !unexplained);
     let left_out = package.changes.iter().filter(|c| c.contains("the tests"));
     assert_eq!(left_out.count(), usize::from(!unexplained));
     if let Some(parent) = kept() {
@@ -254,6 +257,31 @@ fn a_folder_of_the_same_unit_gets_only_its_reactions() {
     let package = public(&recordings, &Answers::default(), &options).unwrap();
     assert!(package.files.is_empty());
     assert!(package.changes.concat().contains("the tests"));
+}
+
+#[test]
+fn the_box_is_only_offered_where_it_adds_the_tests() {
+    let world = World::new(vec![device(0), device(8)]);
+    let recordings = run_all(&world, &["OCTO", "VISION"]).split_off(1);
+    for unexplained in [false, true] {
+        let first = Publish {
+            unexplained,
+            ..options()
+        };
+        let old = public(&recordings, &Answers::default(), &first).unwrap();
+        let there = old.files.into_iter();
+        let there = there.filter(|(path, _)| !path.ends_with("reactions.jsonl"));
+        let published: BTreeMap<_, _> = there.collect();
+        let again = Publish {
+            existing: Some(published.keys().cloned().collect()),
+            same_unit: [(recordings[0].place, "vision-1018-7".to_owned())].into(),
+            published,
+            ..options()
+        };
+        let package = public(&recordings, &Answers::default(), &again).unwrap();
+        assert_eq!(package.blanks, unexplained);
+        assert_eq!(package.gaps.is_empty(), !unexplained, "{:?}", package.gaps);
+    }
 }
 
 #[test]

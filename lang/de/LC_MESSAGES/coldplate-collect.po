@@ -114,8 +114,8 @@ msgid "Also include bytes nobody can explain yet"
 msgstr "Auch Bytes einschließen, die noch niemand erklären kann"
 
 #: src/terminal.rs
-msgid "Also include bytes nobody can explain yet? They could hold something private that we cannot recognise."
-msgstr "Auch Bytes einschließen, die noch niemand erklären kann? Sie könnten etwas Privates enthalten, das wir nicht erkennen können."
+msgid "Also include bytes nobody can explain yet?"
+msgstr "Auch Bytes einschließen, die noch niemand erklären kann?"
 
 #: src/tests.slint
 msgid "Also stop this pump once"
@@ -505,6 +505,11 @@ msgstr "Wenn Sie schon einmal eine gesendet haben, wählen Sie deren Ordner. Der
 #: src/collector.slint
 msgid "In your copy: {}"
 msgstr "In Ihrer Kopie: {}"
+
+#. bytes nobody can explain yet
+#: src/terminal.rs
+msgid "Include them?"
+msgstr "Diese Bytes einschließen?"
 
 #: src/ask.rs
 msgid "Is a cable plugged into its signal output? Where does it go?"
@@ -1357,8 +1362,9 @@ msgid "There is nothing new to send."
 msgstr "Es gibt nichts Neues zu senden."
 
 #: src/collector.slint
-msgid "They could hold something private that we cannot recognise."
-msgstr "Sie könnten etwas Privates enthalten, das wir nicht erkennen können."
+#: src/folder.rs
+msgid "They can help us copy your device more exactly. They could hold something private that we cannot recognise. A copy without them helps too."
+msgstr "Sie können uns helfen, Ihr Gerät genauer nachzubilden. Sie könnten etwas Privates enthalten, das wir nicht erkennen können. Eine Kopie ohne sie hilft auch."
 
 #: src/collector.slint
 msgid "They show us how your device should look in Coldplate. Open the Windows software first. Its window comes to the front and goes through the pages by itself, about a minute for each device. No setting is changed."
@@ -1595,6 +1601,11 @@ msgstr "Mit Ihrem GitHub-Konto"
 #: src/collector.slint
 msgid "With a copy, we can test Coldplate on your devices without having them. It replaces the text report. At the end, you check it and decide whether to send it."
 msgstr "Mit einer Kopie können wir Coldplate mit Ihren Geräten testen, ohne sie zu haben. Die Kopie ersetzt den Textbericht. Am Ende prüfen Sie sie und entscheiden, ob Sie sie senden."
+
+#: src/collector.slint
+#: src/terminal.rs
+msgid "With them, your copy can also hold:"
+msgstr "Mit ihnen kann Ihre Kopie außerdem enthalten:"
 
 #: src/collector.slint
 msgid "Without access, the report holds only the basic details."
