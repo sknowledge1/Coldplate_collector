@@ -15,6 +15,21 @@ developers test fan and pump controls without owning your hardware.
   <a href="https://github.com/sknowledge1/Coldplate_collector/releases">All releases</a>
 </p>
 
+[![latest release](https://img.shields.io/github/v/release/sknowledge1/Coldplate_collector)](https://github.com/sknowledge1/Coldplate_collector/releases/latest)
+[![platform: Linux / Windows](https://img.shields.io/badge/platform-Linux%20%2F%20Windows-blue)](#quick-start)
+[![languages: EN / DE](https://img.shields.io/badge/languages-EN%20%2F%20DE-blue)](docs/terminal.md)
+
+[![demo: nothing sent](https://img.shields.io/badge/demo-nothing%20sent-008578)](docs/terminal.md)
+[![installation: not required](https://img.shields.io/badge/installation-not%20required-success)](#quick-start)
+[![device reading: ~2 min](https://img.shields.io/badge/device%20reading-~2%20min-7952b3)](#quick-start)
+
+[![Coldplate: not required](https://img.shields.io/badge/Coldplate-not%20required-success)](#quick-start)
+[![VM: not required](https://img.shields.io/badge/VM-not%20required-success)](#quick-start)
+[![asset downloads](https://img.shields.io/github/downloads/sknowledge1/Coldplate_collector/total?label=asset%20downloads&color=blue)](https://github.com/sknowledge1/Coldplate_collector/releases)
+
+[![Coldplate: ecosystem](https://img.shields.io/badge/Coldplate-ecosystem-7952b3)](https://github.com/sknowledge1/Coldplate)
+[![licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
+
 ## Quick start
 
 You can save a copy without installing Coldplate or signing in to GitHub.
