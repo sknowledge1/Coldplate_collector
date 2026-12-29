@@ -631,7 +631,8 @@ pub(crate) fn public(
         }
         let own = published.as_ref().unwrap_or(&packed.files);
         if !packed.reactions.is_empty() {
-            let text = reactions::lines(&packed.reactions, own, &options.recorded);
+            let text =
+                reactions::lines(&packed.reactions, own, &options.recorded, recording.stopped);
             files.insert(reactions::FILE.into(), text.into());
         }
         files.insert(

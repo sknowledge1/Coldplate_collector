@@ -70,6 +70,7 @@ pub(crate) struct Recording {
     pub missing: Vec<Missing>,
     pub reactions: Vec<Step>,
     pub tests_complete: bool,
+    pub stopped: Option<&'static str>,
     pub pages: Option<Vec<serde_json::Value>>,
     pub software: String,
 }

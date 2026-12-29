@@ -200,9 +200,12 @@ fn a_run_that_ends_early_never_replaces_a_complete_one() {
         tests.offers[1].agreed = true;
         let (pumps, report) = (false, report.clone());
         tests.ended(&mut copies, Ended { pumps, report }).unwrap();
-        (copies[1].reactions.len(), tests.told())
+        (copies[1].reactions.len(), tests.told(), copies[1].stopped)
     };
-    let (early, all) = (again(&short).0, again(&whole).0);
+    let (early, _, reason) = again(&short);
+    assert_eq!(reason, Some("person"));
+    let (all, _, reason) = again(&whole);
+    assert_eq!(reason, None);
     assert!(0 < early && early < all);
     let (mut hot, mut gone, mut changed) = (short.clone(), short.clone(), whole.clone());
     hot.stopped = Some(Stop::WaterHot);
@@ -210,7 +213,8 @@ fn a_run_that_ends_early_never_replaces_a_complete_one() {
     gone.units[1].ended = Some("gone".into());
     changed.units[1].restored = Err("gone".into());
     for report in [&short, &hot, &gone, &changed] {
-        let (steps, told) = again(report);
+        let (steps, told, reason) = again(report);
+        assert_eq!(reason, None);
         assert_eq!(steps, all);
         assert_eq!(told[1].1[0], "The results of the earlier run are kept.");
     }

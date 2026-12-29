@@ -43,6 +43,24 @@ pub(crate) enum Stop {
 }
 
 impl Stop {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Person => "person",
+            Self::Silent => "no-readings",
+            Self::Restarted => "device-restarted",
+            Self::WaterWarmer => "water-warmer",
+            Self::WaterHot => "water-hot",
+            Self::NearLimit => "near-alarm-limit",
+            Self::ComputerHot => "computer-hot",
+            Self::PumpStopped => "pump-signal-lost",
+            Self::PumpLow => "pump-power-low",
+            Self::FlowLow => "low-flow",
+            Self::Pressure => "pressure",
+            Self::Alarm => "alarm",
+            Self::Unguarded => "helper-ended",
+        }
+    }
+
     pub fn text(self) -> String {
         match self {
             Self::Person => tr("You stopped the tests."),

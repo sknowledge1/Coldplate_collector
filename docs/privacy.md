@@ -47,8 +47,13 @@ are back.** It also holds the files needed for recovery.
 - Each new recording gets a folder name of its own from the model, the
   firmware, the date and four random digits, such as `octo-1021-2612250417`.
   The date is public then, the time of day is not.
-- The collector only downloads a recording for comparison if you confirm
-  it came from your device.
+- Choose your earlier folder to add missing files. The collector downloads
+  only what it needs for comparison.
+- If that folder already has test results and you have a fuller run,
+  leave the folder selector unchanged (**Not sure**, Enter in the terminal).
+  Check that the new folder includes `reactions.jsonl` and send it with its setup.
+  Link the earlier folder in the pull request and say it’s the same device.
+  Reviewers [compare the runs](https://github.com/sknowledge1/virtual_devices/blob/main/fixtures/README.md#comparing-submissions) for new evidence. Both folders stay separate.
 - GitHub opens in your browser and asks for a short code. The collector never
   asks for your password. Enter only a code your own collector shows you.
 - GitHub’s sign-in gives write access to all your public repositories. There
