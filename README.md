@@ -53,7 +53,8 @@ You can save a copy without installing Coldplate or signing in to GitHub.
 The AppImage and Windows program check GitHub when the window opens.
 If a newer version is available, choose **Update**. The collector checks
 the signature and opens the new version for you. Keep using the same
-file or shortcut, even offline.
+file or shortcut, even offline. Once the new window opens, the collector
+removes older updates unless they’re running or needed for recovery.
 
 You can ignore the notice and start your copy. A failed update leaves your
 version usable. [Where updates are kept](docs/privacy.md#what-stays-on-your-computer)

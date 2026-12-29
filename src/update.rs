@@ -29,12 +29,14 @@ struct Asset {
     name: String,
 }
 
-fn newer(tag: &str) -> Option<Version> {
+fn stable(tag: &str) -> Option<Version> {
     let version = Version::parse(tag.strip_prefix('v')?).ok()?;
-    (version.pre.is_empty()
-        && version.build.is_empty()
-        && version > Version::parse(CURRENT).ok()?)
-    .then_some(version)
+    (version.pre.is_empty() && version.build.is_empty()).then_some(version)
+}
+
+fn newer(tag: &str) -> Option<Version> {
+    let version = stable(tag)?;
+    (version > Version::parse(CURRENT).ok()?).then_some(version)
 }
 
 fn program(version: &Version) -> String {
@@ -146,21 +148,52 @@ impl Updates {
         self.open_saved(KEY, launch)
     }
 
-    fn open_saved(&self, key: &str, open: impl Fn(&Path, &Version) -> bool) -> bool {
-        let mut copies: Vec<_> = fs::read_dir(&self.0)
+    fn copies(&self) -> impl Iterator<Item = (Version, PathBuf)> {
+        fs::read_dir(&self.0)
             .into_iter()
             .flatten()
             .flatten()
             .filter_map(|entry| {
+                if !entry.file_type().ok()?.is_dir() {
+                    return None;
+                }
                 let name = entry.file_name();
                 let (tag, _) = name.to_str()?.split_once('_')?;
-                Some((newer(tag)?, entry.path()))
+                Some((stable(tag)?, entry.path()))
             })
-            .collect();
+    }
+
+    fn open_saved(&self, key: &str, open: impl Fn(&Path, &Version) -> bool) -> bool {
+        let current = Version::parse(CURRENT).unwrap();
+        let mut copies: Vec<_> = self.copies().filter(|(v, _)| *v > current).collect();
         copies.sort_unstable();
         copies.into_iter().rev().any(|(version, path)| {
             verified(key, &version, &path).is_some_and(|file| open(&file, &version))
         })
+    }
+
+    fn after_open(self) {
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(1));
+            self.remove_older(KEY, &Version::parse(CURRENT).unwrap(), unfinished);
+        });
+    }
+
+    fn remove_older(&self, key: &str, running: &Version, unfinished: impl Fn() -> bool) {
+        for (version, folder) in self.copies() {
+            if version >= *running || verified(key, &version, &folder).is_none() {
+                continue;
+            }
+            if unfinished() {
+                return;
+            }
+            if remove_program(&folder, &version) {
+                let [_, sig, sums] = names(&version);
+                let _ = fs::remove_file(folder.join(sig));
+                let _ = fs::remove_file(folder.join(sums));
+                let _ = fs::remove_dir(folder);
+            }
+        }
     }
 
     pub(crate) fn install(&self, version: &Version) -> Result<(), Failure> {
@@ -261,9 +294,38 @@ fn verified(key: &str, version: &Version, folder: &Path) -> Option<PathBuf> {
     (hash(File::open(&path).ok()?).ok()? == expected).then_some(path)
 }
 
+fn unfinished() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        crate::claim::left_unfinished()
+    }
+    #[cfg(windows)]
+    {
+        false
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn remove_program(folder: &Path, version: &Version) -> bool {
+    coldplate_ipc::collector::Shelf::at(folder.to_owned())
+        .remove(version)
+        .unwrap_or(false)
+}
+
+#[cfg(windows)]
+fn remove_program(folder: &Path, version: &Version) -> bool {
+    fs::remove_file(folder.join(program(version))).is_ok()
+}
+
 fn launch(file: &Path, version: &Version) -> bool {
     #[cfg(target_os = "linux")]
-    if crate::claim::left_unfinished() {
+    let Ok(_held) = File::open(file).and_then(|file| {
+        file.lock_shared()?;
+        Ok(file)
+    }) else {
+        return false;
+    };
+    if unfinished() {
         return false;
     }
     let mut command = Command::new(file);
@@ -290,9 +352,12 @@ fn launch(file: &Path, version: &Version) -> bool {
     opened
 }
 
-pub(crate) fn opened() {
-    if std::env::var(STARTING).as_deref() == Ok(CURRENT) {
-        let _ = io::stdout().lock().write_all(b"ready\n");
+pub(crate) fn opened(updates: Option<Updates>) {
+    if std::env::var(STARTING).as_deref() == Ok(CURRENT)
+        && io::stdout().lock().write_all(b"ready\n").is_ok()
+        && let Some(updates) = updates
+    {
+        updates.after_open();
     }
 }
 
@@ -366,6 +431,43 @@ NsasZr8F8OQYYHPIqr7HU3NWqRPcECvE74vsQLlrOeNvPhZs1q/F84WYQU9dfe8xE4+IZaJokp2Lzybj
         assert!(updates.open_saved(DEMO_KEY, |copy, v| copy == file && *v == release()));
         fs::write(&file, b"broken").unwrap();
         assert!(!updates.open_saved(DEMO_KEY, |_, _| panic!("damaged copy")));
+    }
+
+    #[test]
+    fn cleanup_keeps_current_and_recovery_copies_and_unrelated_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let updates = Updates(dir.path().join("updates"));
+        let mut original = PathBuf::new();
+        for _ in 0..2 {
+            updates
+                .save(&release(), DEMO_KEY, fetch, |file, _| {
+                    original = file.to_owned();
+                    true
+                })
+                .unwrap();
+        }
+        let extra = original.with_file_name("notes");
+        fs::write(&extra, b"keep").unwrap();
+        let next = Version::new(11, 0, 0);
+        updates.remove_older(DEMO_KEY, &release(), || false);
+        updates.remove_older(DEMO_KEY, &next, || true);
+        updates.remove_older(KEY, &next, || false);
+        assert_eq!(updates.copies().count(), 2);
+        let mut options = File::options();
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            options.share_mode(1);
+        }
+        let held = options.read(true).open(&original).unwrap();
+        held.lock_shared().unwrap();
+        updates.remove_older(DEMO_KEY, &next, || false);
+        assert!(original.exists());
+        assert_eq!(updates.copies().count(), 1);
+        drop(held);
+        updates.remove_older(DEMO_KEY, &next, || false);
+        assert!(!original.exists());
+        assert_eq!(fs::read(extra).unwrap(), b"keep");
     }
 
     #[test]

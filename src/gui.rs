@@ -495,8 +495,8 @@ pub fn window(
     tests::wire(&ui, &state);
     send::wire(&ui, &state);
     same::wire(&ui, &state);
-    if let Some(updates) = updates {
-        update::wire(&ui, updates);
+    if let Some(updates) = &updates {
+        update::wire(&ui, updates.clone());
     }
     let timer = slint::Timer::default();
     let weak = ui.as_weak();
@@ -740,6 +740,6 @@ pub fn window(
         return ui.run();
     }
     ui.show()?;
-    crate::update::opened();
+    crate::update::opened(updates);
     slint::run_event_loop()
 }

@@ -37,7 +37,7 @@ are back.** It also holds the files needed for recovery.
   kept these files for every tested device.
 - The last page names the full recording. You can delete that file separately.
   Delete any unsent copies you don't want from `packages`.
-- The `updates` subfolder keeps downloaded versions. The collector checks
+- The `updates` subfolder holds updates. The collector checks
   each update’s signature and checksum before opening it.
 
 ## Sending
