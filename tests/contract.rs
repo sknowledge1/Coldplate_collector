@@ -25,7 +25,12 @@ const WINDOW: &[&[&str]] = &[
     ],
 ];
 
-const PASSED: &[(&str, &[&[&str]])] = &[("0.8.0", WINDOW), ("0.9.0", WINDOW), ("0.10.0", WINDOW)];
+const PASSED: &[(&str, &[&[&str]])] = &[
+    ("0.8.0", WINDOW),
+    ("0.9.0", WINDOW),
+    ("0.10.0", WINDOW),
+    ("0.11.0", WINDOW),
+];
 
 const PROMISED: &[&[&str]] = &[
     &["--language", "an unknown code"],

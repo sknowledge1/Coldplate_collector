@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.1] - 2026-12-29
+
+### Fixed
+
+- Record why a test run ended early in the private recording and shared copy ([#28](https://github.com/sknowledge1/Coldplate_collector/pull/28))
+
 ## [0.10.0] - 2026-12-29
 
 ### Added
@@ -83,6 +89,7 @@ _The collector now has its own downloads after shipping with Coldplate through v
 - Open the window on systems that lack only `libxkbcommon-x11` ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 - Recognise the D5 NEXT's flow correction instead of calling it unknown ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
+[0.10.1]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.10.1
 [0.10.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.10.0
 [0.9.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.9.0
 [0.8.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.8.0
