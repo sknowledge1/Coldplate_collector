@@ -335,7 +335,7 @@ impl Tests {
                     copy.tests_complete = whole;
                 }
                 if !kept {
-                    outcome.add_to(copy);
+                    outcome.add_to(copy, report.stopped);
                 }
             }
             let before = offer.done.take().filter(|_| pumps);

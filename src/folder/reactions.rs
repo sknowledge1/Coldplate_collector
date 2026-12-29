@@ -135,9 +135,11 @@ fn differences(old: &[u8], new: &[u8]) -> Value {
         .collect()
 }
 
-pub(super) fn lines(steps: &[Step], own: &Files, recorded: &str) -> String {
-    let mut text =
-        format!("{{\"reactions\":1,\"collector\":\"{VERSION}\",\"recorded\":\"{recorded}\"}}\n");
+pub(super) fn lines(steps: &[Step], own: &Files, recorded: &str, stopped: Option<&str>) -> String {
+    let reason = stopped.map_or_else(String::new, |code| format!(",\"stopped\":{}", json!(code)));
+    let mut text = format!(
+        "{{\"reactions\":1,\"collector\":\"{VERSION}\",\"recorded\":\"{recorded}\"{reason}}}\n"
+    );
     let mut numbers: BTreeMap<&str, u64> = BTreeMap::new();
     let mut last: Option<&Vec<u8>> = None;
     for step in steps {
@@ -239,7 +241,7 @@ mod tests {
             (feature_name(3), settings.to_vec()),
             (feature_name(8), names.to_vec()),
         ]);
-        let text = lines(&steps, &own, "2026-12-23");
+        let text = lines(&steps, &own, "2026-12-23", None);
         let mut wanted = parsed(include_str!("../testdata/reactions/reactions.jsonl"));
         wanted[0]["collector"] = json!(VERSION);
         assert_eq!(parsed(&text), wanted);

@@ -418,6 +418,7 @@ impl Session {
                     if let Some(old) = self.copies.iter_mut().find(|c| c.place == copy.place) {
                         copy.reactions = std::mem::take(&mut old.reactions);
                         copy.tests_complete = old.tests_complete;
+                        copy.stopped = old.stopped;
                         *old = copy;
                     }
                 }

@@ -28,6 +28,11 @@ what happens when the computer stops sending data.
 
 ## If a test stops or something goes wrong
 
+When recorded tests end early, the first line of `reactions.jsonl` gives a
+`stopped` reason in both the private recording and the shared copy.
+For example, `low-flow` means flow protection ended the run. A dip that
+the collector recovers from leaves no stop reason.
+
 | If | Then |
 |---|---|
 | The flow stops at a lower pump power | The pumps of that device run at 100 %. Once the water flows again, the test starts over and they keep at least the lowest power that had flow |

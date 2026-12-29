@@ -133,7 +133,7 @@ fn run_all(world: &World, names: &[&str]) -> Vec<Recording> {
         for (unit, recording) in report.units.into_iter().zip(&mut recordings) {
             assert_eq!((&unit.ended, &unit.restored), (&None, &Ok(())));
             assert!(!unit.steps.is_empty(), "{}", recording.product_name);
-            unit.add_to(recording);
+            unit.add_to(recording, report.stopped);
         }
     }
     recordings
@@ -176,6 +176,37 @@ fn nothing_private(package: &Package) {
         for word in &words {
             assert!(!text.contains(word), "{path} holds {word}");
         }
+    }
+}
+
+pub(super) fn flow_copy(device: &Device, report: &Report) {
+    let mut recording = recorded(&World::new(vec![device.clone()]), 0, "OCTO");
+    report.units[0].add_to(&mut recording, report.stopped);
+    let mut options = options();
+    if report.stopped.is_none() {
+        options.existing = Some(vec![
+            "fixtures/octo-1020-7/device.json".into(),
+            "fixtures/octo-1020-7/reactions.jsonl".into(),
+        ]);
+    }
+    let package = public(&[recording], &Answers::default(), &options).unwrap();
+    let folder = if report.stopped.is_some() {
+        "octo-1020-7"
+    } else {
+        "octo-1020-8"
+    };
+    let files: BTreeMap<_, _> = package.files.iter().cloned().collect();
+    let text = &files[&format!("fixtures/{folder}/reactions.jsonl")];
+    let line = text.split(|&byte| byte == b'\n').next().unwrap();
+    let header: serde_json::Value = serde_json::from_slice(line).unwrap();
+    if report.stopped.is_some() {
+        assert_eq!(header["stopped"], "low-flow");
+    } else {
+        assert!(header.get("stopped").is_none());
+    }
+    assert!(files.contains_key(&format!("setups/{folder}.json")));
+    if let Some(parent) = kept() {
+        save(&package, &parent).unwrap();
     }
 }
 

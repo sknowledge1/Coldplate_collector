@@ -143,6 +143,9 @@ fn tests_go_on_above_the_pump_power_that_moves_no_water() {
         }
         assert_eq!(world.device(0).least[pump], 4_500, "{product:04x}");
         assert_eq!(unit.facts.flow_floor, Some(5_000), "{product:04x}");
+        if product == OCTO {
+            copies::flow_copy(&device, &report);
+        }
         assert!(left_out(&unit.facts).iter().any(|t| t.contains("50 %")));
         assert_back(&world.device(0), &device, "after the run");
 
@@ -220,6 +223,9 @@ fn flow_that_does_not_come_back_at_full_power_ends_the_tests() {
         );
         assert_eq!(report.stopped, Some(Stop::FlowLow), "{product:04x}");
         assert_eq!(report.units[0].facts.flow_floor, None);
+        if product == OCTO {
+            copies::flow_copy(&device, &report);
+        }
         assert_eq!(world.device(0).least[pump], 4_500, "{product:04x}");
         assert_back(&world.device(0), &device, "after the stop");
     }

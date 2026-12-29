@@ -108,7 +108,12 @@ pub(crate) fn keep(recordings: &[Recording]) -> io::Result<PathBuf> {
             status_lines(&lines, status).as_bytes(),
         )?;
         if !recording.reactions.is_empty() {
-            let text = reactions::lines(&recording.reactions, &recording.files, &today());
+            let text = reactions::lines(
+                &recording.reactions,
+                &recording.files,
+                &today(),
+                recording.stopped,
+            );
             write_new(&own.join(reactions::FILE), text.as_bytes())?;
         }
         if let Some(pages) = &recording.pages {

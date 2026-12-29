@@ -79,7 +79,18 @@ pub(crate) struct Outcome {
 }
 
 impl Outcome {
-    pub fn add_to(&self, recording: &mut Recording) {
+    pub fn add_to(&self, recording: &mut Recording, stopped: Option<Stop>) {
+        if !self.steps.is_empty() {
+            recording.stopped = if self.ended.is_some() {
+                Some("device-test-failed")
+            } else if !self.whole && stopped.is_some() {
+                stopped.map(Stop::code)
+            } else if self.restored.is_err() {
+                Some("restore-failed")
+            } else {
+                None
+            };
+        }
         let end = recording.reactions.last().map_or(0, |step| {
             step.at + step.status.last().map_or(step.took, |last| last.0)
         });
