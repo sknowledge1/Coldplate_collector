@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.0] - 2026-12-29
+
+### Changed
+
+- List what the unexplained bytes would add to a copy and what the risk is ([#22](https://github.com/sknowledge1/Coldplate_collector/pull/22))
+- Offer the box for unexplained bytes only where they add something to a copy ([#22](https://github.com/sknowledge1/Coldplate_collector/pull/22))
+- Keep the uptime of VISION and LEAKSHIELD in a copy ([#22](https://github.com/sknowledge1/Coldplate_collector/pull/22))
+- Add to an answer about a display when it was typed ([#23](https://github.com/sknowledge1/Coldplate_collector/pull/23))
+- Ask for the values of the Windows software on Windows for VISION and AMPINEL ([#23](https://github.com/sknowledge1/Coldplate_collector/pull/23))
+- Leave the reports of aquaduct and tubemeter out of every copy ([#24](https://github.com/sknowledge1/Coldplate_collector/pull/24))
+- Show the text about GitHub's copy only to accounts that need one ([#15](https://github.com/sknowledge1/Coldplate_collector/pull/15))
+
+### Added
+
+- Copy the settings and readings of an aquaero 4 without its serial and names ([#24](https://github.com/sknowledge1/Coldplate_collector/pull/24))
+
+### Fixed
+
+- Count every file while uploading ([#15](https://github.com/sknowledge1/Coldplate_collector/pull/15))
+
 ## [0.8.0] - 2026-12-27
 
 ### Changed
@@ -55,5 +75,6 @@ _The collector now has its own downloads after shipping with Coldplate through v
 - Open the window on systems that lack only `libxkbcommon-x11` ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 - Recognise the D5 NEXT's flow correction instead of calling it unknown ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
+[0.9.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.9.0
 [0.8.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.8.0
 [0.7.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.7.0
