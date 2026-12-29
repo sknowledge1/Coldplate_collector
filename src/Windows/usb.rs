@@ -487,6 +487,9 @@ impl Hid {
                 data.truncate(got as usize);
                 if let Some(&length) = data.first().and_then(|id| self.inputs.get(id)) {
                     data.truncate(length);
+                    if data[0] == 0 {
+                        data.remove(0);
+                    }
                 }
                 Ok((!data.is_empty()).then_some(data))
             }

@@ -51,7 +51,9 @@ Choose **Try Again**. If Linux blocks USB access, the collector can install
 with your administrator password. Use the standalone AppImage for this.
 
 The collector names any models it can't copy. You can still share a copy
-of the others. For an unknown model, make a [text report](#the-text-report).
+of the others. A copy of an aquaduct or tubemeter holds only its USB
+description, because nobody knows yet where the serial number is.
+For an unknown model, make a [text report](#the-text-report).
 
 ## The text report
 

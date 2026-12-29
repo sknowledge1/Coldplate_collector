@@ -342,11 +342,7 @@ fn speeds(recording: &Recording, family: &Family) -> Vec<Option<u16>> {
         .stream
         .iter()
         .rev()
-        .find(|(_, report)| {
-            family
-                .status
-                .is_some_and(|(_, id)| report.first() == Some(&id))
-        })
+        .find(|(_, report)| family.is_status(report))
         .map_or_else(Vec::new, |(_, report)| family.speeds(report))
 }
 

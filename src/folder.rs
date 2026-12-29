@@ -4,7 +4,7 @@ use std::ops::Range;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::texts::{tr, tr_later, trf};
-use coldplate_proto::aquaero4::{self, USB_PRODUCT_ID as AQUAERO_4};
+use coldplate_proto::aquaero4::USB_PRODUCT_ID as AQUAERO_4;
 use serde_json::Value;
 
 use crate::ask::{self, Answers};
@@ -12,6 +12,7 @@ use crate::families::{self, Family, NAME, name_slots};
 use crate::mask::{Mask, Masked, Place, Serial, What, Why, Words};
 use crate::record::{Kind, Missing, Package, Recording, Step, Write};
 
+mod aligned;
 mod check;
 mod disk;
 mod pages;
@@ -21,6 +22,7 @@ mod same;
 pub(crate) mod tests;
 mod write;
 
+use aligned::{SOME_STATUS, aligned, without_stored_names};
 #[cfg(not(test))]
 pub(crate) use disk::state;
 pub(crate) use disk::{create, keep, save};
@@ -33,6 +35,7 @@ use write::{device_json, read_status, readme, setup, status_lines};
 type Files = BTreeMap<String, Vec<u8>>;
 
 const UNEXPLAINED: &str = "unexplained";
+const NOWHERE: &str = tr_later("nobody knows yet where it keeps its serial number");
 pub(crate) const EVERY: &str = "every report";
 pub(crate) const OTHER_STRINGS: &str = "other USB strings";
 pub(crate) const UNSTEADY: &str = "a steady ";
@@ -121,24 +124,21 @@ fn unit(model: &str, firmware: u16, taken: &BTreeSet<String>, mut unit: u32) -> 
 
 pub(crate) fn firmware(recording: &Recording) -> Option<u16> {
     let family = families::of(recording);
-    family.status.and_then(|(_, id)| {
-        let (_, report) = recording
-            .stream
-            .iter()
-            .find(|(_, r)| r.first() == Some(&id))?;
-        family.word(report, family.firmware?)
-    })
+    if recording.product == AQUAERO_4 {
+        let (_, report) = aligned(recording).into_iter().next()?;
+        return family.word(&report, family.firmware?);
+    }
+    let mut stream = recording.stream.iter();
+    let (_, report) = stream.find(|(_, r)| family.is_status(r))?;
+    family.word(report, family.firmware?)
 }
 
 fn serials(recording: &Recording) -> Vec<Serial> {
     let family = families::of(recording);
     let own = Serial::parse(&recording.serial);
     let shown = family.serial.and_then(|at| {
-        let id = family.status?.1;
-        let (_, status) = recording
-            .stream
-            .iter()
-            .find(|(_, r)| r.first() == Some(&id))?;
+        let mut stream = recording.stream.iter();
+        let (_, status) = stream.find(|(_, r)| family.is_status(r))?;
         let second = if family.serial_size == 4 {
             Some(family.word(status, at + 2)?)
         } else {
@@ -293,6 +293,9 @@ fn pack(
     let place = recording.place;
     let little = family.little;
     let withheld = |kind: Kind, id: u8| {
+        if family.status.is_none() {
+            return Some(NOWHERE);
+        }
         family
             .withheld
             .iter()
@@ -458,6 +461,7 @@ fn plain(family: &Family, what: &str) -> String {
         None if what == "pages.jsonl" => tr("pages of the Windows software"),
         None if what.starts_with("pages.jsonl") => tr("some pages of the Windows software"),
         None if what.starts_with("status") => tr("readings"),
+        None if what == SOME_STATUS => tr("some readings"),
         None if what == EVERY => tr("readings and settings"),
         None if what.ends_with(".bin") || what == OTHER_STRINGS => {
             tr("part of the USB description")
@@ -490,25 +494,12 @@ fn gap(name: &str, family: &Family, missing: &[Missing], tests: bool) -> Option<
     (!parts.is_empty()).then(|| format!("{name}: {}", parts.join(", ")))
 }
 
-fn without_stored_names(recording: &Recording) -> Recording {
-    let mut own = recording.clone();
-    if own.product == AQUAERO_4 {
-        for (_, report) in &mut own.stream {
-            aquaero4::blank_private(report);
-        }
-    }
-    own
-}
-
 fn changes(recording: &Recording, name: &str, packed: &Packed, unexplained: bool) -> Vec<String> {
     let has = |why: Why| packed.changed.iter().filter(|c| c.4 == why).count();
     let mut found = Vec::new();
     if recording.product == AQUAERO_4 {
         // i18n: {0} is a device
-        found.push(trf(
-            "{0}: the serial number and the names stored on it are zero.",
-            &[&name],
-        ));
+        found.push(trf("{0}: the names stored on it are zero.", &[&name]));
     }
     if has(Why::Serial) > 0 || packed.files.keys().any(|name| name.starts_with("string")) {
         // i18n: {0} is a device

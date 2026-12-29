@@ -1,12 +1,16 @@
 use std::fs;
 
+use coldplate_proto::aquaero4;
 use coldplate_proto::checksum::{report_checksum_is_valid, seal_report};
+use coldplate_proto::devices;
 use serde_json::{Value, json};
 
 use super::write::read_status;
 use super::*;
 use crate::ask::{Form, Reply, Said, questions};
 use crate::demo;
+
+mod aquaero_4;
 
 pub(crate) const NUMBER: u32 = 7;
 
@@ -737,67 +741,34 @@ fn saving_never_touches_an_existing_folder() {
 }
 
 #[test]
-fn the_serial_and_names_an_aquaero_4_reports_never_reach_the_copy() {
-    let reports = [12345 << 16 | 42, 12345 << 16 | 42].map(aquaero4::made_up);
-    let recording = Recording {
-        place: 1,
-        product: AQUAERO_4,
-        product_name: "aquaero 4".into(),
-        stream: (0..).zip(reports.map(|r| r.to_vec())).collect(),
-        ..Recording::default()
-    };
-    for unexplained in [false, true] {
+fn a_model_whose_serial_nobody_can_find_never_gives_its_reports_away() {
+    for (product, model) in [
+        (devices::AQUADUCT_II_III, "aquaduct_ii_iii"),
+        (devices::AQUADUCT_IV_V, "aquaduct_iv_v"),
+        (devices::TUBEMETER, "tubemeter"),
+    ] {
+        let recording = Recording {
+            product,
+            files: BTreeMap::from([("feature-03.bin".into(), vec![3; 40])]),
+            stream: vec![(0, vec![1; 60])],
+            ..aquaero_4::recorded(Vec::new())
+        };
         let options = Publish {
-            unexplained,
+            unexplained: true,
             ..options()
         };
-        let package = public(
-            std::slice::from_ref(&recording),
-            &Answers::default(),
-            &options,
-        )
-        .unwrap();
-        assert!(package.changes.iter().any(|line| line.contains("names")));
-        for (name, data) in &package.files {
-            let text = String::from_utf8_lossy(data);
-            for private in [
-                "3039002a",
-                "526164",
-                "Radiator",
-                "Water",
-                "12345-00042",
-                ",82]",
-            ] {
-                assert!(!text.contains(private), "{name}: {text}");
-            }
-        }
-        let mut files = package.files.iter();
-        let page = files.clone().find(|(name, _)| name.ends_with("README.md"));
-        let page = String::from_utf8_lossy(&page.unwrap().1);
-        assert!(page.contains("the names are zero in every status report here"));
-        let (_, status) = files
-            .find(|(name, _)| name.ends_with("/status.jsonl"))
-            .unwrap();
-        assert_eq!(!status.is_empty(), unexplained);
-    }
-}
-
-#[test]
-fn every_private_byte_of_an_aquaero_4_is_zero_with_and_without_a_leading_report_id() {
-    let private: Vec<usize> = (0x000..0x082).chain(0x208..0x20C).collect();
-    for leading in [0, 1] {
-        let mut report = vec![0; leading];
-        report.extend([0xAA; aquaero4::STATUS_REPORT_LEN]);
-        let recording = Recording {
-            place: 1,
-            product: AQUAERO_4,
-            stream: vec![(0, report.clone())],
-            ..Recording::default()
-        };
-        let blanked = &without_stored_names(&recording).stream[0].1;
-        for (at, byte) in blanked.iter().enumerate().skip(leading) {
-            let hidden = private.contains(&(at - leading));
-            assert_eq!(*byte == 0, hidden, "{at:#x} with {leading} before");
-        }
+        let package = public(&[recording], &Answers::default(), &options).unwrap();
+        let paths: Vec<_> = package
+            .files
+            .iter()
+            .map(|(path, _)| path.as_str())
+            .collect();
+        assert!(
+            !paths.iter().any(|path| path.contains("feature")),
+            "{paths:?}"
+        );
+        assert!(file(&package, &format!("fixtures/{model}-0-7/status.jsonl")).is_empty());
+        assert!(package.changes.concat().contains("keeps its serial number"));
+        assert!(!package.blanks);
     }
 }

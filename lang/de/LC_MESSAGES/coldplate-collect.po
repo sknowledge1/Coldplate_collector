@@ -1717,6 +1717,10 @@ msgstr "darin ist ein Bild der Anzeige"
 msgid "it holds names"
 msgstr "darin stehen Namen"
 
+#: src/folder/aligned.rs
+msgid "it is not certain where the serial number is in them"
+msgstr "es ist nicht sicher, wo darin die Seriennummer steht"
+
 #: src/folder.rs
 msgid "it may hold half of a serial number"
 msgstr "darin kann die Hälfte einer Seriennummer stehen"
@@ -1756,6 +1760,10 @@ msgstr "kein gleichbleibender Report zeigt, ob das Lesen eine Einstellung änder
 #: src/folder.rs
 msgid "nobody can explain it yet"
 msgstr "den Inhalt kann noch niemand erklären"
+
+#: src/folder.rs
+msgid "nobody knows yet where it keeps its serial number"
+msgstr "noch weiß niemand, wo darin die Seriennummer steht"
 
 #: src/copy.rs
 msgid "none arrived"
@@ -1809,6 +1817,10 @@ msgstr "Einstellungen"
 #: src/folder.rs
 msgid "some pages of the Windows software"
 msgstr "einige Seiten der Windows-Software"
+
+#: src/folder.rs
+msgid "some readings"
+msgstr "einige Messwerte"
 
 #: src/Windows/pages.rs
 msgid "something lay over the software"
@@ -1952,6 +1964,11 @@ msgstr "{0}: Kleine Bilder hinter den Namen sind auf null gesetzt."
 msgid "{0}: the device key is zero."
 msgstr "{0}: Der Geräteschlüssel ist auf null gesetzt."
 
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: the names stored on it are zero."
+msgstr "{0}: Die auf dem Gerät gespeicherten Namen sind auf null gesetzt."
+
 #: src/trial/words.rs
 msgid "{0}: the pump stops for ten seconds while you watch. Then it runs at 100 %."
 msgstr "{0}: Die Pumpe steht zehn Sekunden lang still, während Sie zusehen. Danach läuft sie mit 100 %."
@@ -1959,11 +1976,6 @@ msgstr "{0}: Die Pumpe steht zehn Sekunden lang still, während Sie zusehen. Dan
 #: src/trial/words.rs
 msgid "{0}: the pump test is left out, because the speed shown may be that of a fan."
 msgstr "{0}: Der Pumpentest wird ausgelassen, weil die angezeigte Drehzahl die eines Lüfters sein könnte."
-
-#. {0} is a device
-#: src/folder.rs
-msgid "{0}: the serial number and the names stored on it are zero."
-msgstr "{0}: Die Seriennummer und die auf dem Gerät gespeicherten Namen sind auf null gesetzt."
 
 #. {0} is a device, {1} the reason
 #: src/Linux/testing.rs
