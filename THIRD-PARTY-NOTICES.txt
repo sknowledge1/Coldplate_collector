@@ -7,7 +7,7 @@ with its own copyright lines above it. This file is written by
 
 ## Crates by licence
 
-- MIT License (MIT): 354
+- MIT License (MIT): 355
 - Unicode License v3 (Unicode-3.0): 26
 - Apache License 2.0 (Apache-2.0): 13
 - GNU General Public License v3.0 only (GPL-3.0-only): 10
@@ -1573,6 +1573,7 @@ Used by, under each copyright line:
   - lyon_extra 1.1.0, https://github.com/nical/lyon
   - lyon_geom 1.0.20, https://github.com/nical/lyon
   - lyon_path 1.0.19, https://github.com/nical/lyon
+  - minisign-verify 0.3.1, https://github.com/jedisct1/rust-minisign-verify
   - num_enum 0.7.6, https://github.com/illicitonion/num_enum
   - num_enum_derive 0.7.6, https://github.com/illicitonion/num_enum
   - once_cell 1.21.4, https://github.com/matklad/once_cell

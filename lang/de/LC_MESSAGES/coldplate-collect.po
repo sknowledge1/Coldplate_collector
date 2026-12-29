@@ -233,6 +233,10 @@ msgid "Coldplate cannot read them. Not sure counts as yes."
 msgstr "Coldplate kann sie nicht lesen. „Nicht sicher“ zählt als Ja."
 
 #: src/collector.slint
+msgid "Collector {} is available."
+msgstr "Der Gerätesammler {} ist verfügbar."
+
+#: src/collector.slint
 #: src/send.slint
 #: src/tests.slint
 msgid "Continue"
@@ -273,6 +277,22 @@ msgstr "Die vollständige Aufzeichnung konnte nicht gespeichert werden: {0}"
 #: src/gui.rs
 msgid "Could not save the report. Choose another folder."
 msgstr "Der Bericht konnte nicht gespeichert werden. Wählen Sie einen anderen Ordner."
+
+#: src/gui/update.rs
+msgid "Couldn’t download the update. Check your connection and try again."
+msgstr "Die Aktualisierung konnte nicht heruntergeladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
+
+#: src/gui/update.rs
+msgid "Couldn’t open the update. You can keep using this version."
+msgstr "Die Aktualisierung konnte nicht geöffnet werden. Sie können diese Version weiterverwenden."
+
+#: src/gui/update.rs
+msgid "Couldn’t save the update. Check the free space on this computer and try again."
+msgstr "Die Aktualisierung konnte nicht gespeichert werden. Prüfen Sie den freien Speicherplatz auf diesem Computer und versuchen Sie es erneut."
+
+#: src/gui/update.rs
+msgid "Couldn’t verify the update. Keep using this version and try again later."
+msgstr "Die Aktualisierung konnte nicht bestätigt werden. Verwenden Sie diese Version weiter und versuchen Sie es später erneut."
 
 #: src/collector.slint
 msgid "Create Copy"
@@ -321,6 +341,10 @@ msgstr "Ist dieses Gerät über ein aquabus-Kabel mit {0} verbunden?"
 #: src/collector.slint
 msgid "Done"
 msgstr "Fertig"
+
+#: src/collector.slint
+msgid "Downloading and checking version {}. It will open automatically."
+msgstr "Version {} wird heruntergeladen und geprüft. Sie öffnet sich automatisch."
 
 #: src/send.rs
 msgid "Drag the folder {0} from the file manager onto GitHub’s page. Wait until every file is listed, then choose “Commit changes”."
@@ -1482,6 +1506,14 @@ msgstr "Entfernen Sie das Häkchen bei einem Gerät, um alle seine Angaben aus d
 #: src/Linux/testing.rs
 msgid "Unusual values"
 msgstr "Ungewöhnliche Werte"
+
+#: src/collector.slint
+msgid "Update"
+msgstr "Aktualisieren"
+
+#: src/collector.slint
+msgid "Updating the Collector…"
+msgstr "Gerätesammler wird aktualisiert…"
 
 #: src/send.slint
 msgid "Upload in Your Browser"

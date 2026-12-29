@@ -48,6 +48,16 @@ You can save a copy without installing Coldplate or signing in to GitHub.
 [Privacy](#what-becomes-public) ·
 [Get help](#help-and-problems)
 
+## Updates
+
+The AppImage and Windows program check GitHub when the window opens.
+If a newer version is available, choose **Update**. The collector checks
+the signature and opens the new version for you. Keep using the same
+file or shortcut, even offline.
+
+You can ignore the notice and start your copy. A failed update leaves your
+version usable. [Where updates are kept](docs/privacy.md#what-stays-on-your-computer)
+
 ## Tests
 
 Optional Linux tests temporarily change settings, including fan and pump

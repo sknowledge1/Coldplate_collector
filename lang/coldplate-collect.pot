@@ -231,6 +231,10 @@ msgid "Coldplate cannot read them. Not sure counts as yes."
 msgstr ""
 
 #: src/collector.slint
+msgid "Collector {} is available."
+msgstr ""
+
+#: src/collector.slint
 #: src/send.slint
 #: src/tests.slint
 msgid "Continue"
@@ -270,6 +274,22 @@ msgstr ""
 
 #: src/gui.rs
 msgid "Could not save the report. Choose another folder."
+msgstr ""
+
+#: src/gui/update.rs
+msgid "Couldn’t download the update. Check your connection and try again."
+msgstr ""
+
+#: src/gui/update.rs
+msgid "Couldn’t open the update. You can keep using this version."
+msgstr ""
+
+#: src/gui/update.rs
+msgid "Couldn’t save the update. Check the free space on this computer and try again."
+msgstr ""
+
+#: src/gui/update.rs
+msgid "Couldn’t verify the update. Keep using this version and try again later."
 msgstr ""
 
 #: src/collector.slint
@@ -316,6 +336,10 @@ msgstr ""
 
 #: src/collector.slint
 msgid "Done"
+msgstr ""
+
+#: src/collector.slint
+msgid "Downloading and checking version {}. It will open automatically."
 msgstr ""
 
 #: src/send.rs
@@ -1472,6 +1496,14 @@ msgstr ""
 
 #: src/Linux/testing.rs
 msgid "Unusual values"
+msgstr ""
+
+#: src/collector.slint
+msgid "Update"
+msgstr ""
+
+#: src/collector.slint
+msgid "Updating the Collector…"
 msgstr ""
 
 #: src/send.slint

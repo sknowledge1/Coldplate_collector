@@ -844,6 +844,7 @@ dependencies = [
 name = "coldplate-collect"
 version = "0.9.0"
 dependencies = [
+ "aws-lc-rs",
  "base64",
  "clap",
  "coldplate-device",
@@ -851,13 +852,16 @@ dependencies = [
  "coldplate-ipc",
  "coldplate-proto",
  "libc",
+ "minisign-verify",
  "png",
  "rfd",
  "roxmltree",
+ "semver",
  "serde",
  "serde_json",
  "slint",
  "slint-build",
+ "tempfile",
  "ureq",
  "webbrowser",
  "windows",
@@ -2714,6 +2718,12 @@ name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
+
+[[package]]
+name = "minisign-verify"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "34459fb1d7aa331b83fbf264269d5e59f77744162d13f2b265c6035edc8d5a25"
 
 [[package]]
 name = "miniz_oxide"

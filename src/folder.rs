@@ -22,6 +22,8 @@ mod same;
 pub(crate) mod tests;
 mod write;
 
+#[cfg(test)]
+pub(crate) use crate::send::tests::packages as state;
 use aligned::{SOME_STATUS, aligned, without_stored_names};
 #[cfg(not(test))]
 pub(crate) use disk::state;
