@@ -1,4 +1,5 @@
 use std::fs;
+use std::time::{Duration, Instant};
 
 use coldplate_proto::aquaero4;
 use coldplate_proto::checksum::{report_checksum_is_valid, seal_report};
@@ -7,7 +8,7 @@ use serde_json::{Value, json};
 
 use super::write::read_status;
 use super::*;
-use crate::ask::{Form, Reply, Said, questions};
+use crate::ask::{Form, Reply, Said, Topic, Typing, questions};
 use crate::demo;
 
 mod aquaero_4;
@@ -771,4 +772,45 @@ fn a_model_whose_serial_nobody_can_find_never_gives_its_reports_away() {
         assert!(package.changes.concat().contains("keeps its serial number"));
         assert!(!package.blanks);
     }
+}
+
+#[test]
+fn what_a_display_shows_goes_out_with_its_time() {
+    let mut recordings = demo::recordings();
+    (recordings[1].product, recordings[1].product_name) = (0xf012, "high flow NEXT".into());
+    let asked = questions(&recordings);
+    let display = asked.iter().find(|q| q.topic == Topic::Display).unwrap();
+    let began = Instant::now();
+    let at = |seconds| began + Duration::from_secs(seconds);
+    let mut answers = Answers::default();
+    answers.give(display, &Reply::Text("flow 41 l/h".into()));
+    answers.note(
+        display,
+        Some(Typing {
+            first: at(41),
+            last: at(52),
+        }),
+    );
+    for (start, shown) in [
+        (Some(began), "flow 41 l/h (typed at 41–52 s)"),
+        (Some(at(60)), "flow 41 l/h"),
+        (None, "flow 41 l/h"),
+    ] {
+        recordings[1].began = start;
+        let package = public(&recordings, &answers, &options()).unwrap();
+        assert_eq!(typed(&package), [format!("high flow NEXT: {shown}")]);
+    }
+    recordings[1].began = Some(began);
+    let options = Publish {
+        existing: Some(vec!["fixtures/highflow-1021/device.json".into()]),
+        same_unit: [(2, "highflow-1021".to_owned())].into(),
+        ..options()
+    };
+    let package = public(&recordings, &answers, &options).unwrap();
+    let none = !package
+        .files
+        .iter()
+        .any(|(path, _)| path.contains("fixtures/highflow"));
+    assert!(none);
+    assert_eq!(typed(&package), ["high flow NEXT: flow 41 l/h"]);
 }

@@ -13,6 +13,9 @@ results and your answers as you typed them. On Windows it can also hold
 | Bytes nobody can explain yet | Zeros, unless you tick the box for them. They could hold something private that we cannot recognise. A report whose unexplained bytes may hold half a serial number is then left out. Without the box, a copy lacks settings or other reports of VISION, LEAKSHIELD, AMPINEL, aquastream ULTIMATE and farbwerk USB |
 | Readings, start counts and running times | As read |
 
+If you say what a display shows, the copy also notes when you typed it, in
+seconds after the first reading. This matches your answer to the readings.
+
 The collector also looks for your user name, computer name, home folder and
 mail addresses. If an answer holds one, you change it before the run goes on.
 If a report holds one, the collector makes no copy and says where.

@@ -390,12 +390,17 @@ msgstr ""
 msgid "For a copy, the collector asks GitHub which recordings exist already and sends nothing about your devices."
 msgstr ""
 
+#. AMPINEL measures the six wires of a graphics card's power cable
+#: src/ask.rs
+msgid "For example: 12.1 V, wires 4.6, 4.4, 4.5, 4.7, 4.3 and 4.2 A. The copy also notes when you type it."
+msgstr ""
+
 #: src/ask.rs
 msgid "For example: all blue, slowly pulsing"
 msgstr ""
 
 #: src/ask.rs
-msgid "For example: coolant 31 °C and flow 120 l/h"
+msgid "For example: coolant 31 °C and flow 120 l/h. The copy also notes when you type it."
 msgstr ""
 
 #: src/ask.rs
@@ -1532,6 +1537,10 @@ msgstr ""
 
 #: src/collector.slint
 msgid "We’ll read your connected Aqua Computer devices for about {} seconds."
+msgstr ""
+
+#: src/ask.rs
+msgid "What does its display or the Windows software show right now?"
 msgstr ""
 
 #: src/ask.rs

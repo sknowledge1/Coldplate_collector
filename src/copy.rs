@@ -158,6 +158,7 @@ impl<'a> Tap<'a> {
         let ms = self.start.elapsed().as_millis() as u64;
         self.recording.stream.push((ms, report.to_vec()));
         self.last = Instant::now();
+        self.recording.began.get_or_insert(self.last);
     }
 
     fn poll(&mut self, id: u8) {
@@ -360,6 +361,7 @@ mod tests {
         assert_eq!(recording.files["feature-08.bin"].len(), 1013);
         assert_eq!(recording.stream.len(), 20);
         assert_eq!(recording.stream[0].0, 0);
+        assert!(recording.began.is_some());
     }
 
     #[test]
