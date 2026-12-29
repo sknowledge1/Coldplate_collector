@@ -6,19 +6,21 @@ pub(crate) use coldplate_i18n::{fill, language, tr_later};
 
 static EMBEDDED: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/catalogues.rs"));
 
-fn catalogues() -> &'static [Catalogue] {
-    static ALL: OnceLock<Vec<Catalogue>> = OnceLock::new();
+fn catalogues() -> &'static [(&'static str, Catalogue)] {
+    static ALL: OnceLock<Vec<(&str, Catalogue)>> = OnceLock::new();
     ALL.get_or_init(|| {
         EMBEDDED
             .iter()
-            .map(|(code, po)| Catalogue::parse(code, po))
+            .map(|&(code, po)| (code, Catalogue::parse(po)))
             .collect()
     })
 }
 
 fn own() -> Option<&'static Catalogue> {
     let spoken = language();
-    catalogues().iter().find(|own| own.code() == spoken)
+    catalogues()
+        .iter()
+        .find_map(|(code, catalogue)| (*code == spoken).then_some(catalogue))
 }
 
 pub fn set_language(code: Option<&str>) {
@@ -64,13 +66,12 @@ mod tests {
 
     #[test]
     fn every_language_is_one_coldplates_texts_have_too() {
-        for own in catalogues() {
+        for (code, _) in catalogues() {
             assert!(
                 coldplate_i18n::languages()
                     .iter()
-                    .any(|known| known.code == own.code()),
-                "{}",
-                own.code()
+                    .any(|known| known.code == *code),
+                "{code}"
             );
         }
         assert!(!catalogues().is_empty());
