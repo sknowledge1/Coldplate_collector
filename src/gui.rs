@@ -18,6 +18,7 @@ mod same;
 mod send;
 #[cfg(target_os = "linux")]
 mod tests;
+mod update;
 
 slint::include_modules!();
 
@@ -453,12 +454,20 @@ pub fn window(
     page: Option<String>,
     design: Option<String>,
 ) -> Result<(), slint::PlatformError> {
+    let updates = crate::update::Updates::own(options.demo);
+    if updates
+        .as_ref()
+        .is_some_and(crate::update::Updates::open_newer)
+    {
+        return Ok(());
+    }
     let ui = Collector::new()?;
     slint::set_xdg_app_id("io.github.sknowledge1.Coldplate")?;
     let _ = slint::select_bundled_translation(texts::language());
     if let Some(design) = design {
         ui.invoke_scheme(design == "dark");
     }
+    ui.set_version(env!("CARGO_PKG_VERSION").into());
     ui.set_demo(options.demo);
     ui.set_link(ISSUE.into());
     ui.set_copy(options.wanted.is_none() && options.backup.is_none());
@@ -486,6 +495,9 @@ pub fn window(
     tests::wire(&ui, &state);
     send::wire(&ui, &state);
     same::wire(&ui, &state);
+    if let Some(updates) = &updates {
+        update::wire(&ui, updates.clone());
+    }
     let timer = slint::Timer::default();
     let weak = ui.as_weak();
     let shared = state.clone();
@@ -505,7 +517,7 @@ pub fn window(
             return;
         };
         let mut session = shared.borrow_mut();
-        if session.run.is_some() || session.allowing.is_some() {
+        if ui.get_updating() || session.run.is_some() || session.allowing.is_some() {
             return;
         }
         ui.set_message("".into());
@@ -727,5 +739,7 @@ pub fn window(
         );
         return ui.run();
     }
-    ui.run()
+    ui.show()?;
+    crate::update::opened(updates);
+    slint::run_event_loop()
 }

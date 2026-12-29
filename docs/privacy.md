@@ -37,11 +37,13 @@ are back.** It also holds the files needed for recovery.
   kept these files for every tested device.
 - The last page names the full recording. You can delete that file separately.
   Delete any unsent copies you don't want from `packages`.
+- The `updates` subfolder holds updates. The collector checks
+  each update’s signature and checksum before opening it.
 
 ## Sending
 
-- At startup, the collector asks GitHub which recordings exist without sending
-  device details.
+- The window asks GitHub about updates on opening and existing recordings
+  when starting a copy. Both checks omit device details. Demo mode stays offline.
 - Each new recording gets a folder name of its own from the model, the
   firmware, the date and four random digits, such as `octo-1021-2612250417`.
   The date is public then, the time of day is not.

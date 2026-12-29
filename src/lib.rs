@@ -67,6 +67,7 @@ mod testing;
 mod texts;
 #[cfg(target_os = "linux")]
 mod trial;
+mod update;
 pub use gui::window;
 pub use texts::set_language;
 
