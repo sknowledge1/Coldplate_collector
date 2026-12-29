@@ -10,7 +10,8 @@ use crate::ask::{Answers, Form, Question, Reply, Topic, about_outputs, questions
 use crate::collect::{Finished, Plan, Run};
 use crate::copy;
 use crate::folder::{
-    Publish, as_typed, holds, nothing_new, pages_wanted, private, public, typed, without_pages,
+    Publish, about_unexplained, as_typed, holds, nothing_new, pages_wanted, private, public, typed,
+    without_pages,
 };
 use crate::mask::Words;
 use crate::record::{Package, Recording};
@@ -267,11 +268,11 @@ impl<I: BufRead, O: Write> Talk<I, O> {
             if options.unexplained || !package.blanks {
                 return Ok(Some(package));
             }
-            let more = tr(
-                "Also include bytes nobody can explain yet? They could hold something private \
-                 that we cannot recognise.",
-            );
-            if !self.agree(&more, false)? {
+            self.say(&tr("Also include bytes nobody can explain yet?"))?;
+            self.say(&about_unexplained())?;
+            self.list(&tr("With them, your copy can also hold:"), &package.gaps)?;
+            // i18n: bytes nobody can explain yet
+            if !self.agree(&tr("Include them?"), false)? {
                 return Ok(Some(package));
             }
             options.unexplained = true;

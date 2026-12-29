@@ -112,7 +112,7 @@ msgid "Also include bytes nobody can explain yet"
 msgstr ""
 
 #: src/terminal.rs
-msgid "Also include bytes nobody can explain yet? They could hold something private that we cannot recognise."
+msgid "Also include bytes nobody can explain yet?"
 msgstr ""
 
 #: src/tests.slint
@@ -500,6 +500,11 @@ msgstr ""
 
 #: src/collector.slint
 msgid "In your copy: {}"
+msgstr ""
+
+#. bytes nobody can explain yet
+#: src/terminal.rs
+msgid "Include them?"
 msgstr ""
 
 #: src/ask.rs
@@ -1348,7 +1353,8 @@ msgid "There is nothing new to send."
 msgstr ""
 
 #: src/collector.slint
-msgid "They could hold something private that we cannot recognise."
+#: src/folder.rs
+msgid "They can help us copy your device more exactly. They could hold something private that we cannot recognise. A copy without them helps too."
 msgstr ""
 
 #: src/collector.slint
@@ -1583,6 +1589,11 @@ msgstr ""
 
 #: src/collector.slint
 msgid "With a copy, we can test Coldplate on your devices without having them. It replaces the text report. At the end, you check it and decide whether to send it."
+msgstr ""
+
+#: src/collector.slint
+#: src/terminal.rs
+msgid "With them, your copy can also hold:"
 msgstr ""
 
 #: src/collector.slint

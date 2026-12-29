@@ -480,6 +480,16 @@ fn left_out(name: &str, family: &Family, missing: &Missing) -> String {
     )
 }
 
+fn gap(name: &str, family: &Family, missing: &[Missing], tests: bool) -> Option<String> {
+    let reports = missing.iter().filter(|m| m.why == UNEXPLAINED);
+    let mut parts: Vec<String> = reports.map(|m| plain(family, &m.what)).collect();
+    if tests {
+        parts.push(tr("test results"));
+    }
+    parts.dedup();
+    (!parts.is_empty()).then(|| format!("{name}: {}", parts.join(", ")))
+}
+
 fn without_stored_names(recording: &Recording) -> Recording {
     let mut own = recording.clone();
     if own.product == AQUAERO_4 {
@@ -640,8 +650,8 @@ pub(crate) fn public(
             readme(recording, &about, options).into(),
         );
         check::private(&files, &packed, recording, &mask, options)?;
-        let mut blanks = packed.missing.iter().any(|m| m.why == UNEXPLAINED)
-            || packed.changed.iter().any(|c| c.4 == Why::Unexplained);
+        let open = packed.missing.iter().any(|m| m.why == UNEXPLAINED);
+        let mut blanks = open || packed.changed.iter().any(|c| c.4 == Why::Unexplained);
         let mut unexplained = options.unexplained;
         if known.is_some() {
             let has = |name: &str| there.contains(&format!("fixtures/{}/{name}", about.folder));
@@ -654,7 +664,11 @@ pub(crate) fn public(
                 unexplained = false;
             }
             about.adds = !files.is_empty();
-            blanks &= about.tests > 0 || !packed.missing.is_empty();
+            blanks &= about.tests > 0
+                || !packed.missing.is_empty()
+                    && !pack(recording, &mask, true, published.as_ref())
+                        .reactions
+                        .is_empty();
         }
         package.changes.extend(match packed.missing.first() {
             _ if about.adds => changes(recording, &about.name, &packed, unexplained),
@@ -674,6 +688,11 @@ pub(crate) fn public(
             }],
         });
         package.blanks |= blanks;
+        let tests = open && packed.missing.iter().any(|m| m.what == LEFT_OUT);
+        if blanks {
+            let gap = gap(&about.name, family, &packed.missing, tests);
+            package.gaps.extend(gap);
+        }
         package
             .names
             .insert(about.folder.clone(), about.name.clone());
@@ -766,6 +785,13 @@ pub(crate) fn private<'a>(
         "One of your answers holds “{0}”. Take it out, then try again.",
         &[&word],
     ))
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn about_unexplained() -> String {
+    tr(
+        "They can help us copy your device more exactly. They could hold something private that we cannot recognise. A copy without them helps too.",
+    )
 }
 
 pub(crate) fn holds_tests(package: &Package) -> bool {

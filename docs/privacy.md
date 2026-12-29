@@ -10,7 +10,7 @@ results and your answers as you typed them. On Windows it can also hold
 | Names of fans, sensors and profiles | `Name1`, `Name2` and so on. A name shown on a page of the Windows software can stay |
 | Device keys of aquastream XT, poweradjust 3, high flow USB and mps flow | Zeros |
 | Pictures on a display | Left out |
-| Bytes nobody can explain yet | Zeros, unless you tick the box for them. They could hold something private that we cannot recognise. A report whose unexplained bytes may hold half a serial number is then left out |
+| Bytes nobody can explain yet | Zeros, unless you tick the box for them. They could hold something private that we cannot recognise. A report whose unexplained bytes may hold half a serial number is then left out. Without the box, a copy lacks settings or other reports of VISION, LEAKSHIELD, AMPINEL, aquastream ULTIMATE and farbwerk USB |
 | Readings, start counts and running times | As read |
 
 The collector also looks for your user name, computer name, home folder and

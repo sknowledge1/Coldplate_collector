@@ -488,13 +488,19 @@ pub(crate) static FAMILIES: &[Family] = &[
     Family {
         key: "leakshield",
         product: 0xf014,
+        settings: Some(3),
         withheld: &[picture(5)],
         explained: &[status(
             &[],
             &[
                 STRUCTURE,
                 field(3, 4),
+                only(7, &[0x03, 0xe8]),
+                only(11, &[0, 100]),
                 field(13, 2),
+                only(15, &[0, 0]),
+                field(20, 4),
+                field(24, 4),
                 field(101, 2),
                 field(111, 2),
                 field(265, 2),
@@ -510,10 +516,20 @@ pub(crate) static FAMILIES: &[Family] = &[
     Family {
         key: "vision",
         product: 0xf00c,
+        settings: Some(3),
         withheld: &[picture(5)],
         explained: &[status(
             &[],
-            &[STRUCTURE, field(3, 4), field(13, 2), each(0x35, 4, 10, 20)],
+            &[
+                STRUCTURE,
+                field(0x03, 4),
+                only(0x07, &[0x03, 0xe8]),
+                only(0x0B, &[0, 100]),
+                field(0x0D, 2),
+                only(0x0F, &[0, 0]),
+                field(0x14, 4),
+                each(0x35, 4, 10, 20),
+            ],
         )],
         ..BASE
     },
