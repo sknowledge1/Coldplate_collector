@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0] - 2026-12-29
+
+### Added
+
+- Offer signed updates from the start page on Linux and Windows ([#26](https://github.com/sknowledge1/Coldplate_collector/pull/26))
+- Open the latest verified update from the original shortcut, even offline ([#26](https://github.com/sknowledge1/Coldplate_collector/pull/26))
+- Remove older updates when safe after the new window opens ([#26](https://github.com/sknowledge1/Coldplate_collector/pull/26))
+
 ## [0.9.0] - 2026-12-29
 
 ### Changed
@@ -75,6 +83,7 @@ _The collector now has its own downloads after shipping with Coldplate through v
 - Open the window on systems that lack only `libxkbcommon-x11` ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 - Recognise the D5 NEXT's flow correction instead of calling it unknown ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
+[0.10.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.10.0
 [0.9.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.9.0
 [0.8.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.8.0
 [0.7.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.7.0
