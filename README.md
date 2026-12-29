@@ -7,10 +7,10 @@ Share it to help [Coldplate](https://github.com/sknowledge1/Coldplate)
 developers test fan and pump controls without owning your hardware.
 
 <p align="center">
-  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/download/v0.8.0/Coldplate-Collect-0.8.0-x86_64.AppImage"><img src="docs/download-linux.svg" alt="Download for Linux (AppImage, x86-64)"></a>
-  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/download/v0.8.0/coldplate-collect-0.8.0.exe"><img src="docs/download-windows.svg" alt="Download for Windows (EXE, x64)"></a>
+  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/download/v0.9.0/Coldplate-Collect-0.9.0-x86_64.AppImage"><img src="docs/download-linux.svg" alt="Download for Linux (AppImage, x86-64)"></a>
+  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/download/v0.9.0/coldplate-collect-0.9.0.exe"><img src="docs/download-windows.svg" alt="Download for Windows (EXE, x64)"></a>
   <br>
-  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.8.0">v0.8.0</a> ·
+  <a href="https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.9.0">v0.9.0</a> ·
   <a href="docs/terminal.md#check-a-download">Verify download</a> ·
   <a href="https://github.com/sknowledge1/Coldplate_collector/releases">All releases</a>
 </p>
