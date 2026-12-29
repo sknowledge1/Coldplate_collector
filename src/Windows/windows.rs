@@ -188,7 +188,10 @@ fn reports(collection: &Collection) -> Vec<(Kind, u8, u16)> {
     items
         .unwrap_or_default()
         .into_iter()
-        .filter_map(|((kind, id), length)| Some((kind, id, u16::try_from(length).ok()?)))
+        .filter_map(|((kind, id), length)| {
+            let own = length - usize::from(id == 0);
+            Some((kind, id, u16::try_from(own).ok()?))
+        })
         .collect()
 }
 

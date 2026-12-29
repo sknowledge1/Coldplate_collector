@@ -1706,6 +1706,10 @@ msgstr ""
 msgid "it holds names"
 msgstr ""
 
+#: src/folder/aligned.rs
+msgid "it is not certain where the serial number is in them"
+msgstr ""
+
 #: src/folder.rs
 msgid "it may hold half of a serial number"
 msgstr ""
@@ -1744,6 +1748,10 @@ msgstr ""
 
 #: src/folder.rs
 msgid "nobody can explain it yet"
+msgstr ""
+
+#: src/folder.rs
+msgid "nobody knows yet where it keeps its serial number"
 msgstr ""
 
 #: src/copy.rs
@@ -1797,6 +1805,10 @@ msgstr ""
 
 #: src/folder.rs
 msgid "some pages of the Windows software"
+msgstr ""
+
+#: src/folder.rs
+msgid "some readings"
 msgstr ""
 
 #: src/Windows/pages.rs
@@ -1941,17 +1953,17 @@ msgstr ""
 msgid "{0}: the device key is zero."
 msgstr ""
 
+#. {0} is a device
+#: src/folder.rs
+msgid "{0}: the names stored on it are zero."
+msgstr ""
+
 #: src/trial/words.rs
 msgid "{0}: the pump stops for ten seconds while you watch. Then it runs at 100 %."
 msgstr ""
 
 #: src/trial/words.rs
 msgid "{0}: the pump test is left out, because the speed shown may be that of a fan."
-msgstr ""
-
-#. {0} is a device
-#: src/folder.rs
-msgid "{0}: the serial number and the names stored on it are zero."
 msgstr ""
 
 #. {0} is a device, {1} the reason

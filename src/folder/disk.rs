@@ -90,12 +90,19 @@ pub(crate) fn keep(recordings: &[Recording]) -> io::Result<PathBuf> {
             write_new(&own.join(name), data)?;
         }
         let family = families::of(recording);
+        let status = family.status.map_or(1, |(_, id)| id);
         let lines: Vec<_> = recording
             .stream
             .iter()
-            .filter_map(|(at, r)| Some((*at, *r.first()?, r.clone())))
+            .filter_map(|(at, r)| {
+                let id = if family.is_status(r) {
+                    status
+                } else {
+                    *r.first()?
+                };
+                Some((*at, id, r.clone()))
+            })
             .collect();
-        let status = family.status.map_or(1, |(_, id)| id);
         write_new(
             &own.join("status.jsonl"),
             status_lines(&lines, status).as_bytes(),

@@ -1,3 +1,4 @@
+use coldplate_proto::aquaero4::{STATUS_REPORT_LEN, Status};
 use coldplate_proto::checksum::report_checksum_is_valid;
 use coldplate_proto::devices;
 
@@ -227,6 +228,49 @@ const AQUAERO: Family = Family {
             ],
         ),
     ],
+    ..BASE
+};
+
+const AQUAERO_4: Family = Family {
+    key: "aquaero4",
+    product: devices::AQUAERO_4,
+    status: Some((Kind::Input, 0)),
+    firmware: Some(0x202),
+    serial: Some(0x208),
+    names: None,
+    commands: &[],
+    outputs: 4,
+    rpm: Some(each(0x1BA, 2, 2, 4)),
+    explained: &[Layout {
+        id: 0,
+        ..status(
+            &[STATUS_REPORT_LEN],
+            &[
+                field(0x000, 0x82),
+                field(0x082, 13),
+                field(0x08F, 6),
+                each(0x0A1, 2, 2, 6),
+                field(0x0AD, 9),
+                field(0x0B7, 2),
+                field(0x0BA, 0x12B - 0x0BA),
+                field(0x12D, 2),
+                field(0x175, 5),
+                field(0x183, 1),
+                each(0x195, 8, 24, 2),
+                field(0x1B6, 4),
+                each(0x1BA, 2, 2, 4),
+                field(0x1C2, 2),
+                each(0x1C4, 2, 2, 4),
+                each(0x1CC, 2, 2, 6),
+                field(0x1D8, 3),
+                field(0x1F9, 6),
+                field(0x200, 4),
+                field(0x206, 2),
+                field(0x208, 4),
+                field(0x20C, 4),
+            ],
+        )
+    }],
     ..BASE
 };
 
@@ -693,7 +737,7 @@ pub(crate) static FAMILIES: &[Family] = &[
         )],
         ..BASE
     },
-    named("aquaero4", devices::AQUAERO_4),
+    AQUAERO_4,
     named("aquaduct_ii_iii", devices::AQUADUCT_II_III),
     named("aquaduct_iv_v", devices::AQUADUCT_IV_V),
     named("tubemeter", devices::TUBEMETER),
@@ -704,6 +748,10 @@ pub(crate) static UNKNOWN: Family = Family {
     serial: None,
     ..BASE
 };
+
+fn whole_aquaero_4(report: &[u8]) -> bool {
+    Status::parse(report).is_ok_and(|status| status.introduces())
+}
 
 const AQUAERO_5_HARDWARE: [u8; 2] = 5600u16.to_be_bytes();
 
@@ -748,6 +796,15 @@ impl Family {
                 .map(|at| self.word(status, at).filter(|&v| v != 0xffff))
                 .collect()
         })
+    }
+
+    pub fn is_status(&self, report: &[u8]) -> bool {
+        self.answers(report) && (self.product != devices::AQUAERO_4 || whole_aquaero_4(report))
+    }
+
+    pub fn answers(&self, report: &[u8]) -> bool {
+        self.status
+            .is_some_and(|(_, id)| id == 0 || report.first() == Some(&id))
     }
 
     pub fn reads(&self, id: u8) -> bool {
@@ -805,7 +862,7 @@ mod tests {
                 family
                     .status
                     .map(|(_, id)| id)
-                    .filter(|_| known.product_id != devices::VISION),
+                    .filter(|_| ![devices::VISION, devices::AQUAERO_4].contains(&known.product_id)),
                 "{}",
                 known.name
             );
@@ -865,12 +922,13 @@ mod tests {
             ("aquastream_xt", Kind::Feature, 6, 51),
             ("poweradjust3", Kind::Feature, 3, 49),
             ("poweradjust3", Kind::Feature, 4, 46),
+            ("aquaero4", Kind::Input, 0, STATUS_REPORT_LEN),
             ("highflow_usb", Kind::Feature, 2, 50),
             ("ampinel", Kind::Input, 1, 544),
         ] {
             let family = FAMILIES.iter().find(|f| f.key == key).unwrap();
             let mut seen = vec![false; len];
-            seen[0] = true;
+            seen[0] = id != 0;
             for layout in family.explained.iter().filter(|l| {
                 (l.kind, l.id) == (kind, id) && (l.lengths.is_empty() || l.lengths.contains(&len))
             }) {

@@ -34,8 +34,8 @@ pub(super) fn playable(recording: &Recording) -> bool {
 }
 
 fn statuses(recording: &Recording) -> impl Iterator<Item = u64> {
-    let status = families::of(recording).status.map(|(_, id)| id);
-    let is_status = move |report: &[u8]| status.is_none() || report.first() == status.as_ref();
+    let family = families::of(recording);
+    let is_status = move |report: &[u8]| family.status.is_none() || family.answers(report);
     let reports = recording.stream.iter();
     reports.filter_map(move |(ms, report)| is_status(report).then_some(*ms))
 }
@@ -138,11 +138,14 @@ impl<'a> Tap<'a> {
         }
         let report = self.reader.input()?;
         if let Some(report) = &report
-            && let Some(&id) = report.first()
-            && status != Some((Kind::Feature, id))
+            && !report.is_empty()
         {
-            self.store(report);
-            arrived |= status == Some((Kind::Input, id));
+            let is_status = self.family.answers(report);
+            let polled = matches!(status, Some((Kind::Feature, _)));
+            if !(polled && is_status) {
+                self.store(report);
+            }
+            arrived |= is_status && !polled;
         }
         if arrived || self.last.elapsed() > QUIET {
             self.fetch();

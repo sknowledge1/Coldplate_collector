@@ -255,7 +255,7 @@ pub(super) fn readme(recording: &Recording, about: &About, options: &Publish) ->
         "Bytes nobody can explain yet are zero, or their whole report is left out. `changed` and `missing` in `device.json` list them."
     };
     let stored = if recording.product == AQUAERO_4 {
-        "The serial number and the names are zero in every status report here. `changed` does not list them.\n"
+        "The names stored on the device are zero in every status report here. `changed` does not list them.\n"
     } else {
         ""
     };
