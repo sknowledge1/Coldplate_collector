@@ -66,6 +66,7 @@ pub(crate) struct Recording {
     pub interface: u8,
     pub reports: BTreeMap<u8, Vec<(Kind, u8, u16)>>,
     pub stream: Vec<(u64, Vec<u8>)>,
+    pub began: Option<Instant>,
     pub missing: Vec<Missing>,
     pub reactions: Vec<Step>,
     pub tests_complete: bool,

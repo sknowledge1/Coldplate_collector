@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::texts::{tr, trf};
 
 use crate::access::{self, Access};
-use crate::ask::{Answers, Form, Question, Reply, Topic, about_outputs, questions};
+use crate::ask::{Answers, Form, Question, Reply, Topic, Typing, about_outputs, questions};
 use crate::collect::{Finished, Plan, Run};
 use crate::copy;
 use crate::folder::{
@@ -202,8 +202,12 @@ impl<I: BufRead, O: Write> Talk<I, O> {
                     question.device.clone()
                 })?;
             }
+            let shown = Typing::now();
             let reply = self.ask(question, listed)?;
             answers.give(question, &reply);
+            if let Reply::Text(text) = &reply {
+                answers.note(question, Typing::go_on(Some(shown), text));
+            }
             last = Some(question);
         }
         Ok(answers)

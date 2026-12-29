@@ -5,7 +5,7 @@ use crate::texts::{tr, trf};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::access::{self, Access};
-use crate::ask::{self, Answers, Form, Question, Reply, about_outputs, questions};
+use crate::ask::{self, Answers, Form, Question, Reply, Typing, about_outputs, questions};
 use crate::collect::{Plan, Run};
 use crate::copy::playable;
 use crate::folder::{Publish, holds, number, private, public, typed};
@@ -28,6 +28,7 @@ struct Session {
     allowing: Option<mpsc::Receiver<Result<(), String>>>,
     asked: Vec<Question>,
     replies: Vec<Reply>,
+    typing: Vec<Option<Typing>>,
     skipped: bool,
     copies: Vec<Recording>,
     package: Option<Package>,
@@ -74,6 +75,7 @@ impl Session {
             allowing: None,
             asked: vec![],
             replies: vec![],
+            typing: vec![],
             skipped: false,
             copies: vec![],
             package: None,
@@ -98,6 +100,7 @@ impl Session {
         if retry.is_none() {
             self.asked.clear();
             self.replies.clear();
+            self.typing.clear();
             self.copies.clear();
             self.skipped = false;
             self.same = same::Same::default();
@@ -130,6 +133,7 @@ impl Session {
                 Form::Text => Reply::Text(String::new()),
             })
             .collect();
+        self.typing = vec![None; self.asked.len()];
         let mut heading = String::new();
         let mut optional = false;
         let asks: Vec<Ask> = self
@@ -166,6 +170,9 @@ impl Session {
     fn answers(&self) -> Answers {
         let mut answers = Answers::default();
         answers.expect(&self.asked);
+        for (question, typing) in self.asked.iter().zip(&self.typing) {
+            answers.note(question, *typing);
+        }
         for (question, reply) in self.asked.iter().zip(&self.replies) {
             if !(self.skipped && question.optional()) {
                 answers.give(question, reply);
@@ -567,6 +574,9 @@ pub fn window(
             Reply::Choice(_) => Reply::Choice(chosen.max(0) as usize),
             Reply::Text(_) => Reply::Text(typed.as_str().into()),
         };
+        if let Some(typing) = s.typing.get_mut(index) {
+            *typing = Typing::go_on(*typing, &typed);
+        }
         let asks = ui.get_asks();
         if let Some(mut ask) = asks.row_data(index) {
             ask.chosen = chosen;

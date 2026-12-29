@@ -394,13 +394,18 @@ msgstr "Ordner (Eingabetaste für {0}):"
 msgid "For a copy, the collector asks GitHub which recordings exist already and sends nothing about your devices."
 msgstr "Für eine Kopie fragt der Gerätesammler bei GitHub ab, welche Aufzeichnungen es bereits gibt, und sendet nichts über Ihre Geräte."
 
+#. AMPINEL measures the six wires of a graphics card's power cable
+#: src/ask.rs
+msgid "For example: 12.1 V, wires 4.6, 4.4, 4.5, 4.7, 4.3 and 4.2 A. The copy also notes when you type it."
+msgstr "Zum Beispiel: 12.1 V, Adern 4.6, 4.4, 4.5, 4.7, 4.3 und 4.2 A. Die Kopie hält auch fest, wann Sie es eintippen."
+
 #: src/ask.rs
 msgid "For example: all blue, slowly pulsing"
 msgstr "Zum Beispiel: alles blau, langsam pulsierend"
 
 #: src/ask.rs
-msgid "For example: coolant 31 °C and flow 120 l/h"
-msgstr "Zum Beispiel: Kühlmittel 31 °C und Durchfluss 120 l/h"
+msgid "For example: coolant 31 °C and flow 120 l/h. The copy also notes when you type it."
+msgstr "Zum Beispiel: Kühlmittel 31 °C und Durchfluss 120 l/h. Die Kopie hält auch fest, wann Sie es eintippen."
 
 #: src/ask.rs
 msgid "For example: sensor 1 in the coolant, sensor 2 in the case"
@@ -1544,6 +1549,10 @@ msgstr "Wir suchen Ihre angeschlossenen Geräte von Aqua Computer. Das dauert ei
 #: src/collector.slint
 msgid "We’ll read your connected Aqua Computer devices for about {} seconds."
 msgstr "Wir lesen Ihre angeschlossenen Geräte von Aqua Computer etwa {} Sekunden lang aus."
+
+#: src/ask.rs
+msgid "What does its display or the Windows software show right now?"
+msgstr "Was ist auf der Anzeige oder in der Windows-Software gerade zu sehen?"
 
 #: src/ask.rs
 msgid "What does its display show right now?"

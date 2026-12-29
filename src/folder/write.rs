@@ -288,7 +288,15 @@ pub(super) fn setup(
                 let said: serde_json::Map<String, Value> = answer
                     .said()
                     .into_iter()
-                    .map(|(key, text)| (key.to_owned(), json!(mask.words(&text))))
+                    .map(|(key, text)| {
+                        let mut text = mask.words(&text);
+                        if about.new
+                            && let Some(at) = answer.typed_at(key, recording.began)
+                        {
+                            text.push_str(&format!(" ({at})"));
+                        }
+                        (key.to_owned(), json!(text))
+                    })
                     .collect();
                 if !said.is_empty() {
                     device.insert("said".into(), Value::Object(said));

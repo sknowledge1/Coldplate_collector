@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::time::Instant;
 
 use crate::texts::{fill, tr, trc, trf};
 use coldplate_proto::octo::FlowSensorType;
@@ -101,11 +102,41 @@ pub(crate) enum Reply {
     Text(String),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Typing {
+    pub first: Instant,
+    pub last: Instant,
+}
+
+impl Typing {
+    pub fn now() -> Self {
+        let now = Instant::now();
+        Self {
+            first: now,
+            last: now,
+        }
+    }
+
+    pub fn go_on(earlier: Option<Self>, text: &str) -> Option<Self> {
+        let now = Self::now();
+        let first = earlier.map_or(now.first, |earlier| earlier.first);
+        (!text.trim().is_empty()).then_some(Self { first, ..now })
+    }
+
+    fn after(self, began: Instant) -> Option<String> {
+        let last = self.last.checked_duration_since(began)?;
+        let first = self.first.saturating_duration_since(began).as_secs();
+        let last = last.as_millis().div_ceil(1000);
+        Some(format!("typed at {first}–{last} s"))
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Device {
     pub outputs: Vec<Output>,
     pub alarms: Said,
     pub display: String,
+    pub display_typed: Option<Typing>,
     pub light: String,
     pub sensors: String,
     pub flow: Option<usize>,
@@ -126,6 +157,12 @@ impl Device {
         .into_iter()
         .map(String::as_str)
         .filter(|text| !text.is_empty())
+    }
+
+    pub fn typed_at(&self, key: &str, began: Option<Instant>) -> Option<String> {
+        self.display_typed
+            .filter(|_| key == "display")?
+            .after(began?)
     }
 
     pub fn said(&self) -> Vec<(&'static str, String)> {
@@ -188,6 +225,13 @@ impl Answers {
         }
     }
 
+    pub fn note(&mut self, question: &Question, typing: Option<Typing>) {
+        if question.topic == Topic::Display {
+            let device = self.devices.entry(question.place).or_default();
+            device.display_typed = typing;
+        }
+    }
+
     pub fn give(&mut self, question: &Question, reply: &Reply) {
         let device = self.devices.entry(question.place).or_default();
         let text = match reply {
@@ -242,7 +286,24 @@ fn topics(key: &str) -> &'static [Topic] {
     }
 }
 
-fn wording(topic: Topic) -> (String, String, Form) {
+fn about_display(key: &str, windows: bool) -> (String, String) {
+    let text = if windows && matches!(key, "ampinel" | "vision") {
+        tr("What does its display or the Windows software show right now?")
+    } else {
+        tr("What does its display show right now?")
+    };
+    let help = if key == "ampinel" {
+        // i18n: AMPINEL measures the six wires of a graphics card's power cable
+        tr(
+            "For example: 12.1 V, wires 4.6, 4.4, 4.5, 4.7, 4.3 and 4.2 A. The copy also notes when you type it.",
+        )
+    } else {
+        tr("For example: coolant 31 °C and flow 120 l/h. The copy also notes when you type it.")
+    };
+    (text, help)
+}
+
+fn wording(topic: Topic, key: &str) -> (String, String, Form) {
     let or_unsure = |choices: Vec<String>| {
         let mut all = vec![tr("Not sure")];
         all.extend(choices);
@@ -270,11 +331,10 @@ fn wording(topic: Topic) -> (String, String, Form) {
             tr("Coldplate cannot read them. Not sure counts as yes."),
             or_unsure(vec![tr("Yes"), tr("No")]),
         ),
-        Topic::Display => (
-            tr("What does its display show right now?"),
-            tr("For example: coolant 31 °C and flow 120 l/h"),
-            Form::Text,
-        ),
+        Topic::Display => {
+            let (text, help) = about_display(key, cfg!(windows));
+            (text, help, Form::Text)
+        }
         Topic::Light => (
             tr("Which colours do its lights show right now?"),
             tr("For example: all blue, slowly pulsing"),
@@ -396,7 +456,7 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
     for (recording, family) in recordings.iter().zip(&families) {
         let (names, speeds) = (names(recording, family), speeds(recording, family));
         for n in 0..family.outputs {
-            let (_, _, form) = wording(Topic::Output(n));
+            let (_, _, form) = wording(Topic::Output(n), family.key);
             let mut text = output(recording.product, n);
             if let Some(name) = names.get(n).filter(|name| !name.is_empty()) {
                 text.push_str(&format!(", {name}"));
@@ -418,7 +478,7 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
             });
         }
         for &topic in topics(family.key) {
-            let (text, help, form) = wording(topic);
+            let (text, help, form) = wording(topic, family.key);
             optional.push(Question {
                 place: recording.place,
                 topic,
@@ -437,7 +497,7 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
             if !matches!(family.key, "aquaero5" | "aquaero6") {
                 continue;
             }
-            let (_, help, form) = wording(Topic::Aquabus(aquaero.place));
+            let (_, help, form) = wording(Topic::Aquabus(aquaero.place), family.key);
             needed.push(Question {
                 place: hub.place,
                 topic: Topic::Aquabus(aquaero.place),
@@ -453,12 +513,12 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
         }
     }
     if cfg!(target_os = "linux") {
-        for (recording, _) in recordings
+        for (recording, family) in recordings
             .iter()
             .zip(&families)
             .filter(|(_, family)| family.key == "quadro")
         {
-            let (text, help, form) = wording(Topic::Alarms);
+            let (text, help, form) = wording(Topic::Alarms, family.key);
             needed.push(Question {
                 place: recording.place,
                 topic: Topic::Alarms,
@@ -475,6 +535,8 @@ pub(crate) fn questions(recordings: &[Recording]) -> Vec<Question> {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
     use crate::demo;
 
@@ -572,5 +634,35 @@ mod tests {
         assert_eq!(said.len(), 2);
         assert_eq!(said[0], ("light", "all blue".to_owned()));
         assert_eq!(said[1].0, "flow");
+    }
+
+    #[test]
+    fn the_question_about_a_display_fits_the_model() {
+        let (text, help) = about_display("vision", true);
+        assert!(text.contains("or the Windows software") && help.contains("coolant"));
+        let (text, help) = about_display("ampinel", true);
+        assert!(text.contains("or the Windows software") && help.contains("12.1 V"));
+        assert!(!about_display("vision", false).0.contains("Windows"));
+        assert!(!about_display("highflow", true).0.contains("Windows"));
+    }
+
+    #[test]
+    fn typing_lasts_from_the_first_to_the_last_letter() {
+        let began = Instant::now();
+        let ms = |ms| began + Duration::from_millis(ms);
+        let typing = |first, last| Typing {
+            first: ms(first),
+            last: ms(last),
+        };
+        assert_eq!(
+            typing(41_900, 51_100).after(began).unwrap(),
+            "typed at 41–52 s"
+        );
+        assert_eq!(typing(100, 900).after(ms(200)).unwrap(), "typed at 0–1 s");
+        assert_eq!(typing(100, 900).after(ms(1000)), None);
+        let earlier = typing(0, 0);
+        let more = Typing::go_on(Some(earlier), "31").unwrap();
+        assert!(more.first == earlier.first && more.last >= earlier.last);
+        assert_eq!(Typing::go_on(Some(earlier), " "), None);
     }
 }
