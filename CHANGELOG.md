@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.2] - 2027-01-01
+
+### Changed
+
+- Update `zbus` and `zvariant` to versions without known security problems ([#31](https://github.com/sknowledge1/Coldplate_collector/pull/31))
+
+### Fixed
+
+- List an empty or cut-off HID report descriptor as missing on Linux instead of saving it ([#30](https://github.com/sknowledge1/Coldplate_collector/pull/30))
+
 ## [0.10.1] - 2026-12-29
 
 ### Fixed
@@ -89,6 +99,7 @@ _The collector now has its own downloads after shipping with Coldplate through v
 - Open the window on systems that lack only `libxkbcommon-x11` ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 - Recognise the D5 NEXT's flow correction instead of calling it unknown ([#1](https://github.com/sknowledge1/Coldplate_collector/pull/1))
 
+[0.10.2]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.10.2
 [0.10.1]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.10.1
 [0.10.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.10.0
 [0.9.0]: https://github.com/sknowledge1/Coldplate_collector/releases/tag/v0.9.0
