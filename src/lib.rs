@@ -43,7 +43,10 @@ mod platform;
 #[cfg(windows)]
 #[path = "Windows/windows.rs"]
 mod platform;
-#[cfg(any(windows, test))]
+#[cfg_attr(
+    not(any(windows, test)),
+    expect(dead_code, reason = "Linux only reads the configuration with it")
+)]
 #[path = "Windows/rebuild.rs"]
 mod rebuild;
 #[cfg_attr(
