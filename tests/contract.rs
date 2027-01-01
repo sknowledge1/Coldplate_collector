@@ -30,6 +30,7 @@ const PASSED: &[(&str, &[&[&str]])] = &[
     ("0.9.0", WINDOW),
     ("0.10.0", WINDOW),
     ("0.11.0", WINDOW),
+    ("0.11.1", WINDOW),
 ];
 
 const PROMISED: &[&[&str]] = &[
