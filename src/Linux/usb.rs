@@ -14,6 +14,7 @@ use crate::Interface;
 use crate::copy::{Source, why};
 use crate::families::{self, Family};
 use crate::folder::{EVERY, OTHER_STRINGS};
+use crate::rebuild::configuration;
 use crate::record::{Fault, Kind, Missing, Recording};
 
 const STRING: u16 = 3;
@@ -192,6 +193,41 @@ impl Asked<'_> {
     }
 }
 
+fn miss(recording: &mut Recording, what: &str, why: &str) {
+    recording.missing.push(Missing {
+        what: what.into(),
+        why: why.into(),
+    });
+}
+
+fn report_descriptors(
+    recording: &mut Recording,
+    configured: &[u8],
+    read: impl Fn(u8) -> Option<Vec<u8>>,
+) {
+    let declared: BTreeMap<u8, usize> = configuration(configured)
+        .hid
+        .into_iter()
+        .map(|hid| (hid.interface, hid.report_descriptor))
+        .collect();
+    let hid: BTreeSet<u8> = parts(configured)
+        .filter(|part| part.len() >= 9 && part[1] == 4 && part[5] == 3)
+        .map(|part| part[2])
+        .collect();
+    for number in hid {
+        let name = format!("hid-report-descriptor-{number}.bin");
+        let whole = read(number).filter(|descriptor| {
+            !descriptor.is_empty() && declared.get(&number) == Some(&descriptor.len())
+        });
+        if let Some(descriptor) = whole {
+            recording.reports.insert(number, reports(&descriptor));
+            recording.files.insert(name, descriptor);
+        } else {
+            miss(recording, &name, tr_later("Linux does not show it"));
+        }
+    }
+}
+
 pub(super) fn source(port: &str, product: u16, nodes: &[Found], copy: bool) -> Source {
     let folder = Path::new(USB).join(port);
     let text = |name: &str| {
@@ -209,12 +245,6 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found], copy: bool) -> S
         recording.product_name =
             devices::lookup(product).map_or_else(|| "Unknown model".into(), |d| d.name.into());
     }
-    let miss = |recording: &mut Recording, what: &str, why: &str| {
-        recording.missing.push(Missing {
-            what: what.into(),
-            why: why.into(),
-        });
-    };
     let mut raw = fs::read(folder.join("descriptors")).unwrap_or_default();
     if let Some(total) = raw.get(20..22) {
         let end = 18 + usize::from(u16::from_le_bytes([total[0], total[1]]));
@@ -232,7 +262,6 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found], copy: bool) -> S
         };
     }
     let mut strings = BTreeSet::from([0, MS_OS_STRING, raw[14], raw[15], raw[16]]);
-    let mut hid = BTreeSet::new();
     for part in parts(&raw[18..]) {
         match (part[1], part.len()) {
             (2, 9..) => {
@@ -240,9 +269,6 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found], copy: bool) -> S
             }
             (4, 9..) => {
                 strings.insert(part[8]);
-                if part[5] == 3 {
-                    hid.insert(part[2]);
-                }
             }
             _ => {}
         }
@@ -253,24 +279,14 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found], copy: bool) -> S
         (raw[15], "product"),
         (raw[16], "serial"),
     ];
-    recording.files.insert("usb-descriptors.bin".into(), raw);
     let found: BTreeMap<u8, &Found> = nodes
         .iter()
         .filter_map(|node| Some((hidraw::interface_number(&node.usb_interface)?, node)))
         .collect();
-    for number in hid {
-        let name = format!("hid-report-descriptor-{number}.bin");
-        match found
-            .get(&number)
-            .map(|node| hidraw::report_descriptor(node))
-        {
-            Some(Ok(descriptor)) => {
-                recording.reports.insert(number, reports(&descriptor));
-                recording.files.insert(name, descriptor);
-            }
-            _ => miss(&mut recording, &name, tr_later("Linux does not show it")),
-        }
-    }
+    report_descriptors(&mut recording, &raw[18..], |number| {
+        hidraw::report_descriptor(found.get(&number)?).ok()
+    });
+    recording.files.insert("usb-descriptors.bin".into(), raw);
     let family = families::lookup(product, &recording.product_name, None);
     let status = status_node(family, &recording, nodes);
     let mut opened = None;
@@ -323,5 +339,46 @@ pub(super) fn source(port: &str, product: u16, nodes: &[Found], copy: bool) -> S
     Source {
         recording,
         reader: opened.map(|raw| Box::new(Linux { raw }) as _),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::demo;
+
+    #[test]
+    fn a_report_descriptor_is_kept_only_at_its_declared_length() {
+        let whole = demo::report_descriptor(&[(Kind::Input, 1, 64)]);
+        let raw = demo::descriptors(0xf012, whole.len());
+        let name = "hid-report-descriptor-1.bin";
+        let take = |read: Option<&[u8]>| {
+            let mut recording = Recording::default();
+            report_descriptors(&mut recording, &raw[18..], |number| {
+                assert_eq!(number, 1);
+                read.map(<[u8]>::to_vec)
+            });
+            recording
+        };
+
+        let kept = take(Some(&whole));
+        assert_eq!(kept.files[name], whole);
+        assert_eq!(kept.reports[&1], [(Kind::Input, 1, 64)]);
+        assert!(kept.missing.is_empty());
+
+        let longer = [&whole[..], &[0]].concat();
+        for read in [
+            None,
+            Some(&[][..]),
+            Some(&whole[..whole.len() - 1]),
+            Some(&longer),
+        ] {
+            let left = take(read);
+            assert!(left.files.is_empty());
+            assert!(left.reports.is_empty());
+            assert_eq!(left.missing.len(), 1);
+            assert_eq!(left.missing[0].what, name);
+            assert_eq!(left.missing[0].why, "Linux does not show it");
+        }
     }
 }
